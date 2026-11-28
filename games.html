@@ -5568,7 +5568,8 @@ function bounce(stage, ui) {
   function resize() { var w = Math.min(440, stage.clientWidth || window.innerWidth); CW = Math.floor(w); CH = Math.max(340, Math.min(window.innerHeight - 230, 680)); TS = Math.max(34, Math.round(CW / 9)); wrap.style.height = CH + 'px'; cv.width = CW * dpr; cv.height = CH * dpr; buildTiles(); }
   window.addEventListener('resize', resize); resize(); go(cur); raf = requestAnimationFrame(frame);
   stage.__bn = { S: function () { return { secs: secs, bx: bx, by: by, got: got, total: total, lives: lives, cur: cur, over: over, L: L }; }, tp: function (x, y) { bx = x; by = y; vx = vy = 0; }, held: held, go: go, solve: function () { for (var r = 0; r < H; r++) for (var c = 0; c < L.W; c++) if (L.g[r][c] === 'o' || L.g[r][c] === 'O') { L.g[r][c] = '.'; got++; } } };
-  return function () { alive = false; cancelAnimationFrame(raf); off(); document.removeEventListener('keyup', offU); window.removeEventListener('resize', resize); ovs.forEach(function (o) { if (o.parentNode) o.parentNode.removeChild(o); }); };
+  function bnVis() { if (document.hidden && !over) paused = true; } document.addEventListener('visibilitychange', bnVis);
+  return function () { document.removeEventListener('visibilitychange', bnVis); alive = false; cancelAnimationFrame(raf); off(); document.removeEventListener('keyup', offU); window.removeEventListener('resize', resize); ovs.forEach(function (o) { if (o.parentNode) o.parentNode.removeChild(o); }); };
 }
 
 /* ---------------------------------------------------------------- Arcade helpers + games */
