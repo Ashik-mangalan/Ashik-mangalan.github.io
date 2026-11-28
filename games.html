@@ -5220,7 +5220,7 @@ function battle(stage, ui) {
 
 /* ------------------------------------------------------------------ Bounce (red ball adventure) */
 function bounce(stage, ui) {
-  var TOT = 60, H = 20, HS = .44, PAL = null;
+  var TOT = 100, H = 20, HS = .44, PAL = null;
   var getStyle = ui.level('bounce_style', ['Colour', 'Retro LCD', 'Future'], 2, function () { setPal(); buildTiles(); }, 'Look');
   function setPal() {
     PAL = getStyle() === 1 ? { s1: '#9bbc0f', s2: '#9bbc0f', brick: '#306230', spec: '#0f380f', hi2: '#8bac0f', hi: '#9bbc0f', line: '#0f380f', ring: '#0f380f', ring2: '#8bac0f', pole: '#306230', poleD: '#0f380f', en: '#0f380f', enE: '#9bbc0f', ball: '#0f380f', ballHi: '#9bbc0f', ex: '#306230', flag: '#0f380f', txt: '#0f380f', water: 'rgba(15,56,15,.35)', surf: '#0f380f', sp: '#0f380f', spL: '#306230', dia: '#8bac0f', diaD: '#0f380f' }
@@ -5242,9 +5242,9 @@ function bounce(stage, ui) {
     var unl = store('bounce_unlocked') || 1, was = paused; paused = true;
     var ov = h('div', ''); ov.style.cssText = 'position:fixed;inset:0;z-index:80;background:#0b0b1c;overflow:auto;padding:18px 14px;display:flex;flex-direction:column;align-items:center';
     var t = h('div', '', 'Choose a level'); t.style.cssText = 'font-size:20px;font-weight:800;color:#fff;margin-bottom:4px'; ov.appendChild(t);
-    var sub = h('div', '', 'Levels you have cleared can be played again any time · cleared ' + Math.min(TOT, unl - 1) + ' of ' + TOT); sub.style.cssText = 'font-size:13px;color:#b9b9d6;margin-bottom:12px;text-align:center'; ov.appendChild(sub);
+    var sub = h('div', '', 'Levels you have cleared can be played again any time · cleared ' + Math.min(TOT, unl - 1)); sub.style.cssText = 'font-size:13px;color:#b9b9d6;margin-bottom:12px;text-align:center'; ov.appendChild(sub);
     var gr = h('div', ''); gr.style.cssText = 'display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:100%;max-width:420px'; ov.appendChild(gr);
-    for (var i = 1; i <= TOT; i++) (function (n) {
+    for (var i = 1; i <= Math.min(TOT, unl); i++) (function (n) {
       var done = n < unl || (n === TOT && unl > TOT), open = n <= unl;
       var c = h('button', '', done ? n + ' ✓' : open ? String(n) : '🔒'); c.type = 'button';
       c.style.cssText = 'padding:12px 0;border-radius:12px;font-weight:800;font-size:16px;border:2px solid ' + (n === cur ? '#fff' : done ? '#3ddc84' : open ? '#ff5fa2' : '#44445f') + ';background:' + (done ? 'rgba(61,220,132,.16)' : open ? 'rgba(255,95,162,.2)' : 'rgba(255,255,255,.05)') + ';color:' + (open ? '#fff' : '#77779a');
@@ -5260,7 +5260,7 @@ function bounce(stage, ui) {
   /* ---------- level generator (original, deterministic) ---------- */
   function mul(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   function gen(n) {
-    var R = mul(n * 7919 + 13), wgaps = [], mvs = [], d = .4 + .6 * (n - 1) / 59, W = 240 + Math.min(n, 40) * 8, g = [], wt = [], fl = [], fe = [], ce = [], segs = [], pools = [], sps = [], ens = [], c, r, x = 0, f = 11, pitPrev = false, flat0 = 8, rings = 0, PIT = H - 1;
+    var R = mul(n * 7919 + 13), wgaps = [], mvs = [], d = .12 + .88 * Math.pow((n - 1) / 99, .85), nn = Math.floor(n / 2.2) + 1, W = 240 + Math.min(n, 40) * 8, g = [], wt = [], fl = [], fe = [], ce = [], segs = [], pools = [], sps = [], ens = [], c, r, x = 0, f = 11, pitPrev = false, flat0 = 8, rings = 0, PIT = H - 1;
     for (r = 0; r < H; r++) { g[r] = []; wt[r] = []; for (c = 0; c < W; c++) { g[r][c] = '.'; wt[r][c] = false; } }
     for (x = 0; x < W; x++) { fl[x] = f; fe[x] = f; }
     x = 0;
@@ -5268,9 +5268,9 @@ function bounce(stage, ui) {
       var len = 3 + Math.floor(R() * 5), kind = R();
       if (x < flat0 || x > W - 11) { for (c = 0; c < Math.min(len, W - x); c++) { fl[x + c] = f; fe[x + c] = f; } x += len; continue; }
       var pw;
-      if (!pitPrev && n >= 2 && R() < .1 + d * .08 && x + 14 < W - 11) { var gw = 6 + Math.floor(R() * 4), gi; for (c = 0; c < gw; c++) { fl[x + c] = PIT; fe[x + c] = f; } wgaps.push({ x0: x, x1: x + gw - 1, f: f, gw: gw, t: R() < .5 ? 0 : 1 }); x += gw; pitPrev = true; continue; }
-      if (!pitPrev && n >= 3 && kind < .14 + d * .1 && x + 9 < W - 11) { pw = 5 + Math.floor(R() * 4); for (c = 0; c < pw; c++) { fl[x + c] = f + 3; fe[x + c] = f; } pools.push({ x0: x, x1: x + pw - 1, f: f }); x += pw; pitPrev = true; continue; }
-      if (!pitPrev && kind < .3 + d * .2 && x + 4 < W - 11) { pw = 1 + Math.floor(R() * (2 + (n > 3 ? 1 : 0))); for (c = 0; c < pw; c++) { fl[x + c] = PIT; fe[x + c] = f; } x += pw; pitPrev = true; continue; }
+      if (!pitPrev && nn >= 2 && R() < .1 + d * .08 && x + 14 < W - 11) { var gw = 6 + Math.floor(R() * 4), gi; for (c = 0; c < gw; c++) { fl[x + c] = PIT; fe[x + c] = f; } wgaps.push({ x0: x, x1: x + gw - 1, f: f, gw: gw, t: R() < .5 ? 0 : 1 }); x += gw; pitPrev = true; continue; }
+      if (!pitPrev && nn >= 3 && kind < .14 + d * .1 && x + 9 < W - 11) { pw = 5 + Math.floor(R() * 4); for (c = 0; c < pw; c++) { fl[x + c] = f + 3; fe[x + c] = f; } pools.push({ x0: x, x1: x + pw - 1, f: f }); x += pw; pitPrev = true; continue; }
+      if (!pitPrev && kind < .3 + d * .2 && x + 4 < W - 11) { pw = 1 + Math.floor(R() * (2 + (nn > 3 ? 1 : 0))); for (c = 0; c < pw; c++) { fl[x + c] = PIT; fe[x + c] = f; } x += pw; pitPrev = true; continue; }
       pitPrev = false;
       if (R() < .5) { var dr = R() < .5 ? -1 : 1; f = Math.max(8, Math.min(12, f + dr * (dr > 0 && R() < d * .3 ? 2 : 1))); }
       for (c = 0; c < len && x + c < W; c++) { fl[x + c] = f; fe[x + c] = f; }
@@ -5278,7 +5278,7 @@ function bounce(stage, ui) {
     }
     var gt = 6;
     for (x = 0; x < W; x++) { var fh = fe[x], fh2 = x + 1 < W ? Math.min(fh, fe[x + 1]) : fh; if (R() < .28) gt += R() < .5 ? -1 : 1; gt = Math.max(4, Math.min(gt, 8 - Math.floor(d * 3))); ce[x] = Math.max(1, Math.min(fh, fh2) - gt); }
-    segs.forEach(function (sg) { if (n >= 2 && sg.x0 > flat0 && sg.x1 < W - 12 && sg.x1 - sg.x0 + 1 >= 6 && R() < .12 + d * .1) { sg.tun = true; for (x = sg.x0 + 1; x < sg.x1; x++) ce[x] = Math.max(ce[x], sg.f - 2); } });
+    segs.forEach(function (sg) { if (nn >= 2 && sg.x0 > flat0 && sg.x1 < W - 12 && sg.x1 - sg.x0 + 1 >= 6 && R() < .12 + d * .1) { sg.tun = true; for (x = sg.x0 + 1; x < sg.x1; x++) ce[x] = Math.max(ce[x], sg.f - 2); } });
     for (x = 0; x < W; x++) { for (r = 0; r < ce[x]; r++) g[r][x] = '#'; for (r = fl[x]; r < H; r++) g[r][x] = '#'; if (fl[x] === PIT) g[PIT - 1][x] = '^'; }
     for (r = 0; r < H; r++) { g[r][0] = '#'; g[r][W - 1] = '#'; }
     pools.forEach(function (p) { for (x = p.x0; x <= p.x1; x++) { for (r = p.f; r < fl[x]; r++) wt[r][x] = true; if (x > p.x0 && x < p.x1 && R() < .3 + d * .3) g[fl[x] - 1][x] = '^'; } });
@@ -5288,15 +5288,15 @@ function bounce(stage, ui) {
       else for (var si2 = 0; gp.x0 + .5 + si2 * 3 + 2 <= gp.x1 + 1.05; si2++) mvs.push({ k: 'bl', x: gp.x0 + .5 + si2 * 3, y: gp.f + .02, w: 2, h: .36, per: 3.4 - d * .8, ph: si2 * .9 });
       var rx = gp.x0 + Math.floor(gp.gw / 2); if (g[gp.f - 2][rx] === '.') g[gp.f - 2][rx] = 'o';
     });
-    if (n >= 3) { x = flat0 + 2; while (x < W - 12) { if (fl[x] === PIT) { var x2 = x; while (x2 < W && fl[x2] === PIT) x2++; if (x2 - x >= 2 && R() < .55 + d * .3) for (c = x; c < x2; c++) g[fe[c]][c] = 'k'; x = x2; } else x++; } }
+    if (nn >= 3) { x = flat0 + 2; while (x < W - 12) { if (fl[x] === PIT) { var x2 = x; while (x2 < W && fl[x2] === PIT) x2++; if (x2 - x >= 2 && R() < .55 + d * .3) for (c = x; c < x2; c++) g[fe[c]][c] = 'k'; x = x2; } else x++; } }
     segs.forEach(function (sg, si) {
       var w = sg.x1 - sg.x0 + 1, mid = Math.floor((sg.x0 + sg.x1) / 2);
       if (sg.x0 <= flat0 || sg.x1 >= W - 12 || sg.tun) return;
-      if (w >= 3 && R() < .25 + d * .4) { var sx = sg.x0 + 1 + Math.floor(R() * (w - 2)); if (g[sg.f - 1][sx] === '.') { g[sg.f - 1][sx] = '^'; if (w >= 5 && n > 6 && R() < d * .5 && sx + 1 < sg.x1 && g[sg.f - 1][sx + 1] === '.') g[sg.f - 1][sx + 1] = '^'; } }
-      if (w >= 4 && n >= 2 && R() < .15 + d * .35) ens.push({ x: sg.x0 + w / 2, y: sg.f - .45, x0: sg.x0 + .5, x1: sg.x1 + .5, dir: R() < .5 ? -1 : 1 });
+      if (w >= 3 && R() < .25 + d * .4) { var sx = sg.x0 + 1 + Math.floor(R() * (w - 2)); if (g[sg.f - 1][sx] === '.') { g[sg.f - 1][sx] = '^'; if (w >= 5 && nn > 6 && R() < d * .5 && sx + 1 < sg.x1 && g[sg.f - 1][sx + 1] === '.') g[sg.f - 1][sx + 1] = '^'; } }
+      if (w >= 4 && nn >= 2 && R() < .15 + d * .35) ens.push({ x: sg.x0 + w / 2, y: sg.f - .45, x0: sg.x0 + .5, x1: sg.x1 + .5, dir: R() < .5 ? -1 : 1 });
       if (si > 0 && si % 6 === 0 && g[sg.f - 1][sg.x0] === '.') g[sg.f - 1][sg.x0] = 'C';
-      for (var rp = 0; rp < (n >= 15 ? 2 : 1); rp++) if (R() < .3 + d * .55) {
-        var kinds = ['ice']; if (n >= 2) kinds.push('mace', 'mace', 'slide', 'ret', 'ice'); if (n >= 3) kinds.push('geyser'); if (n >= 4) kinds.push('laser', 'rock'); if (n >= 5) kinds.push('crush', 'ele'); if (n >= 6) kinds.push('wheel'); if (n >= 7) kinds.push('spring'); if (n >= 8) kinds.push('boulder'); if (n >= 10) kinds.push('wall');
+      for (var rp = 0; rp < (nn >= 15 ? 2 : 1); rp++) if (R() < .3 + d * .55) {
+        var kinds = ['ice']; if (nn >= 2) kinds.push('mace', 'mace', 'slide', 'ret', 'ice'); if (nn >= 3) kinds.push('geyser'); if (nn >= 4) kinds.push('laser', 'rock'); if (nn >= 5) kinds.push('crush', 'ele'); if (nn >= 6) kinds.push('wheel'); if (nn >= 7) kinds.push('spring'); if (nn >= 8) kinds.push('boulder'); if (nn >= 10) kinds.push('wall');
         var kd = kinds[Math.floor(R() * kinds.length)], cs = [], cc2, ok;
         for (cc2 = sg.x0 + 1; cc2 < sg.x1; cc2++) if (Math.abs(cc2 - mid) > 0 && !trs.some(function (q) { return Math.abs(q.x - cc2) < 3; }) && g[sg.f - 1][cc2] === '.' && fl[cc2] === fe[cc2]) cs.push(cc2);
         if (kd === 'ice' && w >= 3) { for (cc2 = sg.x0; cc2 <= sg.x1; cc2++) if (g[sg.f - 1][cc2] === '.' || g[sg.f - 1][cc2] === 'o') g[sg.f][cc2] = 'I'; }
@@ -5316,10 +5316,10 @@ function bounce(stage, ui) {
           else if (kd === 'mace' && gap >= 4) trs.push({ k: 'mac', x: cx, y0: ce[cx], len: Math.min(4.2, Math.max(2, gap - 1.7)), per: 2.4 + R() * 1.2 - d * .4, amp: 1.0 + R() * .25, ph: R() * 6.28 });
         }
       }
-      if (n >= 2 && R() < .3 + d * .4 && fe[mid] - ce[mid] >= 4 && g[sg.f - 1][mid] === '.') sps.push({ k: 'v', x: mid + .5, y0: ce[mid] + .85, y1: sg.f - .55, per: 2.2 + R() * 1.4, ph: R() * 6.28, x1: 0, y: 0 });
-      else if (n >= 6 && w >= 4 && R() < d * .3 && sg.f - ce[mid] >= 7) sps.push({ k: 'o', cx: mid + .5, cy: sg.f - 3.4, rad: 1.4, per: 3 + R() * 2, ph: R() * 6.28, x: 0, y: 0 });
+      if (nn >= 2 && R() < .3 + d * .4 && fe[mid] - ce[mid] >= 4 && g[sg.f - 1][mid] === '.') sps.push({ k: 'v', x: mid + .5, y0: ce[mid] + .85, y1: sg.f - .55, per: 2.2 + R() * 1.4, ph: R() * 6.28, x1: 0, y: 0 });
+      else if (nn >= 6 && w >= 4 && R() < d * .3 && sg.f - ce[mid] >= 7) sps.push({ k: 'o', cx: mid + .5, cy: sg.f - 3.4, rad: 1.4, per: 3 + R() * 2, ph: R() * 6.28, x: 0, y: 0 });
     });
-    if (n >= 5) for (x = flat0 + 2; x < W - 12; x++) { if (fl[x] !== PIT && fl[x] === fe[x] && fl[x] - ce[x] >= 5 && g[ce[x]][x] === '.' && R() < .05 + d * .1 && g[fl[x] - 1][x] !== 'C') g[ce[x]][x] = 'v'; }
+    if (nn >= 5) for (x = flat0 + 2; x < W - 12; x++) { if (fl[x] !== PIT && fl[x] === fe[x] && fl[x] - ce[x] >= 5 && g[ce[x]][x] === '.' && R() < .05 + d * .1 && g[fl[x] - 1][x] !== 'C') g[ce[x]][x] = 'v'; }
     var want = Math.round((W - 20) / 11), tries = 0, lastc = -9, tp;
     for (x = 9; x < W - 11 && rings < want && tries < 4000; x++) {
       tries++; if (x - lastc < Math.floor((W - 20) / want) || fl[x] === PIT || fl[x] !== fe[x]) continue;
@@ -5327,7 +5327,7 @@ function bounce(stage, ui) {
       g[rr][x] = R() < .3 ? 'O' : 'o'; rings++; lastc = x;
     }
     pools.forEach(function (p) { var k = 0, tt = 0; while (k < 2 + (R() < .5 ? 1 : 0) && tt++ < 30) { var px = p.x0 + 1 + Math.floor(R() * (p.x1 - p.x0 - 1)), pr = p.f + 1 + Math.floor(R() * (fl[px] - p.f - 2)); if (g[pr][px] === '.') { g[pr][px] = R() < .5 ? 'O' : 'o'; k++; } } });
-    if (n >= 2) for (tries = 0; tries < 60; tries++) { x = flat0 + 3 + Math.floor(R() * (W - flat0 - 16)); if (fl[x] !== PIT && fl[x] === fe[x] && g[fl[x] - 2][x] === '.' && g[fl[x] - 1][x] === '.' && fl[x] - ce[x] > 4) { g[fl[x] - 2][x] = 'D'; break; } }
+    if (nn >= 2) for (tries = 0; tries < 60; tries++) { x = flat0 + 3 + Math.floor(R() * (W - flat0 - 16)); if (fl[x] !== PIT && fl[x] === fe[x] && g[fl[x] - 2][x] === '.' && g[fl[x] - 1][x] === '.' && fl[x] - ce[x] > 4) { g[fl[x] - 2][x] = 'D'; break; } }
     var ex = W - 5; g[fl[ex] - 1][ex] = 'E';
     for (var q = ex - 2; q <= ex + 1; q++) { if (g[ce[q]][q] === 'v') g[ce[q]][q] = '.'; if (g[fl[q] - 1][q] === '^' || g[fl[q] - 1][q] === 'o' || g[fl[q] - 1][q] === 'O') g[fl[q] - 1][q] = '.'; if (ce[q] > fl[q] - 3) { for (r = ce[q] - 1; r >= fl[q] - 3 && r >= 1; r--) g[r][q] = '.'; } }
     rings = 0; for (r = 0; r < H; r++) for (c = 0; c < W; c++) if (g[r][c] === 'o' || g[r][c] === 'O') rings++;
@@ -5338,9 +5338,9 @@ function bounce(stage, ui) {
   var cur = Math.min(TOT, store('bounce_unlocked') || 1), L, bx, by, vx, vy, coy, jbuf, lives, got, secs, score = 0, sp, camx = 0, camy = 0, over = false, alive = true, raf = 0, last = 0, squash = 0, msg = '', msgT = 0, clearT = 0, held = { l: false, r: false, j: false }, keys = {}, ovs = [], total, paused = false, wasW = false, swimT = 0, iceT = 0;
   function go(n) {
     n = Math.max(1, Math.min(TOT, n)); var unl = store('bounce_unlocked') || 1; if (n > unl) { msg = 'Clear level ' + unl + ' first'; msgT = 1.5; return; }
-    cur = n; L = gen(n); total = L.rings; got = 0; lives = 3; secs = 0; paused = false; sp = { x: L.start.x, y: L.start.y };
+    cur = n; L = gen(n); total = L.rings; got = 0; lives = 5; secs = 0; paused = false; sp = { x: L.start.x, y: L.start.y };
     L.ens = L.ens.map(function (e) { return { x: e.x, y: e.y, x0: e.x0, x1: e.x1, dir: e.dir, dead: false }; });
-    respawn(); over = false; clearT = 0; lvTxt.textContent = 'Level ' + n + ' / ' + TOT; bPrev.disabled = n <= 1; bNext.disabled = n >= unl || n >= TOT; stat();
+    respawn(); over = false; clearT = 0; lvTxt.textContent = 'Level ' + n; bPrev.disabled = n <= 1; bNext.disabled = n >= unl || n >= TOT; stat();
   }
   function respawn() { bx = sp.x; by = sp.y; vx = 0; vy = 0; coy = 0; jbuf = 0; wasW = false; camx = bx * TS - CW / 2; camy = by * TS - CH * .5; }
   function stat() { ui.score('Rings ' + got + '/' + total + ' · Lives ' + Math.max(0, lives) + ' · Best level ' + (store('bounce_unlocked') || 1)); }
@@ -5351,7 +5351,7 @@ function bounce(stage, ui) {
     over = true; clearT = 2; Snd.fx('win'); vib(40); var bonus = got * 100 + Math.max(0, 90 - Math.floor(secs)) * 10 + lives * 200; score += bonus; confetti();
     var unl = store('bounce_unlocked') || 1; if (cur >= unl) { put('bounce_unlocked', Math.min(TOT, cur + 1)); if (cur + 1 <= TOT) lbAdd('bounce_lv', cur + 1); }
     setBest('bounce_score', score); msg = 'Level clear! +' + bonus; msgT = 2.2;
-    if (cur >= TOT) { bump('bounce'); winCard('You finished Bounce! 🏆', 'All ' + TOT + ' levels · Score ' + score, '#ffd23f', '🔴', function () { score = 0; go(1); }, ovs); }
+    if (cur >= TOT) { bump('bounce'); winCard('You finished Bounce! 🏆', 'All levels cleared · Score ' + score, '#ffd23f', '🔴', function () { score = 0; go(1); }, ovs); }
   }
   function inWater(x, y) { var c = Math.floor(x), r = Math.floor(y); return r >= 0 && r < H && c >= 0 && c < L.W && L.wt[r][c]; }
   function step(dt) {
@@ -5389,7 +5389,7 @@ function bounce(stage, ui) {
     if (over) return;
     var E = L.ex; if (bx > E.c - .1 && bx < E.c + 1.1 && by > E.r - 1 && by < E.r + 1.2) { if (got >= total) { clearLevel(); return; } else if (msgT <= 0) { msg = 'Collect all rings first (' + got + '/' + total + ')'; msgT = 1.4; } }
     L.ens.forEach(function (e) {
-      if (e.dead) return; e.x += e.dir * (1.3 + cur / 60 * 2.6) * dt; if (e.x > e.x1) { e.x = e.x1; e.dir = -1; } if (e.x < e.x0) { e.x = e.x0; e.dir = 1; }
+      if (e.dead) return; e.x += e.dir * (1.3 + Math.min(cur, 100) / 100 * 2.6) * dt; if (e.x > e.x1) { e.x = e.x1; e.dir = -1; } if (e.x < e.x0) { e.x = e.x0; e.dir = 1; }
       if (Math.hypot(bx - e.x, by - e.y) < HS + .42) { if (vy > 1 && by < e.y - .1) { e.dead = true; vy = -9.5; score += 200; Snd.fx('capture'); } else die(); }
     });
     Object.keys(L.ck).forEach(function (key) { var q = L.ck[key], r = Math.floor(key / 4096), c = key % 4096; if (!q.gone) { q.t -= dt; if (q.t <= 0) { q.gone = true; q.back = 2.6; } } else { q.back -= dt; if (q.back <= 0 && !(Math.abs(bx - c - .5) < .95 && Math.abs(by - r - .5) < 1.2)) delete L.ck[key]; } });
