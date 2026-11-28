@@ -5242,9 +5242,9 @@ function bounce(stage, ui) {
     var unl = store('bounce_unlocked') || 1, was = paused; paused = true;
     var ov = h('div', ''); ov.style.cssText = 'position:fixed;inset:0;z-index:80;background:#0b0b1c;overflow:auto;padding:18px 14px;display:flex;flex-direction:column;align-items:center';
     var t = h('div', '', 'Choose a level'); t.style.cssText = 'font-size:20px;font-weight:800;color:#fff;margin-bottom:4px'; ov.appendChild(t);
-    var sub = h('div', '', 'Levels you have cleared can be played again any time · cleared ' + Math.min(TOT, unl - 1)); sub.style.cssText = 'font-size:13px;color:#b9b9d6;margin-bottom:12px;text-align:center'; ov.appendChild(sub);
+    var sub = h('div', '', 'Levels you have cleared can be played again any time · cleared ' + Math.min(TOT, unl - 1) + ' of ' + TOT); sub.style.cssText = 'font-size:13px;color:#b9b9d6;margin-bottom:12px;text-align:center'; ov.appendChild(sub);
     var gr = h('div', ''); gr.style.cssText = 'display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:100%;max-width:420px'; ov.appendChild(gr);
-    for (var i = 1; i <= Math.min(TOT, unl); i++) (function (n) {
+    for (var i = 1; i <= TOT; i++) (function (n) {
       var done = n < unl || (n === TOT && unl > TOT), open = n <= unl;
       var c = h('button', '', done ? n + ' ✓' : open ? String(n) : '🔒'); c.type = 'button';
       c.style.cssText = 'padding:12px 0;border-radius:12px;font-weight:800;font-size:16px;border:2px solid ' + (n === cur ? '#fff' : done ? '#3ddc84' : open ? '#ff5fa2' : '#44445f') + ';background:' + (done ? 'rgba(61,220,132,.16)' : open ? 'rgba(255,95,162,.2)' : 'rgba(255,255,255,.05)') + ';color:' + (open ? '#fff' : '#77779a');
@@ -5340,7 +5340,7 @@ function bounce(stage, ui) {
     n = Math.max(1, Math.min(TOT, n)); var unl = store('bounce_unlocked') || 1; if (n > unl) { msg = 'Clear level ' + unl + ' first'; msgT = 1.5; return; }
     cur = n; L = gen(n); total = L.rings; got = 0; lives = 5; secs = 0; paused = false; sp = { x: L.start.x, y: L.start.y };
     L.ens = L.ens.map(function (e) { return { x: e.x, y: e.y, x0: e.x0, x1: e.x1, dir: e.dir, dead: false }; });
-    respawn(); over = false; clearT = 0; lvTxt.textContent = 'Level ' + n; bPrev.disabled = n <= 1; bNext.disabled = n >= unl || n >= TOT; stat();
+    respawn(); over = false; clearT = 0; lvTxt.textContent = 'Level ' + n + ' / ' + TOT; bPrev.disabled = n <= 1; bNext.disabled = n >= unl || n >= TOT; stat();
   }
   function respawn() { bx = sp.x; by = sp.y; vx = 0; vy = 0; coy = 0; jbuf = 0; wasW = false; camx = bx * TS - CW / 2; camy = by * TS - CH * .5; }
   function stat() { ui.score('Rings ' + got + '/' + total + ' · Lives ' + Math.max(0, lives) + ' · Best level ' + (store('bounce_unlocked') || 1)); }
