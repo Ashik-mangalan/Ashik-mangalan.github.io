@@ -9800,7 +9800,7 @@ var GAMES = [
   { name: 'Reaction Test', icon: '⚡', ac: '#ffb13d', desc: 'How fast are you?', start: reaction, best: function () { var b = store('reaction'); return b ? 'Best: ' + b + ' ms' : 'Not played'; } },
   { name: 'Whack-a-Mole', icon: '🔨', ac: '#ff6b3d', desc: '30 seconds, go!', start: whack, best: function () { return 'Best: ' + Math.max(store('whack_0') || 0, store('whack_1') || 0, store('whack_2') || 0); } },
   { name: 'Orbit Dash', icon: '🪐', ac: '#00eaff', desc: 'Original · hop the rings', start: orbit, best: function () { return 'Best: ' + (store('orbit') || 0); } },
-  { name: 'Bounce', icon: '🔴', ac: '#ff4d4d', desc: 'Roll the red ball, grab every ring', start: bounce, best: function () { return 'Level ' + (store('bounce_unlocked') || 1) + ' of 60'; } },
+  { name: 'Bounce', icon: '🔴', ac: '#ff4d4d', desc: 'Neon ball, 100 levels, grab every ring', start: bounce, best: function () { return 'Level ' + (store('bounce_unlocked') || 1) + ' of 100'; } },
   { name: 'Sudoku', icon: '🧩', ac: '#7cf0c9', desc: '12 types: Killer, Jigsaw, Diagonal, Kids…', start: sudoku, best: function () { var b = store('sudoku_0'); return b ? 'Easy best: ' + ((b / 60) | 0) + ':' + ('0' + (b % 60)).slice(-2) : 'Not played'; } },
   { name: 'Tetris', icon: '🧱', ac: '#a855f7', desc: 'Stack and clear lines', start: tetris, best: function () { return 'Best: ' + (store('tetris') || 0); } },
   { name: 'Word Guess', icon: '🔤', ac: '#35e07a', desc: '5 letters, 6 tries', start: wordle, best: function () { return 'Best streak: ' + (store('word') || 0); } },
