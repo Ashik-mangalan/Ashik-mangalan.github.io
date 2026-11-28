@@ -959,7 +959,7 @@ var Snd = (function () {
         wet = ctx.createGain(); wet.gain.value = .22; wet.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(master);
       } catch (e) { ctx = null; return null; }
     }
-    if (ctx.state === 'suspended') { try { ctx.resume(); } catch (e) { } }
+    if (ctx.state === 'suspended' && !document.hidden) { try { ctx.resume(); } catch (e) { } }
     return ctx;
   }
   var mbus = null;
@@ -1098,10 +1098,11 @@ var Snd = (function () {
     on: function () { return mon; },
     toggle: function () { mon = !mon; try { localStorage.setItem('ashix_music', mon ? '1' : '0'); } catch (e) { } if (mon) Music.play(want); else mstop(); return mon; }
   };
-  document.addEventListener('visibilitychange', function () { if (!ctx) return; try { if (document.hidden) ctx.suspend(); else ctx.resume(); } catch (e) { } });
+  function hush() { if (!ctx) return; try { if (document.hidden) ctx.suspend(); else ctx.resume(); } catch (e) { } }
+  document.addEventListener('visibilitychange', hush); window.addEventListener('pagehide', function () { try { ctx && ctx.suspend(); } catch (e) { } }); window.addEventListener('pageshow', hush); document.addEventListener('freeze', function () { try { ctx && ctx.suspend(); } catch (e) { } });
   return {
     note: function (f, d) { try { if (on && ac()) { gk = 1; mar(f, ctx.currentTime, .22, d || .4); } } catch (e) { } },
-    fx: function (n) { if (FX[n]) { try { gk = TRIM[n] || 1; FX[n](); } catch (e) { } gk = 1; } },
+    fx: function (n) { if (document.hidden) return; if (FX[n]) { try { gk = TRIM[n] || 1; FX[n](); } catch (e) { } gk = 1; } },
     music: Music,
     raw: { tone: function () { try { tone.apply(null, arguments); } catch (e) { } }, noise: function () { try { noise.apply(null, arguments); } catch (e) { } }, mar: function () { try { if (on && ac()) mar.apply(null, arguments); } catch (e) { } }, bell: function () { try { if (on && ac()) bell.apply(null, arguments); } catch (e) { } } },
     on: function () { return on; },
@@ -4408,7 +4409,7 @@ function battle(stage, ui) {
 
   var AC = null;
   function gun(freq, dur, vol) {
-    if (!Snd.on()) return;
+    if (!Snd.on() || document.hidden) return;
     try {
       AC = AC || new (window.AudioContext || window.webkitAudioContext)();
       var n = Math.floor(AC.sampleRate * dur), b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0);
