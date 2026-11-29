@@ -1654,7 +1654,7 @@ function ludo(stage, ui) {
   function nameOf(s) { if (getMode() === 2) return s === 0 ? 'Red' : 'Yellow'; return s === 0 ? 'You' : (order.length === 2 ? 'CPU' : NAMES[s]); }
 
   /* ---- game flow ---- */
-  function restart() {
+  function restart() { no6 = {};
     clearTimers();
     order = getMode() === 1 ? [0, 1, 2, 3] : [0, 2];
     st = Ludo.newState(order); ti = 0; phase = 'roll'; dice = 0; mv = []; over = false;
@@ -1667,10 +1667,11 @@ function ludo(stage, ui) {
     if (hum(seat)) setInfo(getMode() === 2 ? nameOf(seat) + ', tap the dice' : 'Your turn — tap the dice');
     else { setInfo(nameOf(seat) + ' is rolling…'); phase = 'busy'; later(roll, 700); }
   }
+  var no6 = {};
   function roll() {
     if (over || phase === 'busy' && hum(order[ti])) return;
     if (hum(order[ti]) && phase !== 'roll') return;
-    var seat = order[ti], v = 1 + rnd(6);
+    var seat = order[ti], v = 1 + rnd(6); no6[seat] = no6[seat] || 0; if (no6[seat] >= 9) v = 6; no6[seat] = v === 6 ? 0 : no6[seat] + 1;
     phase = 'busy'; ctrl(); Snd.fx('tap');
     dRoll(v, function () { dice = v; if (v === 6) Snd.fx('six'); afterRoll(); });
   }
