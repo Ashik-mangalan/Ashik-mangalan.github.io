@@ -1470,7 +1470,7 @@ function ludo(stage, ui) {
     return p;
   }
   var top = h('div', 'lrow'), bot = h('div', 'lrow bot');
-  top.appendChild(mkPanel(0, false)); top.appendChild(mkPanel(1, true)); bot.appendChild(mkPanel(3, false)); bot.appendChild(mkPanel(2, true));
+  top.appendChild(mkPanel(3, false)); top.appendChild(mkPanel(1, true)); bot.appendChild(mkPanel(0, false)); bot.appendChild(mkPanel(2, true));
   wrap.appendChild(top); wrap.appendChild(cv); wrap.appendChild(bot);
   stage.appendChild(wrap); stage.appendChild(info);
   stage.appendChild(button('New game', function () { restart(); }, 'btn small'));
