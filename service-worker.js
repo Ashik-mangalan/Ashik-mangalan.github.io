@@ -1,5 +1,5 @@
 // Anvix offline support: pages, games and icons are saved on first visit and work without internet.
-const CACHE = 'manux-v73';
+const CACHE = 'manux-v74';
 const FILES = ['./', './index.html', './games.html', './manifest.json', './icon-192.png?v=7', './icon-512.png?v=7', './me.jpg','./updates.html','./qr.html','./og-image.jpg'];
 
 self.addEventListener('install', (event) => {

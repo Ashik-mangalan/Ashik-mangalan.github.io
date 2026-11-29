@@ -5401,9 +5401,10 @@ function bounce(stage, ui) {
     var o = mkOv('ACHIEVEMENTS', ''), m = store('bounce_ach') || 0; ACH.forEach(function (a, i) { var r = h('div', '', ((m & (1 << i)) ? '🏆 ' : '🔒 ') + a.t); r.style.cssText = 'font-size:14px;font-weight:700;width:100%;max-width:280px;text-align:left;padding:5px 10px;border-radius:9px;background:rgba(255,255,255,.06);color:' + ((m & (1 << i)) ? '#ffd23f' : '#8e99c4'); o.appendChild(r); }); ob(o, '‹ Back', showMenu);
   }
   function showSet() {
-    var o = mkOv('SETTINGS', 'Look can be changed with the ⚙ button at the top');
+    var o = mkOv('SETTINGS', 'Look: use the ⚙ button at the top'); o.style.justifyContent = 'flex-start'; o.style.paddingTop = '24px';
+    var szb = ob(o, '', function () { put('bn_sz', ((store('bn_sz') == null ? 1 : store('bn_sz')) + 1) % 4); applyBtns(); upd(); }), opb = ob(o, '', function () { put('bn_op', ((store('bn_op') == null ? 1 : store('bn_op')) + 1) % 4); applyBtns(); upd(); }), lyb = ob(o, '', function () { put('bn_ly', store('bn_ly') ? 0 : 1); applyBtns(); upd(); }), btb = ob(o, '', function () { var v = store('bn_bt') == null ? 10 : store('bn_bt'); put('bn_bt', v >= 50 ? 10 : v + 20); applyBtns(); upd(); }), rsb = ob(o, 'Reset buttons', function () { put('bn_sz', 1); put('bn_op', 1); put('bn_ly', 0); put('bn_bt', 10); applyBtns(); upd(); });
     var sb = ob(o, '', function () { Snd.toggle(); upd(); }), vb = ob(o, '', function () { put('novib', store('novib') === 1 ? 0 : 1); upd(); if (store('novib') !== 1 && navigator.vibrate) navigator.vibrate(30); });
-    function upd() { sb.textContent = '🔊 Sound & music: ' + (Snd.on() ? 'ON' : 'OFF'); vb.textContent = '📳 Vibration: ' + (store('novib') === 1 ? 'OFF' : 'ON'); } upd(); ob(o, '‹ Back', showMenu);
+    function upd() { szb.textContent = '🎮 Button size: ' + SZN[store('bn_sz') == null ? 1 : store('bn_sz')]; opb.textContent = '👁 Button opacity: ' + OPN[store('bn_op') == null ? 1 : store('bn_op')]; lyb.textContent = '↔ Layout: ' + LYN[store('bn_ly') || 0]; btb.textContent = '⬆ Button height: ' + (store('bn_bt') == null ? 10 : store('bn_bt')) + 'px'; sb.textContent = '🔊 Sound & music: ' + (Snd.on() ? 'ON' : 'OFF'); vb.textContent = '📳 Vibration: ' + (store('novib') === 1 ? 'OFF' : 'ON'); } upd(); ob(o, '‹ Back', showMenu);
   }
   function go(n) {
     n = Math.max(1, Math.min(TOT, n)); var unl = store('bounce_unlocked') || 1; if (n > unl) { msg = 'Clear level ' + unl + ' first'; msgT = 1.5; return; }
@@ -5631,7 +5632,16 @@ function bounce(stage, ui) {
   function mk(cls, label, key, left, right) { var b = h('button', 'bnb ' + cls, label); b.type = 'button'; if (left != null) b.style.left = left; if (right != null) b.style.right = right;
     function on(e) { e.preventDefault(); held[key] = true; b.classList.add('on'); try { b.setPointerCapture(e.pointerId); } catch (x) { } } function off() { held[key] = false; b.classList.remove('on'); }
     b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('lostpointercapture', off); b.addEventListener('contextmenu', function (e) { e.preventDefault(); }); wrap.appendChild(b); return b; }
-  mk('', '◀', 'l', '10px', null); mk('', '▶', 'r', '82px', null); mk('jmp', '▲', 'j', null, '10px');
+  var bL = mk('', '◀', 'l', '10px', null), bR = mk('', '▶', 'r', '82px', null), bJ = mk('jmp', '▲', 'j', null, '10px');
+  var SZ = [.8, 1, 1.25, 1.5], SZN = ['Small', 'Medium', 'Large', 'Huge'], OP = [.35, .6, .85, 1], OPN = ['Faint', 'Normal', 'Strong', 'Solid'], LYN = ['Arrows left · Jump right', 'Jump left · Arrows right'];
+  function applyBtns() {
+    var z = SZ[store('bn_sz') == null ? 1 : store('bn_sz')], o = OP[store('bn_op') == null ? 1 : store('bn_op')], ly = store('bn_ly') || 0, bt = store('bn_bt') == null ? 10 : store('bn_bt'), w = Math.round(64 * z), gap = 8;
+    [bL, bR].forEach(function (b) { b.style.width = b.style.height = w + 'px'; b.style.fontSize = Math.round(26 * z) + 'px'; });
+    bJ.style.width = Math.round(96 * z) + 'px'; bJ.style.height = w + 'px'; bJ.style.fontSize = Math.round(26 * z) + 'px';
+    [bL, bR, bJ].forEach(function (b) { b.style.opacity = o; b.style.bottom = bt + 'px'; b.style.left = b.style.right = 'auto'; });
+    if (ly === 0) { bL.style.left = '10px'; bR.style.left = (10 + w + gap) + 'px'; bJ.style.right = '10px'; } else { bJ.style.left = '10px'; bR.style.right = '10px'; bL.style.right = (10 + w + gap) + 'px'; }
+  }
+  applyBtns();
   var pb = h('button', 'bnb ps', '⏸'); pb.type = 'button'; pb.addEventListener('click', function () { if (curOv) { if (paused && !over) resume(); return; } showPause(); }); wrap.appendChild(pb);
   var off = onKeys(function (e) { var k = e.key.length === 1 ? e.key.toLowerCase() : e.key; keys[k] = true; if (k === ' ' || k.indexOf('Arrow') === 0) e.preventDefault(); if (k === 'p') pb.click(); }), offU = function (e) { var k = e.key.length === 1 ? e.key.toLowerCase() : e.key; keys[k] = false; }; document.addEventListener('keyup', offU);
   function resize() { var w = Math.min(440, stage.clientWidth || window.innerWidth); CW = Math.floor(w); CH = Math.max(340, Math.min(window.innerHeight - 230, 680)); TS = Math.max(34, Math.round(CW / 9)); wrap.style.height = CH + 'px'; cv.width = CW * dpr; cv.height = CH * dpr; buildTiles(); }
