@@ -5401,10 +5401,15 @@ function bounce(stage, ui) {
     var o = mkOv('ACHIEVEMENTS', ''), m = store('bounce_ach') || 0; ACH.forEach(function (a, i) { var r = h('div', '', ((m & (1 << i)) ? '🏆 ' : '🔒 ') + a.t); r.style.cssText = 'font-size:14px;font-weight:700;width:100%;max-width:280px;text-align:left;padding:5px 10px;border-radius:9px;background:rgba(255,255,255,.06);color:' + ((m & (1 << i)) ? '#ffd23f' : '#8e99c4'); o.appendChild(r); }); ob(o, '‹ Back', showMenu);
   }
   function showSet() {
-    var o = mkOv('SETTINGS', 'Look: use the ⚙ button at the top'); o.style.justifyContent = 'flex-start'; o.style.paddingTop = '24px';
-    var szb = ob(o, '', function () { put('bn_sz', ((store('bn_sz') == null ? 1 : store('bn_sz')) + 1) % 4); applyBtns(); upd(); }), opb = ob(o, '', function () { put('bn_op', ((store('bn_op') == null ? 1 : store('bn_op')) + 1) % 4); applyBtns(); upd(); }), lyb = ob(o, '', function () { put('bn_ly', store('bn_ly') ? 0 : 1); applyBtns(); upd(); }), btb = ob(o, '', function () { var v = store('bn_bt') == null ? 10 : store('bn_bt'); put('bn_bt', v >= 50 ? 10 : v + 20); applyBtns(); upd(); }), rsb = ob(o, 'Reset buttons', function () { put('bn_sz', 1); put('bn_op', 1); put('bn_ly', 0); put('bn_bt', 10); applyBtns(); upd(); });
+    var o = mkOv('SETTINGS', 'Look: use the ⚙ button at the top');
     var sb = ob(o, '', function () { Snd.toggle(); upd(); }), vb = ob(o, '', function () { put('novib', store('novib') === 1 ? 0 : 1); upd(); if (store('novib') !== 1 && navigator.vibrate) navigator.vibrate(30); });
-    function upd() { szb.textContent = '🎮 Button size: ' + SZN[store('bn_sz') == null ? 1 : store('bn_sz')]; opb.textContent = '👁 Button opacity: ' + OPN[store('bn_op') == null ? 1 : store('bn_op')]; lyb.textContent = '↔ Layout: ' + LYN[store('bn_ly') || 0]; btb.textContent = '⬆ Button height: ' + (store('bn_bt') == null ? 10 : store('bn_bt')) + 'px'; sb.textContent = '🔊 Sound & music: ' + (Snd.on() ? 'ON' : 'OFF'); vb.textContent = '📳 Vibration: ' + (store('novib') === 1 ? 'OFF' : 'ON'); } upd(); ob(o, '‹ Back', showMenu);
+    function upd() { sb.textContent = '🔊 Sound & music: ' + (Snd.on() ? 'ON' : 'OFF'); vb.textContent = '📳 Vibration: ' + (store('novib') === 1 ? 'OFF' : 'ON'); } upd();
+    ob(o, '🎮 Controls ›', showCtl); ob(o, '‹ Back', showMenu);
+  }
+  function showCtl() {
+    var o = mkOv('CONTROLS', 'Customize the on-screen buttons'); o.style.justifyContent = 'flex-start'; o.style.paddingTop = '24px';
+    var szb = ob(o, '', function () { put('bn_sz', ((store('bn_sz') == null ? 1 : store('bn_sz')) + 1) % 4); applyBtns(); upd(); }), opb = ob(o, '', function () { put('bn_op', ((store('bn_op') == null ? 1 : store('bn_op')) + 1) % 4); applyBtns(); upd(); }), lyb = ob(o, '', function () { put('bn_ly', store('bn_ly') ? 0 : 1); applyBtns(); upd(); }), btb = ob(o, '', function () { var v = store('bn_bt') == null ? 10 : store('bn_bt'); put('bn_bt', v >= 50 ? 10 : v + 20); applyBtns(); upd(); }), rsb = ob(o, 'Reset buttons', function () { put('bn_sz', 1); put('bn_op', 1); put('bn_ly', 0); put('bn_bt', 10); applyBtns(); upd(); });
+    function upd() { szb.textContent = '🎮 Button size: ' + SZN[store('bn_sz') == null ? 1 : store('bn_sz')]; opb.textContent = '👁 Button opacity: ' + OPN[store('bn_op') == null ? 1 : store('bn_op')]; lyb.textContent = '↔ Layout: ' + LYN[store('bn_ly') || 0]; btb.textContent = '⬆ Button height: ' + (store('bn_bt') == null ? 10 : store('bn_bt')) + 'px'; } upd(); ob(o, '‹ Back', showSet);
   }
   function go(n) {
     n = Math.max(1, Math.min(TOT, n)); var unl = store('bounce_unlocked') || 1; if (n > unl) { msg = 'Clear level ' + unl + ' first'; msgT = 1.5; return; }
