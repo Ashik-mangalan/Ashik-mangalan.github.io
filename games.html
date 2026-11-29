@@ -5369,7 +5369,8 @@ function bounce(stage, ui) {
     ACH.forEach(function (a, i) { if (!(m & (1 << i)) && a.f(c)) { m |= 1 << i; out.push(a.t); } }); put('bounce_ach', m); return out;
   }
   if (!document.getElementById('bncss3')) { var s3 = document.createElement('style'); s3.id = 'bncss3'; s3.textContent = '@keyframes bnin{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:none}}@keyframes bnstar{0%{transform:scale(0) rotate(-40deg)}70%{transform:scale(1.3) rotate(8deg)}100%{transform:scale(1)}}.bnov{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;background:rgba(5,6,24,.86);color:#fff;text-align:center;padding:14px;animation:bnin .25s ease-out;overflow:auto}.bnov h2{margin:0;font-size:30px;letter-spacing:3px;font-weight:900}.bnob{min-width:170px;padding:11px 18px;border-radius:12px;border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;font-weight:800;font-size:15px}.bnob.pri{background:linear-gradient(90deg,#00c8ff,#a44dff);border-color:transparent}.bnob:active{transform:scale(.96)}'; document.head.appendChild(s3); }
-  function closeOv() { if (curOv && curOv.parentNode) curOv.parentNode.removeChild(curOv); curOv = null; }
+  var s4 = document.createElement('style'); s4.textContent = '.bnctl .bnb:not(.ps){z-index:30}'; document.head.appendChild(s4);
+  function closeOv() { wrap.classList.remove('bnctl'); if (curOv && curOv.parentNode) curOv.parentNode.removeChild(curOv); curOv = null; }
   function mkOv(title, sub) { closeOv(); var o = h('div', 'bnov'); if (title) { var t = h('h2', '', title); t.style.cssText = 'background:linear-gradient(90deg,' + PAL.hi + ',#c04dff);-webkit-background-clip:text;background-clip:text;color:transparent'; o.appendChild(t); } if (sub) { var u = h('div', '', sub); u.style.cssText = 'font-size:13px;color:#b9c4ee;margin-bottom:4px'; o.appendChild(u); } wrap.appendChild(o); curOv = o; return o; }
   function ob(o, label, fn, pri) { var b = h('button', 'bnob' + (pri ? ' pri' : ''), label); b.type = 'button'; b.addEventListener('click', function () { Snd.fx('click'); fn(); }); o.appendChild(b); return b; }
   function resume() { closeOv(); paused = false; }
@@ -5407,9 +5408,17 @@ function bounce(stage, ui) {
     ob(o, '🎮 Controls ›', showCtl); ob(o, '‹ Back', showMenu);
   }
   function showCtl() {
-    var o = mkOv('CONTROLS', 'Customize the on-screen buttons'); o.style.justifyContent = 'flex-start'; o.style.paddingTop = '24px';
-    var szb = ob(o, '', function () { put('bn_sz', ((store('bn_sz') == null ? 1 : store('bn_sz')) + 1) % 4); applyBtns(); upd(); }), opb = ob(o, '', function () { put('bn_op', ((store('bn_op') == null ? 1 : store('bn_op')) + 1) % 4); applyBtns(); upd(); }), lyb = ob(o, '', function () { put('bn_ly', store('bn_ly') ? 0 : 1); applyBtns(); upd(); }), btb = ob(o, '', function () { var v = store('bn_bt') == null ? 10 : store('bn_bt'); put('bn_bt', v >= 50 ? 10 : v + 20); applyBtns(); upd(); }), rsb = ob(o, 'Reset buttons', function () { put('bn_sz', 1); put('bn_op', 1); put('bn_ly', 0); put('bn_bt', 10); applyBtns(); upd(); });
-    function upd() { szb.textContent = '🎮 Button size: ' + SZN[store('bn_sz') == null ? 1 : store('bn_sz')]; opb.textContent = '👁 Button opacity: ' + OPN[store('bn_op') == null ? 1 : store('bn_op')]; lyb.textContent = '↔ Layout: ' + LYN[store('bn_ly') || 0]; btb.textContent = '⬆ Button height: ' + (store('bn_bt') == null ? 10 : store('bn_bt')) + 'px'; } upd(); ob(o, '‹ Back', showSet);
+    var o = mkOv('CONTROLS', 'Drag the sliders to adjust the buttons'); o.style.justifyContent = 'flex-start'; o.style.paddingTop = '22px'; o.style.background = 'rgba(5,6,24,.5)'; wrap.classList.add('bnctl');
+    function sl(label, key, min, max, def, unit) {
+      var row = h('div', ''); row.style.cssText = 'width:100%;max-width:290px;text-align:left'; var lab = h('div', ''); lab.style.cssText = 'display:flex;justify-content:space-between;font-size:14px;font-weight:800;margin-bottom:2px'; var l1 = h('span', '', label), l2 = h('span', ''); lab.appendChild(l1); lab.appendChild(l2);
+      var r = h('input'); r.type = 'range'; r.min = min; r.max = max; r.step = 1; r.value = store(key) == null ? def : store(key); r.style.cssText = 'width:100%;accent-color:' + PAL.hi + ';height:30px';
+      function sh() { l2.textContent = r.value + unit; } sh(); r.addEventListener('input', function () { put(key, r.value); sh(); applyBtns(); }); row.appendChild(lab); row.appendChild(r); o.appendChild(row); return { r: r, sh: sh, def: def, key: key };
+    }
+    var S1 = sl('🎮 Button size', 'bn_szp', 50, 160, 100, '%'), S2 = sl('👁 Opacity', 'bn_opp', 20, 100, 60, '%'), S3 = sl('⬆ Height from bottom', 'bn_bt', 0, 120, 10, 'px');
+    var lyb = ob(o, '', function () { put('bn_ly', store('bn_ly') ? 0 : 1); applyBtns(); upd(); });
+    function upd() { lyb.textContent = '↔ ' + LYN[store('bn_ly') || 0]; } upd();
+    ob(o, 'Reset buttons', function () { [S1, S2, S3].forEach(function (q) { put(q.key, q.def); q.r.value = q.def; q.sh(); }); put('bn_ly', 0); applyBtns(); upd(); });
+    ob(o, '‹ Back', showSet);
   }
   function go(n) {
     n = Math.max(1, Math.min(TOT, n)); var unl = store('bounce_unlocked') || 1; if (n > unl) { msg = 'Clear level ' + unl + ' first'; msgT = 1.5; return; }
@@ -5640,7 +5649,7 @@ function bounce(stage, ui) {
   var bL = mk('', '◀', 'l', '10px', null), bR = mk('', '▶', 'r', '82px', null), bJ = mk('jmp', '▲', 'j', null, '10px');
   var SZ = [.8, 1, 1.25, 1.5], SZN = ['Small', 'Medium', 'Large', 'Huge'], OP = [.35, .6, .85, 1], OPN = ['Faint', 'Normal', 'Strong', 'Solid'], LYN = ['Arrows left · Jump right', 'Jump left · Arrows right'];
   function applyBtns() {
-    var z = SZ[store('bn_sz') == null ? 1 : store('bn_sz')], o = OP[store('bn_op') == null ? 1 : store('bn_op')], ly = store('bn_ly') || 0, bt = store('bn_bt') == null ? 10 : store('bn_bt'), w = Math.round(64 * z), gap = 8;
+    var z = (store('bn_szp') || 100) / 100, o = (store('bn_opp') || 60) / 100, ly = store('bn_ly') || 0, bt = store('bn_bt') == null ? 10 : store('bn_bt'), w = Math.round(64 * z), gap = 8;
     [bL, bR].forEach(function (b) { b.style.width = b.style.height = w + 'px'; b.style.fontSize = Math.round(26 * z) + 'px'; });
     bJ.style.width = Math.round(96 * z) + 'px'; bJ.style.height = w + 'px'; bJ.style.fontSize = Math.round(26 * z) + 'px';
     [bL, bR, bJ].forEach(function (b) { b.style.opacity = o; b.style.bottom = bt + 'px'; b.style.left = b.style.right = 'auto'; });
