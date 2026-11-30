@@ -9476,6 +9476,13 @@ function gh_td(stage, ui) {
         else { b.fillStyle = 'rgba(255,255,255,.9)'; b.beginPath(); b.moveTo(0, -5); b.lineTo(3, 0); b.lineTo(0, 5); b.lineTo(-3, 0); b.closePath(); b.fill(); b.fillStyle = 'rgba(120,200,255,.6)'; b.beginPath(); b.moveTo(0, -5); b.lineTo(3, 0); b.lineTo(0, 0); b.closePath(); b.fill(); }
         b.restore();
       }
+      if (r() < .14) {
+        var tx = x + 10 + r() * (T - 20), ty = y + 14 + r() * (T - 26); b.save(); b.translate(tx, ty); b.fillStyle = 'rgba(0,0,0,.2)'; b.beginPath(); b.ellipse(1, 6, 9, 3.5, 0, 0, 6.3); b.fill();
+        if (M.dec === 'flower') { b.fillStyle = '#6b4a2a'; b.fillRect(-1.6, 0, 3.2, 7); var tg = b.createRadialGradient(-3, -9, 2, 0, -5, 12); tg.addColorStop(0, '#6fe36a'); tg.addColorStop(1, '#1f8f3a'); b.fillStyle = tg; b.beginPath(); b.arc(0, -5, 10, 0, 6.3); b.fill(); b.beginPath(); b.arc(-6, -2, 6, 0, 6.3); b.arc(6, -2, 6, 0, 6.3); b.fill(); }
+        else if (M.dec === 'rock') { b.fillStyle = '#8a5a36'; b.beginPath(); b.moveTo(-9, 6); b.lineTo(-5, -6); b.lineTo(1, -10); b.lineTo(8, -2); b.lineTo(10, 6); b.closePath(); b.fill(); b.fillStyle = 'rgba(255,255,255,.22)'; b.beginPath(); b.moveTo(-5, -6); b.lineTo(1, -10); b.lineTo(2, 0); b.closePath(); b.fill(); }
+        else { b.fillStyle = '#4a6a8a'; b.fillRect(-1.5, 2, 3, 5); [[-9, 0.55], [-6, 0.8], [-3, 1]].forEach(function (q, i2) { b.fillStyle = i2 ? '#2f8a6a' : '#2f8a6a'; b.beginPath(); b.moveTo(0, -12 + i2 * 6); b.lineTo(8 - i2, -2 + i2 * 5); b.lineTo(-8 + i2, -2 + i2 * 5); b.closePath(); b.fill(); b.fillStyle = 'rgba(255,255,255,.85)'; b.beginPath(); b.moveTo(0, -12 + i2 * 6); b.lineTo(3.5, -7 + i2 * 6); b.lineTo(-3.5, -7 + i2 * 6); b.closePath(); b.fill(); }); }
+        b.restore();
+      }
     }
     /* map frame + panel */
     b.strokeStyle = 'rgba(255,255,255,.25)'; b.lineWidth = 2; b.strokeRect(1, GY, W - 2, ROWS * T);
@@ -9516,7 +9523,7 @@ function gh_td(stage, ui) {
   function status() { ui.score('Wave ' + S.wave + '/' + MAXW + ' · ❤ ' + S.lives + ' · ' + Math.floor(S.gold) + ' gold'); }
   function reset() {
     ov.hide(); paused = false; buildMap(); P.clear();
-    S = { mode: 'intro', lives: 20, gold: 160, wave: 0, spawnQ: [], spT: 0, live: false, nextIn: 25, speed: 1, enemies: [], towers: [], projs: [], rings: [], beams: [], sel: null, armed: 'arrow', kills: 0, banner: null, endT: 0, leak: 0, t: 0, noGold: 0 };
+    S = { mode: 'intro', lives: 20, gold: 160, wave: 0, spawnQ: [], spT: 0, live: false, nextIn: 25, speed: 1, enemies: [], towers: [], projs: [], rings: [], beams: [], sel: null, armed: 'arrow', kills: 0, banner: null, endT: 0, leak: 0, t: 0, noGold: 0, cd: { air: 0, frz: 0 }, airArm: false, strikes: [], frzT: 0 };
     status();
     ov.show('Tower Defense 🏰', 'Build towers beside the road and stop 20 waves of monsters. Frost slows, Cannons splash, Lasers melt bosses.\n' + MAPS[getMap()].n + ' map · ' + K.bestText('gh_td', 'Best score: '), 'Defend!', function () { S.mode = 'play'; Snd.fx('go'); });
   }
@@ -9592,6 +9599,10 @@ function gh_td(stage, ui) {
     } else { p.x += dx / d * st; p.y += dy / d * st; }
   }
   function update(dt) {
+    if (S.cd) { S.cd.air = Math.max(0, S.cd.air - dt); S.cd.frz = Math.max(0, S.cd.frz - dt); }
+    S.frzT = Math.max(0, (S.frzT || 0) - dt);
+    (S.strikes || []).forEach(function (k) { k.t += dt; while (k.n < 5 && k.t >= k.n * .16) { k.n++; var bx = k.x + (Math.random() - .5) * 56, by = k.y + (Math.random() - .5) * 56; S.rings.push({ x: bx, y: by, r: 4, max: 46, t: 0, col: '#ff5d3d' }); P.burst(bx, by, 12, { colors: ['#fff', '#ffd93d', '#ff7a3d', '#444'], speed: 190, size: 5, life: .6 }); SH.kick(5); sfx('boom', 70); S.enemies.forEach(function (e) { if (!e.dead && Math.hypot(e.x - bx, e.y - by) <= 46 + e.r * .4) hit(e, 48); }); } });
+    if (S.strikes) S.strikes = S.strikes.filter(function (k) { return k.n < 5; });
     S.t += dt; if (S.banner) { S.banner.t += dt; if (S.banner.t > 2) S.banner = null; } S.leak = Math.max(0, S.leak - dt); S.noGold = Math.max(0, S.noGold - dt);
     if (S.mode === 'over' || S.mode === 'win') { S.endT += dt; if (S.endT > 1.1 && !ov.shown()) showEnd(); }
     if (S.mode === 'play') {
@@ -9605,7 +9616,7 @@ function gh_td(stage, ui) {
     S.enemies.forEach(function (e) {
       e.ph += dt * (e.k === 'fast' ? 14 : 8); e.flash = Math.max(0, e.flash - dt); if (e.slowT > 0) { e.slowT -= dt; if (e.slowT <= 0) e.slow = 0; }
       if (S.mode === 'over' && !e.dead) return;
-      e.d += e.sp * (e.slowT > 0 ? 1 - e.slow : 1) * dt; var p = posD(e, e.d); e.x = p.x; e.y = p.y; e.a = p.a;
+      e.d += e.sp * (S.frzT > 0 ? .12 : e.slowT > 0 ? 1 - e.slow : 1) * dt; var p = posD(e, e.d); e.x = p.x; e.y = p.y; e.a = p.a;
       if (e.d >= e.len && !e.dead) leak(e);
     });
     if (S.mode === 'play' || S.mode === 'win') { S.towers.forEach(function (t) { updTower(t, dt); }); }
@@ -9640,6 +9651,7 @@ function gh_td(stage, ui) {
       else if (inR(p, 310, 6, 42, 40)) { flash('pause'); togglePause(); }
       return;
     }
+    if (S.airArm && p.y > GY && p.y < PY - 4) { S.airArm = false; S.cd.air = 38; S.strikes.push({ x: p.x, y: p.y, t: 0, n: 0 }); S.rings.push({ x: p.x, y: p.y, r: 4, max: 60, t: 0, col: '#ff5d3d' }); Snd.fx('warn'); return; }
     if (p.y < PY - 4) {
       var cx = Math.floor(p.x / T), cy = Math.floor((p.y - GY) / T), t = towerAt(cx, cy); Snd.fx('tap');
       if (t) S.sel = S.sel && S.sel.tw === t ? null : { tw: t };
@@ -9653,6 +9665,10 @@ function gh_td(stage, ui) {
       else if (inR(p, 166, 566, 100, 62)) { flash('sell'); sell(tw); }
       else if (inR(p, 274, 566, 78, 62)) { flash('tgt'); tw.mode = (tw.mode + 1) % 3; Snd.fx('click'); }
       return;
+    }
+    if (p.y >= 590 && !(S.sel && S.sel.tw)) {
+      if (inR(p, 256, 590, 48, 46)) { if (S.cd.air <= 0) { S.airArm = !S.airArm; S.banner = S.airArm ? { s: 'TAP THE MAP TO STRIKE', c: '#ff7a3d', t: 0 } : null; Snd.fx('click'); } else Snd.fx('bad'); return; }
+      if (inR(p, 306, 590, 48, 46)) { if (S.cd.frz <= 0) { S.cd.frz = 45; S.frzT = 4; S.airArm = false; S.rings.push({ x: W / 2, y: GY + ROWS * T / 2, r: 4, max: 300, t: 0, col: '#8fe6ff' }); P.burst(W / 2, 280, 30, { colors: ['#fff', '#8fe6ff', '#5fd8ff'], speed: 260, size: 5, life: .9 }); S.banner = { s: 'FREEZE!', c: '#5fd8ff', t: 0 }; Snd.fx('levelup'); } else Snd.fx('bad'); return; }
     }
     for (var i = 0; i < 4; i++) if (inR(p, 8 + i * 88, 512, 80, 72)) { flash('c' + i); cardTap(TK[i]); return; }
   }
@@ -9819,6 +9835,11 @@ function gh_td(stage, ui) {
         c.restore();
       }
       var d2 = TW[S.armed]; K.text(c, d2.n + ': ' + d2.desc, 12, 604, 13, d2.col, 'left', 'rgba(0,0,0,.5)');
+      [[256, '💥', 'air', 38, '#ff7a3d'], [306, '❄️', 'frz', 45, '#5fd8ff']].forEach(function (q) {
+        var rdy = S.cd[q[2]] <= 0, on = q[2] === 'air' && S.airArm; c.save(); c.fillStyle = on ? q[4] : 'rgba(255,255,255,.1)'; c.strokeStyle = rdy ? q[4] : 'rgba(255,255,255,.2)'; c.lineWidth = rdy ? 2.5 : 1.5; if (rdy) { c.shadowColor = q[4]; c.shadowBlur = 8; } K.rr(c, q[0], 592, 46, 42, 12); c.fill(); c.stroke(); c.shadowBlur = 0;
+        c.textAlign = 'center'; c.font = '22px sans-serif'; c.globalAlpha = rdy ? 1 : .4; c.fillText(q[1], q[0] + 23, 621); c.globalAlpha = 1;
+        if (!rdy) { c.fillStyle = 'rgba(0,0,0,.45)'; K.rr(c, q[0], 592, 46, 42, 12); c.fill(); c.fillStyle = '#fff'; c.font = '800 14px ' + K.FONT; c.fillText(Math.ceil(S.cd[q[2]]) + 's', q[0] + 23, 619); } c.restore();
+      });
       var msg = S.wave < MAXW && !S.live ? 'Next: ' + waveText(S.wave + 1) : S.live && S.wave < MAXW ? 'Next: ' + waveText(S.wave + 1) : '';
       K.text(c, msg, 12, 626, 12, '#aeb8e8', 'left', 'rgba(0,0,0,.4)');
       if (!sel) K.text(c, 'Tap a free tile to build', W - 12, 604 + 0, 0.1, 'rgba(0,0,0,0)', 'right');
