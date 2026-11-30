@@ -1754,7 +1754,7 @@ function ludo(stage, ui) {
     sty.textContent = '.lset{box-sizing:border-box;width:100%;max-width:460px;margin:0 auto;padding:16px 14px 18px;border-radius:20px;background:linear-gradient(160deg,#17306b,#0c1a40);border:1px solid rgba(255,255,255,.14);box-shadow:0 14px 36px rgba(0,0,0,.45);color:#fff}'
       + '.lset h2{margin:0 0 2px;font-size:26px;letter-spacing:3px;text-align:center;background:linear-gradient(90deg,#ffd21a,#ff8a1f,#e8262e);-webkit-background-clip:text;background-clip:text;color:transparent}'
       + '.lset .sub{text-align:center;font-size:12px;color:#aebbe6;margin-bottom:12px}.lset .lab{font-size:12px;font-weight:800;letter-spacing:1px;color:#aebbe6;margin:12px 0 6px;text-transform:uppercase}'
-      + '.lset .chips{display:flex;gap:8px}.lset button.chip{flex:1;text-align:center;padding:11px 0;border-radius:12px;border:2px solid rgba(255,255,255,.18)!important;background:rgba(255,255,255,.08)!important;color:#fff!important;font-weight:800;font-size:16px;cursor:pointer;-webkit-tap-highlight-color:transparent}'
+      + '.lset .chips{display:flex;gap:8px}.lset button.chip{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:11px 0;border-radius:12px;border:2px solid rgba(255,255,255,.18)!important;background:rgba(255,255,255,.08)!important;color:#fff!important;font-weight:800;font-size:16px;cursor:pointer;-webkit-tap-highlight-color:transparent}'
       + '.lset button.chip.on{border-color:#ffd21a!important;background:linear-gradient(180deg,#ffd21a,#ff9f1a)!important;color:#2a1800!important}'
       + '.lset .row{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:12px;background:rgba(255,255,255,.07);margin-bottom:7px}'
       + '.lset .dot{width:22px;height:22px;border-radius:50%;flex:none;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),0 0 0 2px #fff}.lset .row input{flex:1;min-width:0;padding:9px 10px;border-radius:9px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.28);color:#fff;font-size:15px;font-weight:700}'
@@ -1810,9 +1810,10 @@ var LudoX = (function () {
   }
   var START = [], SAFE = {};
   for (s = 0; s < NS; s++) { START.push(M * s + L + 2); SAFE[M * s + L + 2] = 1; SAFE[M * s + 1] = 1; }
-  var RB = 7.6, SLOT = .62;
+  var RB = 5.2, HEXR = 8.3;
   function baseCenter(s) { var b = arm(s) + Math.PI / 6; return { x: Math.cos(b) * RB, y: Math.sin(b) * RB, ang: b }; }
-  function slot(s, t) { var c = baseCenter(s), dx = (t % 2 ? 1 : -1) * SLOT, dy = (t < 2 ? -1 : 1) * SLOT, ca = Math.cos(c.ang), sa = Math.sin(c.ang); return { x: c.x + dx * ca - dy * sa, y: c.y + dx * sa + dy * ca }; }
+  var SLU = [[4.55, -.52], [4.55, .52], [6.05, -.92], [6.05, .92]];
+  function slot(s, t) { var b = arm(s) + Math.PI / 6, u = SLU[t][0], v = SLU[t][1]; return { x: u * Math.cos(b) - v * Math.sin(b), y: u * Math.sin(b) + v * Math.cos(b) }; }
   function abs(seat, p) { return (START[seat] + p) % N; }
   function cellOf(seat, p, t) {
     if (p === -1) return slot(seat, t);
@@ -1850,7 +1851,7 @@ var LudoX = (function () {
     });
     return best;
   }
-  return { L: L, M: M, N: N, FIN: FIN, A: A, RING: RING, START: START, SAFE: SAFE, arm: arm, pt: pt, baseCenter: baseCenter, abs: abs, cellOf: cellOf, newState: newState, movable: movable, apply: apply, done: done, prog: prog, aiPick: aiPick };
+  return { HEXR: HEXR, L: L, M: M, N: N, FIN: FIN, A: A, RING: RING, START: START, SAFE: SAFE, arm: arm, pt: pt, baseCenter: baseCenter, abs: abs, cellOf: cellOf, newState: newState, movable: movable, apply: apply, done: done, prog: prog, aiPick: aiPick };
 })();
 
 function ludoHex(stage, ui, cfg) {
@@ -1861,7 +1862,7 @@ function ludoHex(stage, ui, cfg) {
   var minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
   function ext(x, y) { minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y); }
   X.RING.forEach(function (c) { ext(c.x - .8, c.y - .8); ext(c.x + .8, c.y + .8); });
-  for (var bs0 = 0; bs0 < 6; bs0++) { var bc0 = X.baseCenter(bs0); ext(bc0.x - 2.7, bc0.y - 2.7); ext(bc0.x + 2.7, bc0.y + 2.7); }
+  for (var bs0 = 0; bs0 < 6; bs0++) { var va = X.arm(bs0); ext(Math.cos(va) * X.HEXR - .4, Math.sin(va) * X.HEXR - .4); ext(Math.cos(va) * X.HEXR + .4, Math.sin(va) * X.HEXR + .4); }
   var W = Math.ceil((maxX - minX) * SC), H = Math.ceil((maxY - minY) * SC), OX = -minX * SC, OY = -minY * SC;
   function px(c) { return { x: OX + c.x * SC, y: OY + c.y * SC }; }
   var wrap = h('div', 'lgame'), cv = h('canvas'), ctx = cv.getContext('2d'); cv.width = W * dpr; cv.height = H * dpr; cv.style.aspectRatio = W + ' / ' + H;
@@ -1904,6 +1905,14 @@ function ludoHex(stage, ui, cfg) {
   function activeSeat(s) { return order0.indexOf(s) > -1; }
   function drawBoard() {
     var c = bg.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+    /* hexagon board: coloured sectors */
+    var cen0 = px({ x: 0, y: 0 });
+    for (var s0 = 0; s0 < 6; s0++) {
+      var v1 = px({ x: Math.cos(X.arm(s0)) * X.HEXR, y: Math.sin(X.arm(s0)) * X.HEXR }), v2 = px({ x: Math.cos(X.arm(s0 + 1)) * X.HEXR, y: Math.sin(X.arm(s0 + 1)) * X.HEXR }), act0 = activeSeat(s0);
+      var sg = c.createLinearGradient(cen0.x, cen0.y, (v1.x + v2.x) / 2, (v1.y + v2.y) / 2); sg.addColorStop(0, act0 ? DARK[s0] : '#4a5070'); sg.addColorStop(1, act0 ? COL[s0] : '#6a7090');
+      c.beginPath(); c.moveTo(cen0.x, cen0.y); c.lineTo(v1.x, v1.y); c.lineTo(v2.x, v2.y); c.closePath(); c.fillStyle = sg; c.fill();
+    }
+    c.beginPath(); for (var h0 = 0; h0 < 6; h0++) { var hv = px({ x: Math.cos(X.arm(h0)) * X.HEXR, y: Math.sin(X.arm(h0)) * X.HEXR }); h0 ? c.lineTo(hv.x, hv.y) : c.moveTo(hv.x, hv.y); } c.closePath(); c.strokeStyle = '#ffffff'; c.lineWidth = 4; c.lineJoin = 'round'; c.stroke();
     /* arm plates (soft frame behind the cells) */
     for (var s = 0; s < 6; s++) {
       var a = X.arm(s), act = activeSeat(s), o = px({ x: Math.cos(a) * (X.A + (X.L + 1) / 2), y: Math.sin(a) * (X.A + (X.L + 1) / 2) });
@@ -1913,10 +1922,10 @@ function ludoHex(stage, ui, cfg) {
     /* bases */
     for (s = 0; s < 6; s++) {
       if (!activeSeat(s)) continue;
-      var bc = X.baseCenter(s), p0 = px(bc);
-      c.save(); c.translate(p0.x, p0.y); c.rotate(bc.ang);
-      var bgd = c.createLinearGradient(-SC * 1.9, -SC * 1.9, SC * 1.9, SC * 1.9); bgd.addColorStop(0, lite(COL[s])); bgd.addColorStop(1, DARK[s]); c.fillStyle = bgd; rr(c, -SC * 1.9, -SC * 1.9, SC * 3.8, SC * 3.8, 12); c.fill();
-      c.fillStyle = 'rgba(255,255,255,.93)'; rr(c, -SC * 1.5, -SC * 1.5, SC * 3, SC * 3, 9); c.fill(); c.restore();
+      var bc = X.baseCenter(s), p0 = px(bc), ub = Math.cos(bc.ang), vb = Math.sin(bc.ang);
+      function tp(u, v) { var q = px({ x: u * ub - v * vb, y: u * vb + v * ub }); return q; }
+      var ap = tp(3.55, 0), b1 = tp(7.0, -2.45), b2 = tp(7.0, 2.45);
+      c.beginPath(); c.moveTo(ap.x, ap.y); c.lineTo(b1.x, b1.y); c.lineTo(b2.x, b2.y); c.closePath(); c.fillStyle = 'rgba(255,255,255,.95)'; c.fill(); c.lineJoin = 'round'; c.strokeStyle = DARK[s]; c.lineWidth = 3; c.stroke();
       for (var t = 0; t < 4; t++) { var sp = px(X.cellOf(s, -1, t)); c.beginPath(); c.arc(sp.x, sp.y, SC * .4, 0, 6.283); c.fillStyle = COL[s]; c.fill(); c.strokeStyle = DARK[s]; c.lineWidth = 3; c.stroke(); c.beginPath(); c.arc(sp.x - 4, sp.y - 5, SC * .1, 0, 6.283); c.fillStyle = 'rgba(255,255,255,.55)'; c.fill(); }
     }
     /* cells */
