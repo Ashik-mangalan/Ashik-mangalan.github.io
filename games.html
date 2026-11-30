@@ -1421,6 +1421,7 @@ function ensureLudoCss() {
       + '.ld{width:38px;height:38px;border-radius:9px;background:linear-gradient(145deg,#fff,#d9dbe6);box-shadow:0 2px 4px rgba(0,0,0,.45),inset 0 -2px 0 rgba(0,0,0,.12);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:5px;border:0;cursor:default;-webkit-tap-highlight-color:transparent}'
       + '.ld i{width:7px;height:7px;border-radius:50%;margin:auto;background:transparent}.ld i.on{background:#161a2b}'
       + '.ld.ready{cursor:pointer;animation:ldp 0.9s ease-in-out infinite;box-shadow:0 0 0 3px var(--cc),0 0 14px var(--cc)}@keyframes ldp{50%{transform:scale(1.12)}}'
+      + '.lcw{position:relative;line-height:0}.lcw .ld.ctr{position:absolute;left:50%;top:50%;width:var(--ds,15%);height:auto;aspect-ratio:1;box-sizing:border-box;margin:calc(var(--ds,15%) / -2) 0 0 calc(var(--ds,15%) / -2);padding:0;border-radius:18%;z-index:3;background:linear-gradient(145deg,color-mix(in srgb,var(--cc,#fff) 60%,#fff),var(--cc,#888) 55%,color-mix(in srgb,var(--cc,#888) 70%,#000));box-shadow:0 3px 8px rgba(0,0,0,.55),inset 0 2px 0 rgba(255,255,255,.55),inset 0 -3px 0 rgba(0,0,0,.25);transition:background .35s}.lcw .ld.ctr i{width:100%;height:100%;min-width:0;min-height:0;transform:scale(.58)}.lcw .ld.ctr i.on{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.45)}.lcw .ld.ctr.ready{box-shadow:0 0 0 3px #fff,0 0 16px var(--cc),0 3px 8px rgba(0,0,0,.55)}.lrow.six .lp .slot{display:none}'
       + '.ld.shake{animation:lds .12s linear infinite}@keyframes lds{0%{transform:rotate(-12deg) translateY(-2px)}50%{transform:rotate(10deg) translateY(2px)}100%{transform:rotate(-12deg) translateY(-2px)}}'
       + '.lgame canvas{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:6px;touch-action:manipulation;box-shadow:0 0 0 3px #0c2457}'
       + 'body.gfull .lgame{max-width:min(500px,calc(100dvh - 270px));min-width:300px}';
@@ -1474,7 +1475,7 @@ function ludoClassic(stage, ui, cfg) {
   }
   var top = h('div', 'lrow'), bot = h('div', 'lrow bot');
   top.appendChild(mkPanel(1, false)); top.appendChild(mkPanel(2, true)); bot.appendChild(mkPanel(0, false)); bot.appendChild(mkPanel(3, true));
-  wrap.appendChild(top); wrap.appendChild(cv); wrap.appendChild(bot);
+  var cvw = h('div', 'lcw'); cvw.appendChild(cv); wrap.appendChild(top); wrap.appendChild(cvw); wrap.appendChild(bot);
   stage.appendChild(wrap); stage.appendChild(info);
   stage.appendChild(button('New game', function () { restart(); }, 'btn small'));
   stage.appendChild(h('p', 'hint', 'Vs CPU you are red. In 2 players, Red and Yellow share the phone. Tap your dice to roll. Roll a 6 to leave the base. A 6, a capture or reaching home gives another roll. Tap a glowing token to move it. Stars are safe spots.'));
@@ -1650,7 +1651,7 @@ function ludoClassic(stage, ui, cfg) {
   }
   function ctrl() {
     var seat = order[ti], ready = !over && hum(seat) && phase === 'roll', pn = panels[seat];
-    if (pn && dEl.parentNode !== pn.slot) pn.slot.appendChild(dEl);
+    if (pn && dEl.parentNode !== pn.slot) { dEl.classList.remove('ctr'); pn.slot.appendChild(dEl); }
     dEl.disabled = !ready; dEl.classList.toggle('ready', ready); dEl.style.setProperty('--cc', COL[seat]);
   }
   function setInfo(t) { info.textContent = t; }
@@ -1876,7 +1877,7 @@ function ludoHex(stage, ui, cfg) {
   }
   var top = h('div', 'lrow six'), bot = h('div', 'lrow six bot');
   [1, 2, 3].forEach(function (s) { top.appendChild(mkPanel(s)); }); [0, 5, 4].forEach(function (s) { bot.appendChild(mkPanel(s)); });
-  wrap.appendChild(top); wrap.appendChild(cv); wrap.appendChild(bot); stage.appendChild(wrap); stage.appendChild(info);
+  var cvw = h('div', 'lcw'); cvw.style.setProperty('--ds', '17%'); cvw.appendChild(cv); wrap.appendChild(top); wrap.appendChild(cvw); wrap.appendChild(bot); stage.appendChild(wrap); stage.appendChild(info);
   stage.appendChild(button('New game', function () { restart(); }, 'btn small'));
   stage.appendChild(h('p', 'hint', 'Roll a 6 to leave the base. A 6, a capture or reaching home gives another roll. Tap a glowing token to move it. Stars and coloured start squares are safe. The game goes on until only one player is left; the order players finish decides the ranking.'));
 
@@ -2011,7 +2012,7 @@ function ludoHex(stage, ui, cfg) {
   function homeCnt(seat) { return st.pos[seat].filter(function (x) { return x === X.FIN; }).length; }
   function setupPanels() { for (var s = 0; s < 6; s++) { var pn = panels[s], on = activeSeat(s); pn.el.classList.toggle('off', !on); if (on) pn.name.textContent = nameOf(s); } }
   function refreshChips() { order0.forEach(function (s) { var pn = panels[s], r = rank.indexOf(s); pn.sub.textContent = r > -1 ? ['🥇 1st', '🥈 2nd', '🥉 3rd', '4th', '5th', '6th'][r] : homeCnt(s) + '/4 home'; pn.el.classList.toggle('on', order[ti] === s && !over); }); ui.score('Wins so far: ' + wins('ludo')); }
-  function ctrl() { var seat = order[ti], ready = !over && hum(seat) && phase === 'roll', pn = panels[seat]; if (pn && dEl.parentNode !== pn.slot) pn.slot.appendChild(dEl); dEl.disabled = !ready; dEl.classList.toggle('ready', ready); dEl.style.setProperty('--cc', COL[seat]); }
+  function ctrl() { var seat = order[ti], ready = !over && hum(seat) && phase === 'roll'; if (dEl.parentNode !== cvw) { dEl.classList.add('ctr'); cvw.appendChild(dEl); } dEl.disabled = !ready; dEl.classList.toggle('ready', ready); dEl.style.setProperty('--cc', COL[seat]); }
   function setInfo(t) { info.textContent = t; }
   function restart() {
     clearTimers(); no6 = {}; order = order0.slice(); rank = [];
