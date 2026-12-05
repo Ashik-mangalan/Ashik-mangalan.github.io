@@ -10676,6 +10676,21 @@ NEWGAMES.push({ name: 'Tower Defense', icon: '🏰', ac: '#42e695', desc: 'Build
   });
 })();
 
+/* ================= Kingdom Defense (gk_kd): standalone game embedded in its own page ================= */
+(function () {
+  function gk_kd(stage, ui) {
+    var f = document.createElement('iframe');
+    f.src = 'kingdom-defense.html?v=1'; f.title = 'Kingdom Defense'; f.setAttribute('allow', 'autoplay');
+    f.style.cssText = 'width:100%;max-width:760px;border:0;display:block;margin:0 auto;border-radius:14px;background:#101a33;height:' + Math.max(600, window.innerHeight - 120) + 'px';
+    stage.appendChild(f);
+    ui.score('30 waves · 5 towers · 3 powers');
+    return function () { try { f.src = 'about:blank'; } catch (e) { } if (f.parentNode) f.parentNode.removeChild(f); };
+  }
+  NEWGAMES.push({ name: 'Kingdom Defense', icon: '👑', ac: '#ffd93d', desc: '30 waves, 5 towers, 3 royal powers', cat: 'Strategy', mood: 'play',
+    ml: ['കിംഗ്ഡം ഡിഫൻസ്', '5 ടവറുകൾ കൊണ്ട് 30 തരംഗ ശത്രുക്കളിൽ നിന്ന് കോട്ട രക്ഷിക്കൂ'],
+    lb: ['gk_kd', '👑 Kingdom Defense', '', 0], start: gk_kd, best: function () { try { var b = JSON.parse(localStorage.getItem('kd_best_v1')); return b ? 'Best: wave ' + b : ''; } catch (e) { return ''; } } });
+})();
+
 /* ------------------------------------------------------------------ Hub */
 var GAMES = [
   { name: 'Ludo', icon: '🎲', ac: '#ff4d6d', desc: '2 or 4 players', start: ludo, best: function () { return 'Wins: ' + wins('ludo'); } },
