@@ -28,7 +28,7 @@ h1{font-size:clamp(1.8rem,7vw,2.6rem);margin-bottom:6px}h1 span{color:var(--cyan
 .btn{display:inline-block;padding:11px 18px;border:1px solid var(--cyan);border-radius:10px;color:var(--cyan);background:transparent;font:inherit;cursor:pointer;text-decoration:none}
 .btn.primary{background:var(--cyan);color:#061018;font-weight:700}html[data-mode=light] .btn.primary{color:#fff}
 footer{text-align:center;color:var(--muted);font-size:.8rem;padding:20px 16px 30px}
-</style></head><body>
+</style><style>img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;pointer-events:none}a,button{-webkit-touch-callout:none;-webkit-user-drag:none}</style></head><body>
 <header><div class="nav"><a class="logo" href="index.html"><img src="icon-192.png?v=7" alt="Manux logo">Manux</a><a class="h" href="index.html">← Home</a></div></header>
 <main>
 <h1>Share by <span>QR code</span></h1><p class="sub">Scan this with a phone camera to open my website. You can save the picture and share or print it.</p>
@@ -117,4 +117,4 @@ var QR = (function () {
 </script>
 <footer>© <span id="y"></span> Manux · All rights reserved</footer>
 <script>try{var m=localStorage.getItem('ashix_mode');if(m==='light'||(!m&&matchMedia('(prefers-color-scheme: light)').matches))document.documentElement.setAttribute('data-mode','light')}catch(e){}document.getElementById('y').textContent=new Date().getFullYear();</script>
-</body></html>
+<script>(function(){function ok(t){return t&&t.closest&&t.closest("input,textarea,select,[contenteditable]")}document.addEventListener("contextmenu",function(e){if(!ok(e.target))e.preventDefault()});document.addEventListener("dragstart",function(e){if(!ok(e.target))e.preventDefault()})})();</script></body></html>

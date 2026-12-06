@@ -13,7 +13,7 @@ input,select,textarea{width:100%;padding:11px;border-radius:10px;border:1px soli
 .btn{margin-top:12px;padding:11px 16px;border-radius:10px;border:1px solid var(--cyan);background:transparent;color:var(--cyan);font:inherit;cursor:pointer}.btn.p{background:var(--cyan);color:#001018;font-weight:700}
 .out{margin-top:14px;padding:12px;border-radius:12px;background:#00eaff14;border:1px solid #00eaff33;font-size:15px}.out b{color:var(--cyan);font-size:20px}.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .big{font-size:44px;text-align:center;font-variant-numeric:tabular-nums;margin:14px 0}[hidden]{display:none!important}
-</style></head><body>
+</style><style>img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;pointer-events:none}a,button{-webkit-touch-callout:none;-webkit-user-drag:none}</style></head><body>
 <a class="home" href="index.html">← Home</a>
 <h1>Manux <span>Tools</span></h1><p class="sub">Free tools that work offline. Nothing is sent anywhere.</p>
 <div class="tabs" id="tabs"></div>
@@ -72,4 +72,4 @@ $('s1').onclick=function(){if(sw){clearInterval(sw);sw=null;el+=Date.now()-t0;th
 $('s2').onclick=function(){clearInterval(sw);sw=null;el=0;$('s0').textContent='00:00.0';$('s1').textContent='Start'};
 $('gb').onclick=function(){var b=+$('g1').value,n=Math.max(1,Math.floor(+$('g2').value)),t=+$('g3').value||0;if(!(b>0)){$('go').textContent='Enter the bill';return}var tot=b*(1+t/100);$('go').innerHTML='Each person pays<br><b>'+inr(tot/n)+'</b><br>Total: '+inr(tot)+(t?' (tip '+inr(tot-b)+')':'')};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('service-worker.js').catch(function(){});
-</script></body></html>
+</script><script>(function(){function ok(t){return t&&t.closest&&t.closest("input,textarea,select,[contenteditable]")}document.addEventListener("contextmenu",function(e){if(!ok(e.target))e.preventDefault()});document.addEventListener("dragstart",function(e){if(!ok(e.target))e.preventDefault()})})();</script></body></html>

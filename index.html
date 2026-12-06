@@ -107,7 +107,7 @@ html[data-mode=light] #fx{opacity:.35}
 html[lang=ml] *{letter-spacing:0!important;text-transform:none!important}html[lang=ml] nav{flex-wrap:wrap;justify-content:center;row-gap:6px}html[lang=ml] .eyebrow{font-size:.9rem}
 @media(max-width:760px){.nav{flex-wrap:wrap;row-gap:6px;padding:10px 16px}.logo{margin-right:auto}.tools{margin-left:0}nav{order:3;width:100%;justify-content:center;gap:6px 14px;font-size:.88rem;flex-wrap:wrap}}
 </style>
-<style>img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;pointer-events:none}</style></head>
+<style>img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;pointer-events:none}a,button{-webkit-touch-callout:none;-webkit-user-drag:none}</style></head>
 <body>
 <canvas id="fx" aria-hidden="true"></canvas>
 <a id="toTop" href="#home" aria-label="Back to top">↑</a>
@@ -277,5 +277,5 @@ html[lang=ml] *{letter-spacing:0!important;text-transform:none!important}html[la
   });
 })();
 </script>
-<script>document.addEventListener("contextmenu",function(e){if(e.target&&e.target.tagName==="IMG")e.preventDefault()});document.addEventListener("dragstart",function(e){if(e.target&&e.target.tagName==="IMG")e.preventDefault()});</script></body>
+<script>(function(){function ok(t){return t&&t.closest&&t.closest("input,textarea,select,[contenteditable]")}document.addEventListener("contextmenu",function(e){if(!ok(e.target))e.preventDefault()});document.addEventListener("dragstart",function(e){if(!ok(e.target))e.preventDefault()})})();</script></body>
 </html>
