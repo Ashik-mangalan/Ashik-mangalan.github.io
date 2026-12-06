@@ -465,6 +465,53 @@ V.ai=function(){
   b.onclick=function(){ask()};i.onkeydown=function(e){if(e.key==='Enter')ask()};
   var ex=E('div','chips');['Explain photosynthesis simply','Help me solve 2x + 5 = 17','Give me 3 practice questions on fractions','What is the difference between weather and climate?'].forEach(function(t){var x=E('button','chip',t);x.onclick=function(){ask(t)};ex.appendChild(x)});M.appendChild(ex);
 };
+
+/* ---- 3D lab (own engine, works offline) ---- */
+function mk3d(box,o){
+  var c=E('canvas');c.width=360;c.height=360;c.style.cursor='grab';box.appendChild(c);var x=c.getContext('2d'),cam={yaw:o.yaw||0,pitch:o.pitch||.5,zoom:o.zoom||1},drag=false,lx=0,ly=0,moved=0,raf,t=0,last=performance.now();
+  function P3(a,b,d){var cy=Math.cos(cam.yaw),sy=Math.sin(cam.yaw),cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch),x1=a*cy+d*sy,z1=-a*sy+d*cy,y1=b*cp-z1*sp,z2=b*sp+z1*cp,s=cam.zoom*420/(420+z2);return[180+x1*s,180+y1*s,z2,s]}
+  c.onpointerdown=function(e){drag=true;moved=0;lx=e.clientX;ly=e.clientY;c.setPointerCapture(e.pointerId);c.style.cursor='grabbing'};
+  c.onpointermove=function(e){if(!drag)return;var dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);cam.yaw+=dx*.01;cam.pitch=Math.max(-1.5,Math.min(1.5,cam.pitch+dy*.01))};
+  c.onpointerup=c.onpointercancel=function(e){drag=false;c.style.cursor='grab';if(moved<6&&o.tap){var r=c.getBoundingClientRect();o.tap((e.clientX-r.left)*360/r.width,(e.clientY-r.top)*360/r.height)}};
+  var z=E('input');z.type='range';z.min=.5;z.max=3;z.step=.05;z.value=cam.zoom;z.oninput=function(){cam.zoom=+z.value};var zl=E('div','mu','Drag to rotate · slider to zoom');box.appendChild(zl);box.appendChild(z);
+  function loop(n){var dt=Math.min(.05,(n-last)/1000);last=n;t+=dt;x.clearRect(0,0,360,360);o.draw(x,P3,t,dt,cam,drag);raf=requestAnimationFrame(loop)}raf=requestAnimationFrame(loop);
+  stopFn=function(){cancelAnimationFrame(raf)};return{cam:cam};
+}
+function ball(x,p,r,col,glow){var g=x.createRadialGradient(p[0]-r*.3,p[1]-r*.3,r*.1,p[0],p[1],r);g.addColorStop(0,'#fff');g.addColorStop(.25,col);g.addColorStop(1,'#000');x.fillStyle=g;if(glow){x.shadowColor=col;x.shadowBlur=glow}x.beginPath();x.arc(p[0],p[1],Math.max(1,r),0,7);x.fill();x.shadowBlur=0}
+LAB.s3=function(box){
+  box.innerHTML='<div class="card"><p class="mu">3D Solar System. Orbit sizes and distances are not to scale. Tap a planet.</p></div>';var sel=-1,pts=[],info=E('div','card');info.innerHTML='<h3>Tap a planet</h3>';
+  mk3d(box,{pitch:.6,zoom:1,tap:function(mx,my){var bi=-1,bd=1e9;pts.forEach(function(p){var d=Math.hypot(p.x-mx,p.y-my)-p.r;if(d<bd){bd=d;bi=p.i}});if(bd<16){sel=bi;info.innerHTML='<h3>'+PL[bi][0]+'</h3><p>'+PL[bi][5]+'</p>'}},
+   draw:function(x,P,t){var items=[];pts=[];for(var i=1;i<PL.length;i++){var R=PL[i][1]*.6;x.strokeStyle='#ffffff1c';x.beginPath();for(var k=0;k<=72;k++){var a=k/72*6.2832,q=P(Math.cos(a)*R,0,Math.sin(a)*R);k?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])}x.stroke();var an=t*PL[i][2]*.5,q2=P(Math.cos(an)*R,0,Math.sin(an)*R);items.push({z:q2[2],p:q2,i:i,r:PL[i][3]*.7*q2[3]})}
+    var sp=P(0,0,0);items.push({z:sp[2],p:sp,i:0,r:20*sp[3]});items.sort(function(a,b){return b.z-a.z});
+    items.forEach(function(it){var pl=PL[it.i];if(it.i===6){x.strokeStyle='#fde68aaa';x.lineWidth=2;x.beginPath();for(var k=0;k<=40;k++){var a=k/40*6.2832,R=it.r*1.9,cx=Math.cos(a)*R,cz=Math.sin(a)*R;var cc=it.p;var pp=[cc[0]+cx,cc[1]+cz*Math.sin(Math.abs(P(0,1,0)[1]-P(0,0,0)[1])>0?.5:.5)*.4];k?x.lineTo(pp[0],pp[1]):x.moveTo(pp[0],pp[1])}x.stroke();x.lineWidth=1}ball(x,it.p,it.r,pl[4],it.i===0?30:0);if(it.i===sel){x.strokeStyle='#fff';x.beginPath();x.arc(it.p[0],it.p[1],it.r+4,0,7);x.stroke()}pts.push({x:it.p[0],y:it.p[1],r:it.r,i:it.i})})}});
+  box.appendChild(info);
+};
+var EL=[['Hydrogen','H',1,0],['Helium','He',2,2],['Lithium','Li',3,4],['Carbon','C',6,6],['Oxygen','O',8,8],['Neon','Ne',10,10],['Sodium','Na',11,12]];
+function shells(n){var a=[2,8,8],o=[];for(var i=0;i<a.length&&n>0;i++){var k=Math.min(a[i],n);o.push(k);n-=k}return o}
+LAB.at=function(box){
+  box.innerHTML='<div class="card"><p class="mu">3D atom (Bohr model): electrons orbit the nucleus in shells. Pick an element.</p></div>';var el=EL[3],ch=E('div','chips'),info=E('div','card'),nuc=[];
+  function setEl(e){el=e;nuc=[];var n=e[2]+e[3];for(var i=0;i<n;i++){var u=Math.random()*6.28,v=Math.acos(2*Math.random()-1),r=3+Math.cbrt(n)*3.2*Math.random();nuc.push([r*Math.sin(v)*Math.cos(u),r*Math.sin(v)*Math.sin(u),r*Math.cos(v),i<e[2]])}var sh=shells(e[2]);info.innerHTML='<h3>'+e[0]+' ('+e[1]+')</h3><div class="row"><span>Protons</span><b>'+e[2]+'</b></div><div class="row"><span>Neutrons</span><b>'+e[3]+'</b></div><div class="row"><span>Electrons</span><b>'+e[2]+'</b></div><div class="row"><span>Shell arrangement</span><b>'+sh.join(', ')+'</b></div>';[].forEach.call(ch.children,function(b,i){b.classList.toggle('on',EL[i]===e)})}
+  EL.forEach(function(e){var b=E('button','chip',e[1]);b.onclick=function(){setEl(e)};ch.appendChild(b)});box.appendChild(ch);
+  mk3d(box,{pitch:.5,zoom:1.9,draw:function(x,P,t){var sh=shells(el[2]),items=[];nuc.forEach(function(n){var q=P(n[0],n[1],n[2]);items.push({z:q[2],p:q,r:4*q[3],c:n[3]?'#f43f5e':'#9ca3af',g:0})});
+    sh.forEach(function(cnt,k){var R=34+k*26,tilt=k*1.0+.3;x.strokeStyle='#ffffff22';x.beginPath();for(var a=0;a<=60;a++){var th=a/60*6.2832,px=Math.cos(th)*R,pz=Math.sin(th)*R,py=pz*Math.sin(tilt)*.0;var yy=pz*Math.sin(tilt),zz=pz*Math.cos(tilt);var q=P(px,yy,zz);a?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])}x.stroke();for(var j=0;j<cnt;j++){var th2=t*(1.4-k*.3)+j/cnt*6.2832,px2=Math.cos(th2)*R,pz2=Math.sin(th2)*R,q2=P(px2,pz2*Math.sin(tilt),pz2*Math.cos(tilt));items.push({z:q2[2],p:q2,r:4.5*q2[3],c:'#4de1ff',g:12})}});
+    items.sort(function(a,b){return b.z-a.z});items.forEach(function(it){ball(x,it.p,it.r,it.c,it.g)})}});
+  box.appendChild(info);setEl(el);
+  var lg=E('div','mu','Red: protons · Grey: neutrons · Blue: electrons');box.appendChild(lg);
+};
+var SH=(function(){var cu=[],i,j,k;for(i=-1;i<=1;i+=2)for(j=-1;j<=1;j+=2)for(k=-1;k<=1;k+=2)cu.push([i,j,k]);var ce=[];for(i=0;i<8;i++)for(j=i+1;j<8;j++){var d=0;for(k=0;k<3;k++)if(cu[i][k]!==cu[j][k])d++;if(d===1)ce.push([i,j])}
+ var te=[[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]],tE=[];for(i=0;i<4;i++)for(j=i+1;j<4;j++)tE.push([i,j]);
+ var oc=[[1.4,0,0],[-1.4,0,0],[0,1.4,0],[0,-1.4,0],[0,0,1.4],[0,0,-1.4]],oE=[];for(i=0;i<6;i++)for(j=i+1;j<6;j++)if(Math.floor(i/2)!==Math.floor(j/2))oE.push([i,j]);
+ var pr=[],pE=[];[1,-1].forEach(function(y){[90,210,330].forEach(function(a){pr.push([1.2*Math.cos(a*Math.PI/180),y,1.2*Math.sin(a*Math.PI/180)])})});[[0,1],[1,2],[2,0],[3,4],[4,5],[5,3],[0,3],[1,4],[2,5]].forEach(function(e){pE.push(e)});
+ var py=[[-1,1,-1],[1,1,-1],[1,1,1],[-1,1,1],[0,-1.3,0]],yE=[[0,1],[1,2],[2,3],[3,0],[0,4],[1,4],[2,4],[3,4]];
+ return[['Cube',cu,ce,6,'6 square faces. Dice are cubes.'],['Tetrahedron',te,tE,4,'4 triangular faces, the simplest solid.'],['Octahedron',oc,oE,8,'8 triangular faces.'],['Triangular prism',pr,pE,5,'2 triangles and 3 rectangles.'],['Square pyramid',py,yE,5,'1 square base and 4 triangles, like the pyramids of Giza.']]})();
+LAB.sh=function(box){
+  box.innerHTML='<div class="card"><p class="mu">3D shapes. Count vertices, edges and faces, then check Euler\'s formula: V − E + F = 2.</p></div>';var cur=SH[0],ch=E('div','chips'),info=E('div','card');
+  function setS(s){cur=s;var V=s[1].length,Ed=s[2].length,F=s[3];info.innerHTML='<h3>'+s[0]+'</h3><p class="mu">'+s[4]+'</p><div class="row"><span>Vertices (V)</span><b>'+V+'</b></div><div class="row"><span>Edges (E)</span><b>'+Ed+'</b></div><div class="row"><span>Faces (F)</span><b>'+F+'</b></div><div class="row"><span>V − E + F</span><b>'+V+' − '+Ed+' + '+F+' = '+(V-Ed+F)+'</b></div>';[].forEach.call(ch.children,function(b,i){b.classList.toggle('on',SH[i]===s)})}
+  SH.forEach(function(s){var b=E('button','chip',s[0]);b.onclick=function(){setS(s)};ch.appendChild(b)});box.appendChild(ch);
+  mk3d(box,{pitch:.5,yaw:.5,zoom:1,draw:function(x,P,t,dt,cam,drag){if(!drag)cam.yaw+=dt*.6;var pr=cur[1].map(function(v){return P(v[0]*62,v[1]*62,v[2]*62)});x.strokeStyle='#4de1ff';x.lineWidth=2;cur[2].forEach(function(e){x.beginPath();x.moveTo(pr[e[0]][0],pr[e[0]][1]);x.lineTo(pr[e[1]][0],pr[e[1]][1]);x.stroke()});x.lineWidth=1;pr.forEach(function(p){ball(x,p,6*p[3],'#fbbf24',8)})}});
+  box.appendChild(info);setS(cur);
+};
+(function(){var _l=V.lab;V.lab=function(){_l();var c=M.querySelector('.chips');[['3D Solar','s3'],['3D Atom','at'],['3D Shapes','sh']].forEach(function(k){var b=E('button','chip',k[0]);b.onclick=function(){if(stopFn)stopFn();stopFn=null;[].forEach.call(c.children,function(x){x.classList.remove('on')});b.classList.add('on');var body=M.lastChild;body.innerHTML='';LAB[k[1]](body);P.labs=P.labs||{};if(!P.labs[k[1]]){P.labs[k[1]]=1;award(5,'Tried lab: '+k[0],'lab')}};c.appendChild(b)})}})();
 /* theme */
 var mode=J('mode','dark');function am(){document.documentElement.setAttribute('data-m',mode);$('mb').textContent=mode==='dark'?'☀':'☾'}am();$('mb').onclick=function(){mode=mode==='dark'?'light':'dark';S('mode',mode);am()};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('service-worker.js').catch(function(){});
