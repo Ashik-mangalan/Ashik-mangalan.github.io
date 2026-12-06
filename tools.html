@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Manux Tools - free calculators and utilities</title>
+<meta name="description" content="Free offline tools by Manux: EMI calculator, age calculator, discount, unit converter, BMI, password generator, text counter, stopwatch and bill split.">
+<link rel="canonical" href="https://ashik-mangalan.github.io/tools.html"><link rel="icon" href="favicon.ico"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#050711">
+<style>
+:root{--bg:#050711;--panel:#0b1020;--cyan:#00eaff;--text:#edf7ff;--muted:#9ba9c4}
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;padding:16px;max-width:560px;margin:0 auto}
+a.home{color:var(--cyan);text-decoration:none;font-size:14px}h1{margin:10px 0 4px;font-size:26px}h1 span{color:var(--cyan)}p.sub{color:var(--muted);margin-bottom:14px;font-size:14px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:12px}.tabs button{flex:0 0 auto;padding:9px 13px;border-radius:20px;border:1px solid #00eaff44;background:var(--panel);color:var(--text);font:inherit;font-size:14px;cursor:pointer}.tabs button.on{background:var(--cyan);color:#001018;font-weight:700}
+.card{background:var(--panel);border:1px solid #00eaff33;border-radius:16px;padding:16px}label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+input,select,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #00eaff44;background:#0006;color:var(--text);font:inherit;font-size:16px}textarea{min-height:120px}
+.btn{margin-top:12px;padding:11px 16px;border-radius:10px;border:1px solid var(--cyan);background:transparent;color:var(--cyan);font:inherit;cursor:pointer}.btn.p{background:var(--cyan);color:#001018;font-weight:700}
+.out{margin-top:14px;padding:12px;border-radius:12px;background:#00eaff14;border:1px solid #00eaff33;font-size:15px}.out b{color:var(--cyan);font-size:20px}.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.big{font-size:44px;text-align:center;font-variant-numeric:tabular-nums;margin:14px 0}[hidden]{display:none!important}
+</style></head><body>
+<a class="home" href="index.html">← Home</a>
+<h1>Manux <span>Tools</span></h1><p class="sub">Free tools that work offline. Nothing is sent anywhere.</p>
+<div class="tabs" id="tabs"></div>
+<div id="panes">
+
+<div class="card" data-t="💰 EMI"><label>Loan amount (₹)</label><input id="e1" type="number" inputmode="decimal" value="500000"><div class="row2"><div><label>Interest % per year</label><input id="e2" type="number" inputmode="decimal" value="9"></div><div><label>Years</label><input id="e3" type="number" inputmode="decimal" value="5"></div></div><button class="btn p" id="eb">Calculate</button><div class="out" id="eo">Enter values</div></div>
+
+<div class="card" data-t="🎂 Age"><label>Date of birth</label><input id="a1" type="date"><button class="btn p" id="ab">Calculate</button><div class="out" id="ao">Pick your birth date</div></div>
+
+<div class="card" data-t="🏷 Discount"><div class="row2"><div><label>Price (₹)</label><input id="d1" type="number" inputmode="decimal"></div><div><label>Discount %</label><input id="d2" type="number" inputmode="decimal"></div></div><div class="row2"><div><label>GST % (optional)</label><input id="d3" type="number" inputmode="decimal" value="0"></div><div></div></div><button class="btn p" id="db">Calculate</button><div class="out" id="do">Enter price and discount</div></div>
+
+<div class="card" data-t="📏 Convert"><label>Type</label><select id="u0"></select><div class="row2"><div><label>Value</label><input id="u1" type="number" inputmode="decimal" value="1"></div><div></div></div><div class="row2"><div><label>From</label><select id="u2"></select></div><div><label>To</label><select id="u3"></select></div></div><div class="out" id="uo"></div></div>
+
+<div class="card" data-t="⚖ BMI"><div class="row2"><div><label>Weight (kg)</label><input id="b1" type="number" inputmode="decimal"></div><div><label>Height (cm)</label><input id="b2" type="number" inputmode="decimal"></div></div><button class="btn p" id="bb">Calculate</button><div class="out" id="bo">Enter weight and height</div></div>
+
+<div class="card" data-t="🔐 Password"><label>Length: <span id="p0">16</span></label><input id="p1" type="range" min="8" max="40" value="16"><label><input type="checkbox" id="p2" checked style="width:auto"> Symbols (!@#$)</label><button class="btn p" id="pb">Generate</button><div class="out" id="po" style="word-break:break-all;font-family:monospace"></div><button class="btn" id="pc">Copy</button></div>
+
+<div class="card" data-t="🔤 Text"><label>Type or paste text</label><textarea id="t1"></textarea><div class="out" id="to">0 words · 0 characters</div></div>
+
+<div class="card" data-t="⏱ Stopwatch"><div class="big" id="s0">00:00.0</div><div style="text-align:center"><button class="btn p" id="s1">Start</button> <button class="btn" id="s2">Reset</button></div></div>
+
+<div class="card" data-t="🧾 Split bill"><div class="row2"><div><label>Bill (₹)</label><input id="g1" type="number" inputmode="decimal"></div><div><label>People</label><input id="g2" type="number" inputmode="numeric" value="2"></div></div><label>Tip %</label><input id="g3" type="number" inputmode="decimal" value="0"><button class="btn p" id="gb">Calculate</button><div class="out" id="go">Enter the bill</div></div>
+
+<div class="card" data-t="▦ QR"><p style="margin-bottom:10px">Make a QR code for the site, to share on WhatsApp or print.</p><a class="btn p" style="display:inline-block;text-decoration:none" href="qr.html">Open QR page</a></div>
+</div>
+<script>
+var $=function(i){return document.getElementById(i)},cards=[].slice.call(document.querySelectorAll('.card')),tb=$('tabs');
+function show(i){cards.forEach(function(c,j){c.hidden=j!==i});[].forEach.call(tb.children,function(b,j){b.classList.toggle('on',j===i)});try{localStorage.setItem('ashix_tool',i)}catch(e){}}
+cards.forEach(function(c,i){var b=document.createElement('button');b.type='button';b.textContent=c.getAttribute('data-t');b.onclick=function(){show(i)};tb.appendChild(b)});
+var st=0;try{st=+localStorage.getItem('ashix_tool')||0}catch(e){}show(Math.min(st,cards.length-1));
+function inr(n){return '₹'+Math.round(n).toLocaleString('en-IN')}
+$('eb').onclick=function(){var P=+$('e1').value,r=+$('e2').value/1200,n=+$('e3').value*12;if(!(P>0&&n>0)){$('eo').textContent='Enter valid values';return}
+ var m=r?P*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1):P/n,t=m*n;$('eo').innerHTML='Monthly EMI<br><b>'+inr(m)+'</b><br>Total interest: '+inr(t-P)+'<br>Total payment: '+inr(t)};
+$('ab').onclick=function(){var v=$('a1').value;if(!v){$('ao').textContent='Pick a date';return}var b=new Date(v),n=new Date();if(b>n){$('ao').textContent='Date is in the future';return}
+ var y=n.getFullYear()-b.getFullYear(),m=n.getMonth()-b.getMonth(),d=n.getDate()-b.getDate();if(d<0){m--;d+=new Date(n.getFullYear(),n.getMonth(),0).getDate()}if(m<0){y--;m+=12}
+ var nb=new Date(n.getFullYear(),b.getMonth(),b.getDate());if(nb<new Date(n.getFullYear(),n.getMonth(),n.getDate()))nb.setFullYear(n.getFullYear()+1);
+ var days=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-b)/864e5),nx=Math.round((nb-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5);
+ $('ao').innerHTML='<b>'+y+' years, '+m+' months, '+d+' days</b><br>Total days lived: '+days.toLocaleString('en-IN')+'<br>Next birthday in '+nx+' day(s)'};
+$('db').onclick=function(){var p=+$('d1').value,d=+$('d2').value,g=+$('d3').value||0;if(!(p>0)){$('do').textContent='Enter the price';return}var a=p*(1-d/100),f=a*(1+g/100);
+ $('do').innerHTML='You pay<br><b>'+inr(f)+'</b><br>You save: '+inr(p-a)+(g?'<br>Price after discount: '+inr(a)+' + GST '+g+'%':'')};
+var U={Length:{m:1,km:1000,cm:.01,mm:.001,mile:1609.344,foot:.3048,inch:.0254},Weight:{kg:1,g:.001,quintal:100,tonne:1000,lb:.45359237,oz:.028349523},Area:{'sq m':1,'sq ft':.09290304,cent:40.468564,acre:4046.8564,hectare:1e4,'sq km':1e6},Volume:{litre:1,ml:.001,'m³':1000,gallon:3.785411784,'cup':.2365882365},Speed:{'km/h':1,'m/s':3.6,'mph':1.609344,knot:1.852}};
+Object.keys(U).concat(['Temperature']).forEach(function(k){var o=document.createElement('option');o.textContent=k;$('u0').appendChild(o)});
+function fill(){var k=$('u0').value,l=k==='Temperature'?['°C','°F','K']:Object.keys(U[k]);['u2','u3'].forEach(function(id,j){var s=$(id);s.innerHTML='';l.forEach(function(x){var o=document.createElement('option');o.textContent=x;s.appendChild(o)});s.selectedIndex=Math.min(j,l.length-1)});calc()}
+function calc(){var k=$('u0').value,v=+$('u1').value,a=$('u2').value,b=$('u3').value,r;
+ if(k==='Temperature'){var c=a==='°C'?v:a==='°F'?(v-32)*5/9:v-273.15;r=b==='°C'?c:b==='°F'?c*9/5+32:c+273.15}else r=v*U[k][a]/U[k][b];
+ $('uo').innerHTML='<b>'+(+r.toPrecision(8))+' '+b+'</b>'}
+['u0'].forEach(function(i){$(i).onchange=fill});['u1','u2','u3'].forEach(function(i){$(i).oninput=calc;$(i).onchange=calc});fill();
+$('bb').onclick=function(){var w=+$('b1').value,h=+$('b2').value/100;if(!(w>0&&h>0)){$('bo').textContent='Enter weight and height';return}var b=w/(h*h),c=b<18.5?'Underweight':b<25?'Normal':b<30?'Overweight':'Obese';
+ $('bo').innerHTML='BMI<br><b>'+b.toFixed(1)+'</b> · '+c+'<br>Healthy weight for your height: '+(18.5*h*h).toFixed(1)+' to '+(24.9*h*h).toFixed(1)+' kg<br><small>General guide only, not medical advice.</small>'};
+function gen(){var n=+$('p1').value,cs='abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'+($('p2').checked?'!@#$%&*?':''),a=new Uint32Array(n),o='';crypto.getRandomValues(a);for(var i=0;i<n;i++)o+=cs[a[i]%cs.length];$('po').textContent=o}
+$('p1').oninput=function(){$('p0').textContent=this.value;gen()};$('p2').onchange=gen;$('pb').onclick=gen;gen();
+$('pc').onclick=function(){var t=$('po').textContent;try{navigator.clipboard.writeText(t);$('pc').textContent='Copied ✓'}catch(e){}setTimeout(function(){$('pc').textContent='Copy'},1500)};
+$('t1').oninput=function(){var t=this.value,w=(t.trim().match(/\S+/g)||[]).length;$('to').innerHTML='<b>'+w+'</b> words · <b>'+t.length+'</b> characters · '+t.replace(/\s/g,'').length+' without spaces · '+(t.trim()?t.split(/\n+/).filter(Boolean).length:0)+' lines · ~'+Math.max(w?1:0,Math.round(w/200))+' min read'};
+var sw=null,t0=0,el=0;function fm(ms){var s=ms/1000,m=Math.floor(s/60);return(m<10?'0':'')+m+':'+(s%60<10?'0':'')+(s%60).toFixed(1)}
+$('s1').onclick=function(){if(sw){clearInterval(sw);sw=null;el+=Date.now()-t0;this.textContent='Resume'}else{t0=Date.now();sw=setInterval(function(){$('s0').textContent=fm(el+Date.now()-t0)},50);this.textContent='Pause'}};
+$('s2').onclick=function(){clearInterval(sw);sw=null;el=0;$('s0').textContent='00:00.0';$('s1').textContent='Start'};
+$('gb').onclick=function(){var b=+$('g1').value,n=Math.max(1,Math.floor(+$('g2').value)),t=+$('g3').value||0;if(!(b>0)){$('go').textContent='Enter the bill';return}var tot=b*(1+t/100);$('go').innerHTML='Each person pays<br><b>'+inr(tot/n)+'</b><br>Total: '+inr(tot)+(t?' (tip '+inr(tot-b)+')':'')};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('service-worker.js').catch(function(){});
+</script></body></html>
