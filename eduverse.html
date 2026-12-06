@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>EDUVERSA - Learn. Play. Explore. Create.</title>
-<meta name="description" content="EDUVERSA by Manux: a free interactive learning space with quiz games, solar system and physics labs, coding playground, study planner and career explorer. Works offline.">
+<title>NEXORA - Learn. Play. Explore. Create.</title>
+<meta name="description" content="NEXORA by Manux: a free interactive learning space with quiz games, solar system and physics labs, coding playground, study planner and career explorer. Works offline.">
 <link rel="canonical" href="https://ashik-mangalan.github.io/eduverse.html"><link rel="icon" href="favicon.ico"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#070b1f">
 <style>
 :root{--bg:#070b1f;--pn:#10173a;--pn2:#182052;--c:#4de1ff;--p:#a78bfa;--g:#34d399;--y:#fbbf24;--r:#fb7185;--t:#eef2ff;--m:#9aa6d6}
@@ -34,7 +34,7 @@ iframe{width:100%;height:240px;border:1px solid #ffffff2a;border-radius:10px;bac
 .demo{display:inline-block;background:var(--y);color:#2b1c00;border-radius:6px;padding:2px 7px;font-size:11px;font-weight:700}
 [hidden]{display:none!important}
 </style></head><body>
-<header><h1><span>EDUVERSA</span><small>Learn. Play. Explore. Create.</small></h1><a class="ib" href="index.html" style="text-decoration:none">Home</a><button class="ib" id="mb" type="button" aria-label="Theme">☀</button></header>
+<header><h1><span>NEXORA</span><small>Learn. Play. Explore. Create.</small></h1><a class="ib" href="index.html" style="text-decoration:none">Home</a><button class="ib" id="mb" type="button" aria-label="Theme">☀</button></header>
 <main id="m"></main>
 <nav id="nv"></nav>
 <script>
@@ -69,7 +69,7 @@ var V={};
 V.home=function(){
   var x=P.xp,l=lv(x),a=lo(l),b=lo(l+1);
   var c=E('div','card');
-  if(!P.name){c.innerHTML='<h2>Welcome to EDUVERSA 👋</h2><p class="mu">Your name stays on this phone only.</p>';var i=E('input');i.placeholder='Your name';i.maxLength=20;var s=E('button','btn p','Start');s.onclick=function(){var n=i.value.trim().replace(/[<>]/g,'');if(!n){i.focus();return}P.name=n;S('p',P);V.home_r()};M.appendChild(c);c.appendChild(i);c.appendChild(s);return}
+  if(!P.name){c.innerHTML='<h2>Welcome to NEXORA 👋</h2><p class="mu">Your name stays on this phone only.</p>';var i=E('input');i.placeholder='Your name';i.maxLength=20;var s=E('button','btn p','Start');s.onclick=function(){var n=i.value.trim().replace(/[<>]/g,'');if(!n){i.focus();return}P.name=n;S('p',P);V.home_r()};M.appendChild(c);c.appendChild(i);c.appendChild(s);return}
   V.home_r();
 };
 V.home_r=function(){
@@ -82,7 +82,7 @@ V.home_r=function(){
   var bc=E('div','card');bc.innerHTML='<h3>🏆 Badges</h3>';BD.forEach(function(k){bc.appendChild(E('span','badge'+(P.bd[k[0]]?' on':''),k[1]))});M.appendChild(bc);
   var rc=E('div','card');rc.innerHTML='<h3>🕘 Recent activity</h3>';if(!P.log.length)rc.appendChild(E('p','mu','Nothing yet. Play your first game!'));P.log.forEach(function(t){rc.appendChild(E('div','row',t))});M.appendChild(rc);
   var rec=E('div','card');rec.innerHTML='<h3>💡 Recommended</h3>';var tips=[['Play a science quiz','play'],['Explore the Solar System','lab'],['Write your first HTML page','code'],['Plan today in the Planner','plan']];tips.forEach(function(t){var b=E('button','btn',t[0]);b.onclick=function(){go(t[1])};rec.appendChild(b)});M.appendChild(rec);
-  var rs=E('button','btn','Reset all progress');rs.onclick=function(){if(confirm('Delete all EDUVERSA data on this phone?')){Object.keys(localStorage).forEach(function(k){if(k.indexOf('edu_')===0)localStorage.removeItem(k)});location.reload()}};M.appendChild(rs);
+  var rs=E('button','btn','Reset all progress');rs.onclick=function(){if(confirm('Delete all NEXORA data on this phone?')){Object.keys(localStorage).forEach(function(k){if(k.indexOf('edu_')===0)localStorage.removeItem(k)});location.reload()}};M.appendChild(rs);
 };
 /* ---------- PLAY ---------- */
 var QB=[

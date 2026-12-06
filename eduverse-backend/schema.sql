@@ -1,4 +1,4 @@
--- EDUVERSA backend schema for Supabase (PostgreSQL). NOT yet connected to the site and NOT tested.
+-- NEXORA backend schema for Supabase (PostgreSQL). NOT yet connected to the site and NOT tested.
 -- Run in Supabase: SQL Editor > New query > paste > Run.
 create type app_role as enum ('student','teacher','admin');
 

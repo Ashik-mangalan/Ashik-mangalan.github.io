@@ -1,4 +1,4 @@
-# EDUVERSA backend setup (not connected yet)
+# NEXORA backend setup (not connected yet)
 
 The live site works without any server. These files prepare the parts that need one:
 accounts and roles, leaderboards, live multiplayer quizzes, teacher/admin dashboards and a real AI teacher.
