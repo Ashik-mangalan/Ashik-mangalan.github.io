@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EDUVERSA - Learn. Play. Explore. Create.</title>
+<meta name="description" content="EDUVERSA by Manux: a free interactive learning space with quiz games, solar system and physics labs, coding playground, study planner and career explorer. Works offline.">
+<link rel="canonical" href="https://ashik-mangalan.github.io/eduverse.html"><link rel="icon" href="favicon.ico"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#070b1f">
+<style>
+:root{--bg:#070b1f;--pn:#10173a;--pn2:#182052;--c:#4de1ff;--p:#a78bfa;--g:#34d399;--y:#fbbf24;--r:#fb7185;--t:#eef2ff;--m:#9aa6d6}
+:root[data-m=light]{--bg:#f1f4ff;--pn:#fff;--pn2:#e6ebff;--c:#0891b2;--p:#6d28d9;--g:#059669;--y:#b45309;--r:#e11d48;--t:#121936;--m:#4b5586}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--t);line-height:1.5;padding-bottom:84px;min-height:100vh}
+body:before{content:"";position:fixed;inset:0;background:radial-gradient(600px 300px at 80% -10%,#a78bfa33,transparent),radial-gradient(500px 300px at -10% 20%,#4de1ff22,transparent);pointer-events:none;z-index:-1}
+header{display:flex;align-items:center;gap:10px;padding:14px 16px;position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid #ffffff14}
+header h1{font-size:19px;letter-spacing:.5px;flex:1}header h1 span{background:linear-gradient(90deg,var(--c),var(--p));-webkit-background-clip:text;background-clip:text;color:transparent}
+header small{display:block;font-size:11px;color:var(--m);font-weight:400;letter-spacing:0}
+.ib{border:1px solid #ffffff22;background:var(--pn);color:var(--t);border-radius:10px;padding:8px 10px;font:inherit;cursor:pointer}
+main{padding:14px 16px;max-width:640px;margin:0 auto}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--pn);border-top:1px solid #ffffff1c;z-index:6;overflow-x:auto}
+nav button{flex:1 0 50px;border:0;background:none;color:var(--m);padding:9px 4px 8px;font:inherit;font-size:11px;cursor:pointer}nav button b{display:block;font-size:20px;font-weight:400}nav button.on{color:var(--c)}
+.card{background:var(--pn);border:1px solid #ffffff14;border-radius:16px;padding:14px;margin-bottom:12px}
+h2{font-size:18px;margin-bottom:8px}h3{font-size:15px;margin:6px 0}.mu{color:var(--m);font-size:13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.st{background:var(--pn2);border-radius:12px;padding:10px;text-align:center}.st b{display:block;font-size:20px}.st span{font-size:11px;color:var(--m)}
+.bar{height:10px;border-radius:6px;background:#ffffff1c;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--c),var(--p));transition:width .4s}
+.btn{border:1px solid var(--c);background:transparent;color:var(--c);border-radius:11px;padding:10px 14px;font:inherit;cursor:pointer;margin:3px 4px 3px 0}.btn.p{background:linear-gradient(90deg,var(--c),var(--p));color:#07102a;border:0;font-weight:700}
+.opt{display:block;width:100%;text-align:left;margin:7px 0;padding:12px;border-radius:12px;border:1px solid #ffffff26;background:var(--pn2);color:var(--t);font:inherit;cursor:pointer}.opt.ok{border-color:var(--g);background:#34d39922}.opt.no{border-color:var(--r);background:#fb718522}
+input,select,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #ffffff2a;background:var(--pn2);color:var(--t);font:inherit;font-size:16px}textarea{font-family:monospace;font-size:13px;min-height:110px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.chip{padding:6px 11px;border-radius:16px;border:1px solid #ffffff26;background:var(--pn2);color:var(--t);font:inherit;font-size:13px;cursor:pointer}.chip.on{background:var(--c);color:#07102a;border-color:var(--c)}
+.tile{aspect-ratio:1;border-radius:12px;border:1px solid #ffffff26;background:var(--pn2);font-size:26px;color:var(--t);cursor:pointer}.tile.up{background:#4de1ff33}.tile.dn{opacity:.35}
+.badge{display:inline-block;padding:6px 10px;border-radius:12px;margin:3px;background:var(--pn2);font-size:13px;opacity:.4}.badge.on{opacity:1;border:1px solid var(--y)}
+.row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #ffffff12}.row span{flex:1}.row.d span{text-decoration:line-through;opacity:.5}
+canvas{width:100%;border-radius:12px;background:#02040f;display:block;touch-action:none}
+iframe{width:100%;height:240px;border:1px solid #ffffff2a;border-radius:10px;background:#fff}
+.toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:var(--g);color:#032;padding:9px 16px;border-radius:20px;font-weight:700;z-index:20;box-shadow:0 6px 20px #0006}
+.demo{display:inline-block;background:var(--y);color:#2b1c00;border-radius:6px;padding:2px 7px;font-size:11px;font-weight:700}
+[hidden]{display:none!important}
+</style></head><body>
+<header><h1><span>EDUVERSA</span><small>Learn. Play. Explore. Create.</small></h1><a class="ib" href="index.html" style="text-decoration:none">Home</a><button class="ib" id="mb" type="button" aria-label="Theme">☀</button></header>
+<main id="m"></main>
+<nav id="nv"></nav>
+<script>
+var $=function(i){return document.getElementById(i)};
+function J(k,d){try{var v=JSON.parse(localStorage.getItem('edu_'+k));return v==null?d:v}catch(e){return d}}
+function S(k,v){try{localStorage.setItem('edu_'+k,JSON.stringify(v))}catch(e){}}
+function E(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function today(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function yest(){var d=new Date(Date.now()-864e5);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+var M=$('m');
+/* ---------- state: XP, streak, badges, activity ---------- */
+var P=J('p',{name:'',xp:0,streak:0,last:'',done:0,log:[],bd:{},day:'',dayxp:0,goal:50,stats:{}});
+function lv(x){var l=1;while(x>=50*l*(l+1)/2)l++;return l}
+function lo(l){return l>1?50*(l-1)*l/2:0}
+var BD=[['first','🌱 First steps',function(){return P.xp>=10}],['q10','🧠 10 correct answers',function(){return(P.stats.correct||0)>=10}],['q50','🏅 50 correct answers',function(){return(P.stats.correct||0)>=50}],['st3','🔥 3-day streak',function(){return P.streak>=3}],['st7','⚡ 7-day streak',function(){return P.streak>=7}],['foc','⏱ Focus session',function(){return(P.stats.focus||0)>=1}],['code','💻 Ran code',function(){return(P.stats.code||0)>=1}],['lab','🔬 Lab explorer',function(){return(P.stats.lab||0)>=4}],['car','🧭 Career quiz',function(){return(P.stats.career||0)>=1}],['l5','🚀 Level 5',function(){return lv(P.xp)>=5}]];
+function toast(t){var d=E('div','toast',t);document.body.appendChild(d);setTimeout(function(){d.remove()},1800)}
+function award(xp,why,stat){
+  var before=lv(P.xp);if(P.day!==today()){P.day=today();P.dayxp=0}
+  P.xp+=xp;P.dayxp+=xp;if(stat){P.stats[stat]=(P.stats[stat]||0)+1}
+  if(P.last!==today()){P.streak=P.last===yest()?P.streak+1:1;P.last=today()}
+  P.log.unshift(why+' +'+xp+' XP');P.log=P.log.slice(0,8);
+  BD.forEach(function(b){if(!P.bd[b[0]]&&b[2]()){P.bd[b[0]]=1;toast('Badge: '+b[1])}});
+  S('p',P);if(lv(P.xp)>before)toast('Level up! Level '+lv(P.xp));
+}
+/* ---------- router ---------- */
+var TABS=[['home','🏠','Home'],['play','🎮','Play'],['lab','🔬','Lab'],['code','💻','Code'],['plan','📅','Plan'],['career','🧭','Careers'],['ai','🤖','Teacher']];
+var cur=J('tab','home'),stopFn=null;
+TABS.forEach(function(t){var b=E('button','');b.innerHTML='<b>'+t[1]+'</b>'+t[2];b.dataset.t=t[0];b.onclick=function(){go(t[0])};$('nv').appendChild(b)});
+function go(t){if(stopFn){stopFn();stopFn=null}cur=t;S('tab',t);[].forEach.call($('nv').children,function(b){b.classList.toggle('on',b.dataset.t===t)});M.innerHTML='';window.scrollTo(0,0);V[t]();}
+var V={};
+/* ---------- HOME ---------- */
+V.home=function(){
+  var x=P.xp,l=lv(x),a=lo(l),b=lo(l+1);
+  var c=E('div','card');
+  if(!P.name){c.innerHTML='<h2>Welcome to EDUVERSA 👋</h2><p class="mu">Your name stays on this phone only.</p>';var i=E('input');i.placeholder='Your name';i.maxLength=20;var s=E('button','btn p','Start');s.onclick=function(){var n=i.value.trim().replace(/[<>]/g,'');if(!n){i.focus();return}P.name=n;S('p',P);V.home_r()};M.appendChild(c);c.appendChild(i);c.appendChild(s);return}
+  V.home_r();
+};
+V.home_r=function(){
+  M.innerHTML='';var x=P.xp,l=lv(x),a=lo(l),b=lo(l+1),c=E('div','card');
+  c.innerHTML='<h2>Hello, '+P.name+' 👋</h2><div class="mu">Level '+l+' · '+x+' XP · next level at '+b+'</div><div class="bar"><i style="width:'+Math.max(2,(x-a)/(b-a)*100)+'%"></i></div>';
+  var g=E('div','grid3');[['🔥',P.streak,'Day streak'],['⭐',x,'Total XP'],['✅',P.done,'Tasks done']].forEach(function(s){var d=E('div','st');d.innerHTML='<b>'+s[0]+' '+s[1]+'</b><span>'+s[2]+'</span>';g.appendChild(d)});c.appendChild(g);M.appendChild(c);
+  var dg=E('div','card');var dx=P.day===today()?P.dayxp:0;dg.innerHTML='<h3>🎯 Daily goal: '+Math.min(dx,P.goal)+' / '+P.goal+' XP</h3><div class="bar"><i style="width:'+Math.min(100,dx/P.goal*100)+'%"></i></div><p class="mu">'+(dx>=P.goal?'Goal complete. Great work!':'Play a quiz or finish a task to earn XP.')+'</p>';
+  var sel=E('select');[30,50,100,200].forEach(function(v){var o=E('option','',v+' XP daily goal');o.value=v;if(v===P.goal)o.selected=true;sel.appendChild(o)});sel.onchange=function(){P.goal=+sel.value;S('p',P);V.home_r()};dg.appendChild(sel);M.appendChild(dg);
+  var dc=E('div','card');dc.innerHTML='<h3>⚡ Daily challenge</h3><p class="mu">10 mixed questions. Double XP once per day.</p>';var db=E('button','btn p',J('dc','')===today()?'Played today ✓':'Start challenge');db.onclick=function(){go('play');startQuiz('Mixed',1,true)};dc.appendChild(db);M.appendChild(dc);
+  var bc=E('div','card');bc.innerHTML='<h3>🏆 Badges</h3>';BD.forEach(function(k){bc.appendChild(E('span','badge'+(P.bd[k[0]]?' on':''),k[1]))});M.appendChild(bc);
+  var rc=E('div','card');rc.innerHTML='<h3>🕘 Recent activity</h3>';if(!P.log.length)rc.appendChild(E('p','mu','Nothing yet. Play your first game!'));P.log.forEach(function(t){rc.appendChild(E('div','row',t))});M.appendChild(rc);
+  var rec=E('div','card');rec.innerHTML='<h3>💡 Recommended</h3>';var tips=[['Play a science quiz','play'],['Explore the Solar System','lab'],['Write your first HTML page','code'],['Plan today in the Planner','plan']];tips.forEach(function(t){var b=E('button','btn',t[0]);b.onclick=function(){go(t[1])};rec.appendChild(b)});M.appendChild(rec);
+  var rs=E('button','btn','Reset all progress');rs.onclick=function(){if(confirm('Delete all EDUVERSA data on this phone?')){Object.keys(localStorage).forEach(function(k){if(k.indexOf('edu_')===0)localStorage.removeItem(k)});location.reload()}};M.appendChild(rs);
+};
+/* ---------- PLAY ---------- */
+var QB=[
+['Math',1,'What is 15 × 4?',['45','60','65','50'],1,'15 × 4 = 10×4 + 5×4 = 40 + 20 = 60.','Break 15 into 10 + 5.'],
+['Math',1,'What is 3/4 as a percentage?',['25%','50%','75%','80%'],2,'3 ÷ 4 = 0.75 = 75%.','Divide 3 by 4.'],
+['Math',2,'Solve: 2x + 6 = 20. What is x?',['5','7','10','14'],1,'2x = 14, so x = 7.','Subtract 6 first.'],
+['Math',2,'Area of a triangle with base 10 and height 6?',['60','30','16','36'],1,'Area = ½ × base × height = ½ × 10 × 6 = 30.','Half of base × height.'],
+['Math',3,'What is the sum of angles in a triangle?',['90°','180°','270°','360°'],1,'The three angles of any triangle add up to 180°.','Think of a straight line.'],
+['Math',3,'What is 2⁵?',['10','16','25','32'],3,'2×2×2×2×2 = 32.','Multiply 2 five times.'],
+['Science',1,'Which planet is known as the Red Planet?',['Venus','Mars','Jupiter','Mercury'],1,'Mars looks red because of iron oxide (rust) on its surface.','Fourth from the Sun.'],
+['Science',1,'What gas do plants take in for photosynthesis?',['Oxygen','Nitrogen','Carbon dioxide','Hydrogen'],2,'Plants use CO₂, water and sunlight to make sugar and release oxygen.','They release oxygen.'],
+['Science',2,'What is the chemical symbol for water?',['H₂O','CO₂','O₂','NaCl'],0,'Water has 2 hydrogen atoms and 1 oxygen atom: H₂O.','Two hydrogens.'],
+['Science',2,'Which force pulls objects toward the Earth?',['Friction','Magnetism','Gravity','Tension'],2,'Gravity is the attraction between masses. Earth is very massive.','Why apples fall.'],
+['Science',3,'What is the unit of electrical resistance?',['Volt','Ampere','Ohm','Watt'],2,'Resistance is measured in ohms (Ω). Ohm\'s law: V = I × R.','Named after Georg Ohm.'],
+['Science',3,'Which organ pumps blood around the body?',['Liver','Lungs','Kidney','Heart'],3,'The heart is a muscle that pumps blood through arteries and veins.','It beats about 70 times a minute.'],
+['English',1,'Choose the synonym of "happy".',['Sad','Joyful','Angry','Tired'],1,'Joyful means feeling great happiness.','Think of a smile.'],
+['English',1,'Which is a noun?',['Run','Quickly','Table','Beautiful'],2,'A noun names a thing. "Table" is a thing.','Can you touch it?'],
+['English',2,'Past tense of "go"?',['Goed','Went','Gone','Going'],1,'"Go" is irregular: go → went → gone.','Irregular verb.'],
+['English',2,'Antonym of "ancient"?',['Old','Modern','Historic','Huge'],1,'Ancient means very old; the opposite is modern.','Opposite of very old.'],
+['English',3,'Which sentence is correct?',['She don\'t like tea.','She doesn\'t likes tea.','She doesn\'t like tea.','She not like tea.'],2,'With "she" we use "doesn\'t" and the base verb: doesn\'t like.','Third person singular.'],
+['English',3,'What is a metaphor?',['A comparison using like or as','A direct comparison without like or as','A rhyme','An exaggeration'],1,'A metaphor says one thing IS another: "Time is a thief".','Compare with a simile.'],
+['GK',1,'What is the capital of India?',['Mumbai','New Delhi','Chennai','Kolkata'],1,'New Delhi is the capital of India.','Not the biggest city.'],
+['GK',1,'Which is the largest ocean?',['Atlantic','Indian','Pacific','Arctic'],2,'The Pacific Ocean covers about a third of the Earth.','It means peaceful.'],
+['GK',2,'Who wrote the national anthem of India?',['Bankim Chandra','Rabindranath Tagore','Sarojini Naidu','Gandhi'],1,'"Jana Gana Mana" was written by Rabindranath Tagore.','Nobel winner 1913.'],
+['GK',2,'Which is the longest river in the world (commonly cited)?',['Amazon','Nile','Ganga','Yangtze'],1,'The Nile (about 6,650 km) is usually cited as the longest.','Flows through Egypt.'],
+['GK',3,'In which year did India become independent?',['1945','1947','1950','1952'],1,'India became independent on 15 August 1947.','Mid-1940s.'],
+['GK',3,'Which Indian state has the highest literacy rate?',['Goa','Kerala','Mizoram','Tamil Nadu'],1,'Kerala has long been the most literate large state in India.','God\'s Own Country.']
+];
+function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+V.play=function(){
+  var c=E('div','card');c.innerHTML='<h2>🎮 Learning games</h2><p class="mu">Every correct answer earns XP. Wrong answers show the explanation.</p>';M.appendChild(c);
+  var cat=E('div','card');cat.innerHTML='<h3>Quiz battle</h3>';var sub=['Math','Science','English','GK','Mixed'],lvn=['Easy','Medium','Hard'],sc='Math',sl=1;
+  var c1=E('div','chips'),c2=E('div','chips');
+  function chips(){c1.innerHTML='';c2.innerHTML='';sub.forEach(function(s){var b=E('button','chip'+(s===sc?' on':''),s);b.onclick=function(){sc=s;chips()};c1.appendChild(b)});lvn.forEach(function(s,i){var b=E('button','chip'+(i+1===sl?' on':''),s);b.onclick=function(){sl=i+1;chips()};c2.appendChild(b)})}
+  chips();cat.appendChild(c1);cat.appendChild(c2);var go1=E('button','btn p','Start quiz');go1.onclick=function(){startQuiz(sc,sl,false)};cat.appendChild(go1);M.appendChild(cat);
+  var o=E('div','card');o.innerHTML='<h3>More games</h3>';[['⚡ Math speed (60 s)',mathSpeed],['🧠 Memory match',memGame],['🔤 Word scramble',scramble]].forEach(function(g){var b=E('button','btn',g[0]);b.onclick=g[1];o.appendChild(b)});M.appendChild(o);
+  var best=E('div','card');best.innerHTML='<h3>🏆 My bests</h3><div class="row"><span>Math speed</span><b>'+J('b_ms',0)+'</b></div><div class="row"><span>Memory match (fewest moves)</span><b>'+(J('b_mm',0)||'-')+'</b></div><div class="row"><span>Quiz correct (total)</span><b>'+(P.stats.correct||0)+'</b></div>';M.appendChild(best);
+};
+function startQuiz(sc,sl,daily){
+  M.innerHTML='';var pool=QB.filter(function(q){return(sc==='Mixed'||q[0]===sc)&&(daily||q[1]===sl)});if(daily)pool=QB;function gm(l){var x=Math.floor(Math.random()*(l===1?12:l===2?30:90))+3,y=Math.floor(Math.random()*(l===1?10:l===2?12:25))+2,t=Math.floor(Math.random()*(l===1?2:3)),r,q,e;
+    if(t===0){r=x+y;q=x+' + '+y;e=x+' + '+y+' = '+r}else if(t===1){if(y>x){var z=x;x=y;y=z}r=x-y;q=x+' − '+y;e=x+' − '+y+' = '+r}else{r=x*y;q=x+' × '+y;e=x+' × '+y+' = '+r}
+    var o=[r],k=0;while(o.length<4){var d=r+(Math.floor(Math.random()*11)-5)*(t===2?y:1);if(d!==r&&d>=0&&o.indexOf(d)<0)o.push(d);if(++k>50)o.push(r+o.length*7)}var c=shuf(o.map(String));return['Math',l,'What is '+q+'?',c,c.indexOf(String(r)),e,'Take your time, work it out step by step.']}
+  if(!daily&&pool.length<10){var more=QB.filter(function(q){return(sc==='Mixed'||q[0]===sc)&&pool.indexOf(q)<0});more.sort(function(a,b){return Math.abs(a[1]-sl)-Math.abs(b[1]-sl)});pool=pool.concat(more)}
+  var qs=shuf(pool).slice(0,10);if(sc==='Math'||sc==='Mixed'){while(qs.length<10)qs.push(gm(sl))}var i=0,ok=0,hint=false,tm=null,left=20;
+  var box=E('div','card');M.appendChild(box);stopFn=function(){clearInterval(tm)};
+  function show(){clearInterval(tm);if(i>=qs.length)return end();var q=qs[i],ans=false;hint=false;left=20;box.innerHTML='';
+    box.appendChild(E('div','mu','Question '+(i+1)+' of '+qs.length+' · '+q[0]+' · '+['Easy','Medium','Hard'][q[1]-1]));var tb=E('div','bar');tb.innerHTML='<i style="width:100%"></i>';box.appendChild(tb);
+    box.appendChild(E('h2','',q[2]));var ex=E('div','mu');ex.style.margin='6px 0';
+    var idx=shuf([0,1,2,3]);idx.forEach(function(k){var b=E('button','opt',q[3][k]);b.onclick=function(){pick(k,b)};box.appendChild(b)});
+    var hb=E('button','btn','💡 Hint (-2 XP)');hb.onclick=function(){hint=true;ex.textContent='Hint: '+q[6];hb.remove()};box.appendChild(hb);box.appendChild(ex);
+    tm=setInterval(function(){left--;tb.firstChild.style.width=left/20*100+'%';if(left<=0){clearInterval(tm);pick(-1)}},1000);
+    function pick(k,btn){if(ans)return;ans=true;clearInterval(tm);var right=k===q[4];[].forEach.call(box.querySelectorAll('.opt'),function(b){if(b.textContent===q[3][q[4]])b.classList.add('ok')});
+      if(right){ok++;var xp=Math.max(2,5*q[1]+(left>10?2:0)-(hint?2:0))*(daily?2:1);award(xp,'Quiz correct',null);P.stats.correct=(P.stats.correct||0)+1;S('p',P);ex.textContent='✅ Correct! +'+xp+' XP. '+q[5]}
+      else{if(btn)btn.classList.add('no');ex.textContent=(k<0?'⏰ Time up. ':'❌ Not quite. ')+q[5]}
+      var nx=E('button','btn p',i+1<qs.length?'Next →':'Finish');nx.onclick=function(){i++;show()};box.appendChild(nx);hb.remove&&hb.remove()}}
+  function end(){if(daily)S('dc',today());box.innerHTML='<h2>Quiz complete 🎉</h2><p>You got <b>'+ok+' / '+qs.length+'</b> correct.</p>';if(ok===qs.length)award(10,'Perfect quiz','');var b=E('button','btn p','Play again');b.onclick=function(){startQuiz(sc,sl,daily)};var h=E('button','btn','Back');h.onclick=function(){go('play')};box.appendChild(b);box.appendChild(h)}
+  show();
+}
+function mathSpeed(){
+  M.innerHTML='';var box=E('div','card');M.appendChild(box);var score=0,t=60,a,b,op,ans,tm;
+  box.innerHTML='<h2>⚡ Math speed</h2><div class="bar"><i id="ms_t" style="width:100%"></i></div><h2 id="ms_q" style="font-size:34px;text-align:center;margin:14px 0"></h2><input id="ms_i" type="number" inputmode="numeric" placeholder="Answer"><p class="mu" id="ms_s">Score: 0</p>';
+  function nq(){op=['+','-','×'][Math.floor(Math.random()*3)];a=Math.floor(Math.random()*(score>8?40:15))+2;b=Math.floor(Math.random()*(op==='×'?11:30))+2;if(op==='-'&&b>a){var x=a;a=b;b=x}ans=op==='+'?a+b:op==='-'?a-b:a*b;$('ms_q').textContent=a+' '+op+' '+b+' = ?';$('ms_i').value=''}
+  nq();$('ms_i').focus();
+  $('ms_i').oninput=function(){if(+this.value===ans&&this.value!==''){score++;$('ms_s').textContent='Score: '+score;nq()}};
+  tm=setInterval(function(){t--;$('ms_t').style.width=t/60*100+'%';if(t<=0){clearInterval(tm);var nb=score>J('b_ms',0);if(nb)S('b_ms',score);var xp=Math.min(40,score*2);if(xp)award(xp,'Math speed '+score,'');box.innerHTML='<h2>Time up!</h2><p>Score: <b>'+score+'</b>'+(nb?' · New best!':'')+' · +'+xp+' XP</p>';var r=E('button','btn p','Again');r.onclick=mathSpeed;var h=E('button','btn','Back');h.onclick=function(){go('play')};box.appendChild(r);box.appendChild(h)}},1000);
+  stopFn=function(){clearInterval(tm)};
+}
+function memGame(){
+  M.innerHTML='';var box=E('div','card');M.appendChild(box);box.innerHTML='<h2>🧠 Memory match</h2><p class="mu" id="mm_i">Moves: 0</p>';
+  var em=shuf(['🐘','🦁','🐬','🦋','🌴','🚀','⚽','🎸']);var cards=shuf(em.concat(em)),g=E('div','grid');g.style.cssText='display:grid;grid-template-columns:repeat(4,1fr);gap:8px';box.appendChild(g);
+  var first=null,lock=false,moves=0,pairs=0;
+  cards.forEach(function(e){var b=E('button','tile','?');b.onclick=function(){if(lock||b.classList.contains('up')||b===first)return;b.textContent=e;b.classList.add('up');if(!first){first=b;return}moves++;$('mm_i').textContent='Moves: '+moves;
+    if(first.textContent===e){pairs++;first=null;if(pairs===8){var bb=J('b_mm',0);if(!bb||moves<bb)S('b_mm',moves);var xp=Math.max(10,40-moves);award(xp,'Memory match in '+moves+' moves','');box.appendChild(E('h3','','🎉 Done in '+moves+' moves! +'+xp+' XP'));var r=E('button','btn p','Again');r.onclick=memGame;box.appendChild(r)}}
+    else{lock=true;var f=first;first=null;setTimeout(function(){f.textContent='?';b.textContent='?';f.classList.remove('up');b.classList.remove('up');lock=false},700)}};g.appendChild(b)});
+}
+var WORDS=[['PLANET','A world that orbits a star'],['GRAVITY','Force that pulls things down'],['ENERGY','Ability to do work'],['VOLCANO','A mountain that erupts'],['TRIANGLE','Shape with three sides'],['OXYGEN','Gas we breathe'],['ISLAND','Land surrounded by water'],['LIBRARY','Place full of books'],['KERALA','Our state, God\'s Own Country'],['ELEPHANT','Largest land animal']];
+function scramble(){
+  M.innerHTML='';var box=E('div','card');M.appendChild(box);var w=WORDS[Math.floor(Math.random()*WORDS.length)],s;do{s=shuf(w[0].split('')).join('')}while(s===w[0]);
+  box.innerHTML='<h2>🔤 Word scramble</h2><p class="mu">Clue: '+w[1]+'</p><h2 style="letter-spacing:6px;text-align:center;margin:12px 0">'+s+'</h2>';var i=E('input');i.placeholder='Your answer';i.autocapitalize='characters';box.appendChild(i);var m=E('p','mu','');var b=E('button','btn p','Check');b.onclick=function(){if(i.value.trim().toUpperCase()===w[0]){award(8,'Word scramble','');m.textContent='✅ Correct! +8 XP';var n=E('button','btn','Next word');n.onclick=scramble;box.appendChild(n)}else m.textContent='❌ Try again'};box.appendChild(b);box.appendChild(m);
+}
+/* ---------- LAB ---------- */
+var PL=[['☀ Sun',0,0,22,'#fbbf24','A star: a ball of hot gas. 99.8% of the Solar System\'s mass. Surface about 5,500 °C.'],['Mercury',50,4.15,3,'#a8a29e','Smallest planet and closest to the Sun. A year lasts 88 Earth days. No moons.'],['Venus',72,1.62,5,'#fcd34d','Hottest planet (about 465 °C) because of a thick CO₂ atmosphere. Spins backwards.'],['Earth',98,1,5.5,'#38bdf8','Our home. The only known planet with life and liquid water on its surface. 1 moon.'],['Mars',128,.53,4,'#f87171','The Red Planet. Has the tallest volcano, Olympus Mons. 2 small moons.'],['Jupiter',170,.084,13,'#fdba74','Largest planet. The Great Red Spot is a storm bigger than Earth. 95 known moons.'],['Saturn',212,.034,11,'#fde68a','Famous for its rings made of ice and rock. Less dense than water.'],['Uranus',250,.012,7.5,'#67e8f9','An ice giant that spins on its side. A year lasts 84 Earth years.'],['Neptune',284,.006,7.5,'#818cf8','The farthest planet. Strongest winds in the Solar System, over 2,000 km/h.']];
+V.lab=function(){
+  var tb=E('div','chips');[['Solar System','s'],['Projectile','p'],['Pendulum','n'],['Circuit','c']].forEach(function(t){var b=E('button','chip',t[0]);b.onclick=function(){if(stopFn)stopFn();stopFn=null;[].forEach.call(tb.children,function(x){x.classList.remove('on')});b.classList.add('on');S('lab',t[1]);body.innerHTML='';LAB[t[1]](body);P.labs=P.labs||{};if(!P.labs[t[1]]){P.labs[t[1]]=1;award(5,'Tried lab: '+t[0],'lab')}};tb.appendChild(b)});
+  M.appendChild(E('h2','','🔬 Interactive lab'));M.appendChild(tb);var body=E('div');M.appendChild(body);tb.children[0].click();
+};
+var LAB={};
+LAB.s=function(box){
+  var c=E('canvas');c.width=360;c.height=360;box.appendChild(c);var info=E('div','card');info.innerHTML='<h3>Tap a planet</h3><p class="mu">Planets move at relative real speeds (not to scale). Drag the slider to change time speed.</p>';box.appendChild(info);
+  var sp=E('input');sp.type='range';sp.min=0;sp.max=10;sp.value=3;box.appendChild(sp);var x=c.getContext('2d'),t=0,raf,sel=-1,pos=[];
+  function d(){t+=.016*sp.value;x.clearRect(0,0,360,360);x.fillStyle='#ffffff';for(var i=0;i<40;i++){x.globalAlpha=.4;x.fillRect((i*97)%360,(i*53)%360,1.2,1.2)}x.globalAlpha=1;pos=[];
+    PL.forEach(function(p,i){var a=t*p[2]*.6,px=180+Math.cos(a)*p[1]*.55,py=180+Math.sin(a)*p[1]*.55;if(i){x.strokeStyle='#ffffff18';x.beginPath();x.arc(180,180,p[1]*.55,0,7);x.stroke()}else{px=180;py=180}
+      var r=p[3]*.55+(i?1:0);x.fillStyle=p[4];x.shadowColor=p[4];x.shadowBlur=i?6:24;x.beginPath();x.arc(px,py,r,0,7);x.fill();x.shadowBlur=0;if(i===6){x.strokeStyle='#fde68a99';x.beginPath();x.ellipse(px,py,r*1.8,r*.6,.4,0,7);x.stroke()}if(i===sel){x.strokeStyle='#fff';x.beginPath();x.arc(px,py,r+4,0,7);x.stroke()}pos.push([px,py,r])});raf=requestAnimationFrame(d)}
+  d();stopFn=function(){cancelAnimationFrame(raf)};
+  c.onpointerdown=function(e){var r=c.getBoundingClientRect(),mx=(e.clientX-r.left)*360/r.width,my=(e.clientY-r.top)*360/r.height,best=-1,bd=1e9;pos.forEach(function(p,i){var dd=Math.hypot(p[0]-mx,p[1]-my)-p[2];if(dd<bd){bd=dd;best=i}});if(bd<18){sel=best;info.innerHTML='<h3>'+PL[best][0]+'</h3><p>'+PL[best][5]+'</p>'}};
+};
+LAB.p=function(box){
+  box.innerHTML='<div class="card"><p class="mu">Projectile motion: change the variables and press Launch. Range = v² sin(2θ) / g (no air resistance).</p></div>';var c=E('canvas');c.width=360;c.height=220;box.appendChild(c);
+  var f=E('div','card'),vals={a:45,v:20,g:9.8};function sl(l,k,mn,mx,st){var d=E('div');var s=E('span','mu');var i=E('input');i.type='range';i.min=mn;i.max=mx;i.step=st;i.value=vals[k];i.oninput=function(){vals[k]=+i.value;s.textContent=l+': '+vals[k]};s.textContent=l+': '+vals[k];d.appendChild(s);d.appendChild(i);f.appendChild(d)}
+  sl('Angle (°)','a',5,85,1);sl('Speed (m/s)','v',5,40,1);sl('Gravity (m/s²) · Moon 1.6, Earth 9.8, Jupiter 24.8','g',1.6,25,.2);var out=E('p','mu','');var b=E('button','btn p','🚀 Launch');f.appendChild(b);f.appendChild(out);box.appendChild(f);
+  var x=c.getContext('2d'),raf;function ground(){x.clearRect(0,0,360,220);x.fillStyle='#34d39955';x.fillRect(0,200,360,20)}ground();
+  b.onclick=function(){cancelAnimationFrame(raf);var th=vals.a*Math.PI/180,v=vals.v,g=vals.g,R=v*v*Math.sin(2*th)/g,H=Math.pow(v*Math.sin(th),2)/(2*g),T=2*v*Math.sin(th)/g,sc=Math.min(320/Math.max(R,1),180/Math.max(H,1),10),t0=performance.now(),tr=[];
+    function f2(n){var t=Math.min(T,(n-t0)/1000*Math.max(1,T/3)),px=10+v*Math.cos(th)*t*sc,py=200-(v*Math.sin(th)*t-.5*g*t*t)*sc;tr.push([px,py]);ground();x.strokeStyle='#4de1ff';x.beginPath();tr.forEach(function(p,i){i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])});x.stroke();x.fillStyle='#fbbf24';x.beginPath();x.arc(px,py,5,0,7);x.fill();if(t<T)raf=requestAnimationFrame(f2);else out.innerHTML='Range: <b>'+R.toFixed(1)+' m</b> · Max height: <b>'+H.toFixed(1)+' m</b> · Flight time: <b>'+T.toFixed(2)+' s</b><br>Try 45°: it gives the longest range.'}raf=requestAnimationFrame(f2)};
+  stopFn=function(){cancelAnimationFrame(raf)};
+};
+LAB.n=function(box){
+  box.innerHTML='<div class="card"><p class="mu">Pendulum: period T = 2π√(L/g). It does not depend on the mass, only on length and gravity.</p></div>';var c=E('canvas');c.width=360;c.height=260;box.appendChild(c);var f=E('div','card'),L=1,G=9.8,A=30;
+  function sl(l,mn,mx,st,v,cb){var d=E('div'),s=E('span','mu',l+': '+v),i=E('input');i.type='range';i.min=mn;i.max=mx;i.step=st;i.value=v;i.oninput=function(){s.textContent=l+': '+i.value;cb(+i.value)};d.appendChild(s);d.appendChild(i);f.appendChild(d)}
+  sl('Length (m)',.2,2,.1,1,function(v){L=v});sl('Gravity (m/s²)',1.6,25,.2,9.8,function(v){G=v});sl('Start angle (°)',5,60,1,30,function(v){A=v});var o=E('p','mu');f.appendChild(o);box.appendChild(f);
+  var x=c.getContext('2d'),t=0,raf;function d(){t+=.016;var T=2*Math.PI*Math.sqrt(L/G),th=A*Math.PI/180*Math.cos(2*Math.PI*t/T),len=L*110;x.clearRect(0,0,360,260);var px=180+Math.sin(th)*len,py=20+Math.cos(th)*len;x.strokeStyle='#9aa6d6';x.beginPath();x.moveTo(180,20);x.lineTo(px,py);x.stroke();x.fillStyle='#a78bfa';x.beginPath();x.arc(px,py,14,0,7);x.fill();x.fillStyle='#fff';x.fillRect(150,16,60,5);o.innerHTML='Period T = <b>'+T.toFixed(2)+' s</b> · Frequency = '+(1/T).toFixed(2)+' Hz';raf=requestAnimationFrame(d)}d();stopFn=function(){cancelAnimationFrame(raf)};
+};
+LAB.c=function(box){
+  box.innerHTML='<div class="card"><p class="mu">Ohm\'s law: V = I × R. Power: P = V × I. Change voltage and resistance to see current and power.</p></div>';var f=E('div','card'),V=9,R=100,o=E('div','out');
+  function sl(l,mn,mx,st,v,cb){var d=E('div'),s=E('span','mu',l+': '+v),i=E('input');i.type='range';i.min=mn;i.max=mx;i.step=st;i.value=v;i.oninput=function(){s.textContent=l+': '+i.value;cb(+i.value);up()};d.appendChild(s);d.appendChild(i);f.appendChild(d)}
+  sl('Voltage (V)',1,24,1,9,function(v){V=v});sl('Resistance (Ω)',10,1000,10,100,function(v){R=v});f.appendChild(o);var bulb=E('div');bulb.style.cssText='font-size:60px;text-align:center;transition:.2s';bulb.textContent='💡';f.appendChild(bulb);box.appendChild(f);
+  function up(){var I=V/R,P=V*I;o.innerHTML='Current I = <b>'+(I*1000).toFixed(1)+' mA</b><br>Power P = <b>'+P.toFixed(2)+' W</b>';bulb.style.filter='brightness('+(.3+Math.min(P,3)/3*1.2)+') drop-shadow(0 0 '+Math.min(P*6,30)+'px #fbbf24)'}up();
+};
+/* ---------- CODE ---------- */
+var EX={'Hello':'<h1 id="t">Hello Kerala!</h1>\n<button onclick="document.getElementById(\'t\').style.color=\'tomato\'">Click me</button>\n<style>\nbody{font-family:sans-serif;text-align:center;padding:20px}\nh1{color:#0891b2}\n</style>','Counter':'<h2>Count: <span id="n">0</span></h2>\n<button onclick="n.textContent=++c">+1</button>\n<script>var c=0;<\/script>\n<style>body{text-align:center;font-family:sans-serif}button{font-size:22px;padding:10px 20px}</style>','Colour box':'<div id="b"></div>\n<style>\n#b{width:120px;height:120px;margin:30px auto;background:linear-gradient(45deg,#06b6d4,#8b5cf6);border-radius:20px;transition:.4s}\n#b:hover{transform:rotate(20deg) scale(1.2)}\n</style>','Table (JS)':'<ul id="l"></ul>\n<script>\nfor(var i=1;i<=10;i++){\n  var li=document.createElement("li");\n  li.textContent="7 x "+i+" = "+7*i;\n  l.appendChild(li);\n}\n<\/script>'};
+V.code=function(){
+  var c=E('div','card');c.innerHTML='<h2>💻 Code playground</h2><p class="mu">Write HTML, CSS and JavaScript. It runs inside a sandbox on your phone, never on a server. (Python is not supported here.)</p>';M.appendChild(c);
+  var ch=E('div','chips');Object.keys(EX).forEach(function(k){var b=E('button','chip',k);b.onclick=function(){ta.value=EX[k];run(true)};ch.appendChild(b)});c.appendChild(ch);
+  var ta=E('textarea');ta.value=J('code',EX.Hello);ta.spellcheck=false;ta.style.minHeight='180px';c.appendChild(ta);var r=E('button','btn p','▶ Run');c.appendChild(r);var rs=E('button','btn','Save');c.appendChild(rs);
+  var fr=E('iframe');fr.setAttribute('sandbox','allow-scripts');c.appendChild(fr);
+  function run(q){S('code',ta.value);fr.srcdoc='<meta name=viewport content="width=device-width,initial-scale=1">'+ta.value;if(!q||true){if(!run.t||Date.now()-run.t>20000){award(3,'Ran code','code');run.t=Date.now()}}}
+  r.onclick=function(){run()};rs.onclick=function(){S('code',ta.value);toast('Saved')};run(true);
+  var l=E('div','card');l.innerHTML='<h3>📘 Mini lessons</h3><div class="row"><span><b>HTML</b> builds the structure: &lt;h1&gt; heading, &lt;p&gt; paragraph, &lt;button&gt;.</span></div><div class="row"><span><b>CSS</b> styles it: colour, size, layout. Put it in &lt;style&gt;.</span></div><div class="row"><span><b>JavaScript</b> makes it interactive: variables, loops, events. Put it in &lt;script&gt;.</span></div><div class="row"><span><b>Challenge:</b> make a button that changes the page colour each click.</span></div>';M.appendChild(l);
+};
+/* ---------- PLAN ---------- */
+V.plan=function(){
+  var T=J('tasks',[]);var c=E('div','card');c.innerHTML='<h2>📅 Study planner</h2><p class="mu">Finishing a task gives 5 XP. Focus sessions give 15 XP.</p>';M.appendChild(c);
+  var i=E('input');i.placeholder='New task, e.g. Maths chapter 3';i.maxLength=80;var a=E('button','btn p','Add');a.onclick=function(){var v=i.value.trim().replace(/[<>]/g,'');if(!v)return;T.unshift({t:v,d:0,at:today()});S('tasks',T);V.plan_r()};c.appendChild(i);c.appendChild(a);
+  var f=E('div','card');f.innerHTML='<h3>⏱ Focus timer</h3>';var tm=E('div','',  '25:00');tm.style.cssText='font-size:46px;text-align:center;font-variant-numeric:tabular-nums';f.appendChild(tm);var mins=E('select');[15,25,45].forEach(function(m){var o=E('option','',m+' min');o.value=m;if(m===25)o.selected=true;mins.appendChild(o)});f.appendChild(mins);var run=null,left=0;var sb=E('button','btn p','Start focus');
+  mins.onchange=function(){if(!run)tm.textContent=mins.value+':00'};
+  sb.onclick=function(){if(run){clearInterval(run);run=null;sb.textContent='Start focus';tm.textContent=mins.value+':00';return}left=mins.value*60;var end=Date.now()+left*1000;sb.textContent='Stop';run=setInterval(function(){left=Math.max(0,Math.round((end-Date.now())/1000));tm.textContent=('0'+Math.floor(left/60)).slice(-2)+':'+('0'+left%60).slice(-2);if(left<=0){clearInterval(run);run=null;sb.textContent='Start focus';award(+mins.value>=25?15:8,'Focus session '+mins.value+' min','focus');toast('Focus session complete!');try{navigator.vibrate&&navigator.vibrate(300)}catch(e){}}},500)};f.appendChild(sb);M.appendChild(f);stopFn=function(){clearInterval(run)};
+  var w=E('div','card');w.innerHTML='<h3>Tasks</h3>';var o=T.filter(function(t){return!t.d}),dn=T.filter(function(t){return t.d});if(!T.length)w.appendChild(E('p','mu','No tasks yet. Add your first one above.'));
+  T.forEach(function(t,k){var r=E('div','row'+(t.d?' d':''));var cb=E('input');cb.type='checkbox';cb.checked=!!t.d;cb.style.width='22px';cb.onchange=function(){t.d=cb.checked?1:0;if(t.d){P.done++;award(5,'Task done','')}S('tasks',T);V.plan_r()};r.appendChild(cb);r.appendChild(E('span','',t.t));var x=E('button','ib','✕');x.onclick=function(){T.splice(k,1);S('tasks',T);V.plan_r()};r.appendChild(x);w.appendChild(r)});M.appendChild(w);
+  var rp=E('div','card');var wk=0;T.forEach(function(t){if(t.d)wk++});rp.innerHTML='<h3>📈 Progress</h3><div class="mu">'+dn.length+' of '+T.length+' tasks complete</div><div class="bar"><i style="width:'+(T.length?dn.length/T.length*100:0)+'%"></i></div><div class="mu">Focus sessions: '+(P.stats.focus||0)+' · Streak: '+P.streak+' day(s)</div>';M.appendChild(rp);
+};
+V.plan_r=function(){if(stopFn)stopFn();stopFn=null;M.innerHTML='';V.plan()};
+/* ---------- CAREERS ---------- */
+var CA=[['💻 Technology',['Software developer','Data analyst','Cyber-security analyst','AI engineer'],'Logic, problem solving, curiosity','Maths and computer science at school, then B.Tech / BCA / B.Sc CS. Build projects and a portfolio.','t'],['⚙ Engineering',['Civil engineer','Electrical engineer','Mechanical engineer','Aerospace engineer'],'Maths, physics, design thinking','Science stream with PCM, then B.E / B.Tech (entrance exams like KEAM, JEE).','e'],['🩺 Medical',['Doctor','Nurse','Pharmacist','Physiotherapist'],'Biology, empathy, patience','Science stream with biology, then NEET for MBBS/BDS, or paramedical degrees.','m'],['🎨 Creative',['Graphic designer','Animator','Filmmaker','Writer'],'Imagination, visual sense, storytelling','Any stream. Degrees or diplomas in design, mass communication and fine arts. A strong portfolio matters most.','c'],['📈 Business',['Entrepreneur','Accountant','Marketing manager','Banker'],'Communication, numbers, leadership','Commerce or any stream, then B.Com / BBA / CA / MBA.','b'],['🔭 Science',['Researcher','Astronomer','Environmental scientist','Biotechnologist'],'Curiosity, patience, careful observation','Science stream, then B.Sc and M.Sc, then research (PhD) or institutes like IISER.','s']];
+var CQ=[['I enjoy building or fixing things','e'],['I like drawing, music or making videos','c'],['I enjoy helping people feel better','m'],['I like computers and figuring out how apps work','t'],['I like leading a team or selling an idea','b'],['I love asking "why" about nature and space','s'],['I like solving maths and logic puzzles','t'],['I enjoy writing stories or designing things','c'],['I would like to run my own business one day','b'],['I am curious about animals, plants and the human body','m'],['I like experiments and discovering how things work','s'],['I like machines, bridges and vehicles','e']];
+V.career=function(){
+  var c=E('div','card');c.innerHTML='<h2>🧭 Career explorer</h2><p class="mu">Explore freely. This is for discovering interests, not for choosing your future.</p>';M.appendChild(c);
+  CA.forEach(function(k){var d=E('div','card');d.innerHTML='<h3>'+k[0]+'</h3><div class="chips">'+k[1].map(function(x){return'<span class="chip">'+x+'</span>'}).join('')+'</div><p class="mu"><b>Skills:</b> '+k[2]+'</p><p class="mu"><b>Path:</b> '+k[3]+'</p>';M.appendChild(d)});
+  var q=E('div','card');q.innerHTML='<h3>Interest quiz (12 questions)</h3>';var b=E('button','btn p','Start quiz');b.onclick=quiz;q.appendChild(b);M.insertBefore(q,M.children[1]);
+  function quiz(){M.innerHTML='';var bx=E('div','card');M.appendChild(bx);var sc={},i=0;
+    function nx(){if(i>=CQ.length){var top=Object.keys(sc).sort(function(a,b){return sc[b]-sc[a]}).slice(0,2);award(15,'Career quiz','career');bx.innerHTML='<h2>Your top interests</h2>';top.forEach(function(t){var cc=CA.filter(function(k){return k[4]===t})[0];if(cc)bx.innerHTML+='<div class="card"><h3>'+cc[0]+'</h3><p>'+cc[1].join(', ')+'</p><p class="mu">'+cc[3]+'</p></div>'});var r=E('button','btn','Back');r.onclick=function(){go('career')};bx.appendChild(r);return}
+      bx.innerHTML='<div class="mu">Question '+(i+1)+' / '+CQ.length+'</div><h2>'+CQ[i][0]+'</h2>';[['Yes, a lot',2],['A little',1],['Not really',0]].forEach(function(o){var bt=E('button','opt',o[0]);bt.onclick=function(){sc[CQ[i][1]]=(sc[CQ[i][1]]||0)+o[1];i++;nx()};bx.appendChild(bt)})}
+    nx()}
+};
+/* ---------- TEACHER (demo) ---------- */
+var KB=[['photosynthesis','Photosynthesis is how plants make food. Plants take in carbon dioxide (CO₂) from air and water from soil. Using sunlight caught by chlorophyll, they make glucose (sugar) and release oxygen.\nFormula: 6CO₂ + 6H₂O + light → C₆H₁₂O₆ + 6O₂.\nExample: A plant kept in the dark for many days turns pale and weak.'],['gravity','Gravity is the force that pulls two masses toward each other. Earth\'s gravity pulls us down. On the Moon gravity is about 1/6 of Earth\'s, so you could jump much higher.\nFormula: weight = mass × g, where g ≈ 9.8 m/s² on Earth.'],['fraction','A fraction shows parts of a whole. In 3/4, the bottom number (denominator) says the whole is split into 4 equal parts, and the top number (numerator) says we take 3.\nExample: If a pizza has 4 slices and you eat 3, you ate 3/4 of it.'],['pythagoras','In a right-angled triangle: a² + b² = c², where c is the longest side (hypotenuse).\nExample: sides 3 and 4 give 9 + 16 = 25, so c = 5.'],['noun','A noun is a word that names a person, place, thing or idea. Examples: Kerala (place), teacher (person), book (thing), happiness (idea).'],['verb','A verb is an action or state word: run, eat, is. Tenses show time: I walk (present), I walked (past), I will walk (future).'],['electricity','Electricity is the flow of charge (electrons) through a conductor. Voltage pushes the charge, current is the flow, and resistance slows it. Ohm\'s law: V = I × R.'],['water cycle','Water evaporates from seas, rises and cools to form clouds (condensation), falls as rain (precipitation), and flows back to rivers and seas (collection). Then the cycle repeats.'],['newton','Newton\'s three laws: (1) An object stays at rest or in motion unless a force acts on it. (2) Force = mass × acceleration. (3) Every action has an equal and opposite reaction.'],['percentage','A percentage means "out of 100". To find 20% of 450: (20 ÷ 100) × 450 = 90.'],['solar system','The Solar System has the Sun and eight planets: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus and Neptune. Open Lab → Solar System to explore them.'],['algebra','Algebra uses letters for unknown numbers. To solve 2x + 6 = 20: subtract 6 from both sides (2x = 14), then divide by 2 (x = 7).']];
+V.ai=function(){
+  var c=E('div','card');c.innerHTML='<h2>🤖 Study helper <span class="demo">DEMO MODE</span></h2><p class="mu">This is <b>not</b> a real AI. It looks up built-in notes on '+KB.length+' topics. A real AI teacher needs a secure server and an API key, which this free static site does not have yet.</p>';M.appendChild(c);
+  var i=E('input');i.placeholder='Type a topic: gravity, fraction, noun…';var b=E('button','btn p','Explain');var out=E('div','card');out.hidden=true;
+  function ask(q){q=(q||i.value).toLowerCase().trim();if(!q)return;var m=KB.filter(function(k){return q.indexOf(k[0])>-1||k[0].indexOf(q)>-1});out.hidden=false;out.innerHTML='';if(m.length){m.forEach(function(k){out.appendChild(E('h3','',k[0][0].toUpperCase()+k[0].slice(1)));var p=E('p','');p.style.whiteSpace='pre-wrap';p.textContent=k[1];out.appendChild(p)});award(2,'Learned: '+m[0][0],'')}else{out.innerHTML='<p>Sorry, I have no notes on that yet. Try one of these topics:</p>'}}
+  b.onclick=function(){ask()};i.onkeydown=function(e){if(e.key==='Enter')ask()};c.appendChild(i);c.appendChild(b);var ch=E('div','chips');KB.forEach(function(k){var x=E('button','chip',k[0]);x.onclick=function(){i.value=k[0];ask(k[0])};ch.appendChild(x)});c.appendChild(ch);M.appendChild(out);
+  var r=E('div','card');r.innerHTML='<h3>Coming when a server is available</h3><p class="mu">Real AI teacher (English, Malayalam, Arabic), live multiplayer arena, accounts, teacher and admin dashboards, 3D human body.</p>';M.appendChild(r);
+};
+/* theme */
+var mode=J('mode','dark');function am(){document.documentElement.setAttribute('data-m',mode);$('mb').textContent=mode==='dark'?'☀':'☾'}am();$('mb').onclick=function(){mode=mode==='dark'?'light':'dark';S('mode',mode);am()};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('service-worker.js').catch(function(){});
+go(cur in V?cur:'home');
+</script></body></html>
