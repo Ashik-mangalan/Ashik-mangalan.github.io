@@ -34,8 +34,7 @@ iframe{width:100%;height:240px;border:1px solid #ffffff2a;border-radius:10px;bac
 .demo{display:inline-block;background:var(--y);color:#2b1c00;border-radius:6px;padding:2px 7px;font-size:11px;font-weight:700}
 [hidden]{display:none!important}
 </style><style>img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;pointer-events:none}a,button{-webkit-touch-callout:none;-webkit-user-drag:none}</style></head><body>
-<header><h1><span>NEXORA</span><small>Learn Beyond Limits.</small></h1><a class="ib" href="index.html" style="text-decoration:none">Home</a><button class="ib" id="mb" type="button" aria-label="Theme">☀</button></header>
-<img src="nexora.jpg" alt="NEXORA: Learn Beyond Limits" style="display:block;width:100%;max-width:640px;margin:0 auto;aspect-ratio:16/9;object-fit:cover">
+<header><h1><span>NEXORA</span><small>Learn Beyond Limits.</small></h1><button class="ib" id="mn" type="button" hidden>☰ Menu</button><a class="ib" href="index.html" style="text-decoration:none">Home</a><button class="ib" id="mb" type="button" aria-label="Theme">☀</button></header>
 <main id="m"></main>
 <nav id="nv"></nav>
 <script>
@@ -64,7 +63,7 @@ function award(xp,why,stat){
 var TABS=[['home','🏠','Home'],['play','🎮','Play'],['lab','🔬','Lab'],['code','💻','Code'],['plan','📅','Plan'],['career','🧭','Careers'],['ai','🤖','Teacher']];
 var cur=J('tab','home'),stopFn=null;
 TABS.forEach(function(t){var b=E('button','');b.innerHTML='<b>'+t[1]+'</b>'+t[2];b.dataset.t=t[0];b.onclick=function(){go(t[0])};$('nv').appendChild(b)});
-function go(t){if(stopFn){stopFn();stopFn=null}cur=t;S('tab',t);[].forEach.call($('nv').children,function(b){b.classList.toggle('on',b.dataset.t===t)});M.innerHTML='';window.scrollTo(0,0);V[t]();}
+function go(t){if(stopFn){stopFn();stopFn=null}cur=t;S('tab',t);$('mn').hidden=t==='menu';[].forEach.call($('nv').children,function(b){b.classList.toggle('on',b.dataset.t===t)});M.innerHTML='';window.scrollTo(0,0);V[t]();}
 var V={};
 /* ---------- HOME ---------- */
 V.home=function(){
@@ -246,7 +245,7 @@ V.ai=function(){
   var r=E('div','card');r.innerHTML='<h3>Coming when a server is available</h3><p class="mu">Real AI teacher (English, Malayalam, Arabic), live multiplayer arena, accounts, teacher and admin dashboards, 3D human body.</p>';M.appendChild(r);
 };
 /* ===== extra modules ===== */
-TABS.splice(4,0,['explore','🌍','Explore'],['lang','🗣','Languages'],['studio','🎨','Studio']);
+TABS[0]=['home','📊','Progress'];TABS.unshift(['menu','☰','Menu']);TABS.splice(5,0,['explore','🌍','Explore'],['lang','🗣','Languages'],['studio','🎨','Studio']);
 $('nv').innerHTML='';TABS.forEach(function(t){var b=E('button','');b.innerHTML='<b>'+t[1]+'</b>'+t[2];b.dataset.t=t[0];b.onclick=function(){go(t[0])};$('nv').appendChild(b)});
 /* ---- human body ---- */
 var ORG=[['Brain','n',100,40,26,20,'#f9a8d4','The control centre of the nervous system. It sends and receives signals through nerves, and handles thinking, memory and movement. Weighs about 1.4 kg.'],['Left lung','r',78,118,20,32,'#7dd3fc','Lungs bring oxygen into the blood and remove carbon dioxide. Air travels through the windpipe into tiny air sacs called alveoli.'],['Right lung','r',122,118,20,32,'#7dd3fc','The right lung has 3 lobes; the left has 2 to leave space for the heart.'],['Heart','c',106,132,13,15,'#f43f5e','A muscle that pumps blood around the body, about 70 beats a minute at rest. It has 4 chambers.'],['Liver','d',84,168,24,13,'#b45309','The largest internal organ. It cleans the blood, makes bile to digest fats and stores energy.'],['Stomach','d',118,166,15,13,'#fb923c','Mixes food with acid and enzymes to start breaking down proteins.'],['Intestines','d',100,205,28,22,'#fcd34d','The small intestine absorbs nutrients from food. The large intestine absorbs water. Together they are about 7 to 8 metres long.'],['Left kidney','e',80,186,7,11,'#a78bfa','Kidneys filter waste from the blood and make urine. They also balance water and salts.'],['Right kidney','e',120,186,7,11,'#a78bfa','Each kidney has about a million tiny filters called nephrons.']];
@@ -352,8 +351,18 @@ ST.mine=function(box){
 };
 BD.push(['py','🐍 Python run',function(){return(P.stats.code||0)>=3}],['map','🌍 Explorer',function(){return(P.stats.correct||0)>=5}]);
 
+
+V.menu=function(){
+  var im=E('img');im.src='nexora.jpg';im.alt='NEXORA: Learn Beyond Limits';im.style.cssText='display:block;width:100%;border-radius:16px;margin-bottom:12px';M.appendChild(im);
+  var l=lv(P.xp),st=E('div','card');st.innerHTML='<div class="mu">'+(P.name?'Welcome back, '+P.name:'Welcome to NEXORA')+'</div><div class="grid3" style="margin-top:8px"><div class="st"><b>Lv '+l+'</b><span>Level</span></div><div class="st"><b>'+P.xp+'</b><span>XP</span></div><div class="st"><b>🔥 '+P.streak+'</b><span>Streak</span></div></div>';M.appendChild(st);
+  M.appendChild(E('h2','','Main menu'));
+  var items=[['home','📊','My Progress','XP, level, streak, daily goal and badges'],['play','🎮','Learning Games','Quiz battles, math speed, memory, word games'],['lab','🔬','Science Lab','Solar system, human body, physics and circuits'],['code','💻','Coding Playground','HTML, CSS, JavaScript and Python'],['explore','🌍','Explore','World map, timeline, civilisations, capitals'],['lang','🗣','Languages','Malayalam, Arabic and English'],['studio','🎨','Creation Studio','Draw, design posters and write'],['plan','📅','Study Planner','Tasks and focus timer'],['career','🧭','Career Explorer','Discover careers and take the interest quiz'],['ai','🤖','Study Helper','Quick explanations (demo mode)']];
+  var g=E('div','');g.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:10px';
+  items.forEach(function(k){var b=E('button','');b.type='button';b.style.cssText='text-align:left;padding:14px;border-radius:16px;border:1px solid #ffffff1f;background:var(--pn);color:var(--t);font:inherit;cursor:pointer;min-height:132px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start';b.innerHTML='<div style="font-size:30px">'+k[1]+'</div><div style="font-weight:700;margin:4px 0 2px">'+k[2]+'</div><div class="mu" style="font-size:12px">'+k[3]+'</div>';b.onclick=function(){go(k[0])};g.appendChild(b)});
+  M.appendChild(g);
+};
 /* theme */
 var mode=J('mode','dark');function am(){document.documentElement.setAttribute('data-m',mode);$('mb').textContent=mode==='dark'?'☀':'☾'}am();$('mb').onclick=function(){mode=mode==='dark'?'light':'dark';S('mode',mode);am()};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('service-worker.js').catch(function(){});
-go(cur in V?cur:'home');
+$('mn').onclick=function(){go('menu')};go('menu');
 </script><script>(function(){function ok(t){return t&&t.closest&&t.closest("input,textarea,select,[contenteditable]")}document.addEventListener("contextmenu",function(e){if(!ok(e.target))e.preventDefault()});document.addEventListener("dragstart",function(e){if(!ok(e.target))e.preventDefault()})})();</script></body></html>
