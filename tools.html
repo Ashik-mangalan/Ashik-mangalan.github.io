@@ -21,7 +21,7 @@ input,select,textarea{width:100%;padding:11px;border-radius:10px;border:1px soli
 
 <div class="card" data-t="💰 EMI"><label>Loan amount (₹)</label><input id="e1" type="number" inputmode="decimal" value="500000"><div class="row2"><div><label>Interest % per year</label><input id="e2" type="number" inputmode="decimal" value="9"></div><div><label>Years</label><input id="e3" type="number" inputmode="decimal" value="5"></div></div><button class="btn p" id="eb">Calculate</button><div class="out" id="eo">Enter values</div></div>
 
-<div class="card" data-t="🎂 Age"><label>Date of birth</label><input id="a1" type="date"><button class="btn p" id="ab">Calculate</button><div class="out" id="ao">Pick your birth date</div></div>
+<div class="card" data-t="🎂 Age"><label>Date of birth (day / month / year)</label><div style="display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:8px"><input id="ad" type="number" inputmode="numeric" placeholder="DD" min="1" max="31"><input id="am" type="number" inputmode="numeric" placeholder="MM" min="1" max="12"><input id="ay" type="number" inputmode="numeric" placeholder="YYYY" min="1900" max="2100"></div><button class="btn p" id="ab">Calculate</button><div class="out" id="ao">Enter your birth date</div></div>
 
 <div class="card" data-t="🏷 Discount"><div class="row2"><div><label>Price (₹)</label><input id="d1" type="number" inputmode="decimal"></div><div><label>Discount %</label><input id="d2" type="number" inputmode="decimal"></div></div><div class="row2"><div><label>GST % (optional)</label><input id="d3" type="number" inputmode="decimal" value="0"></div><div></div></div><button class="btn p" id="db">Calculate</button><div class="out" id="do">Enter price and discount</div></div>
 
@@ -47,7 +47,7 @@ var st=0;try{st=+localStorage.getItem('ashix_tool')||0}catch(e){}show(Math.min(s
 function inr(n){return '₹'+Math.round(n).toLocaleString('en-IN')}
 $('eb').onclick=function(){var P=+$('e1').value,r=+$('e2').value/1200,n=+$('e3').value*12;if(!(P>0&&n>0)){$('eo').textContent='Enter valid values';return}
  var m=r?P*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1):P/n,t=m*n;$('eo').innerHTML='Monthly EMI<br><b>'+inr(m)+'</b><br>Total interest: '+inr(t-P)+'<br>Total payment: '+inr(t)};
-$('ab').onclick=function(){var v=$('a1').value;if(!v){$('ao').textContent='Pick a date';return}var b=new Date(v),n=new Date();if(b>n){$('ao').textContent='Date is in the future';return}
+$('ab').onclick=function(){var dd=+$('ad').value,mm=+$('am').value,yy=+$('ay').value,b=new Date(yy,mm-1,dd),n=new Date();if(!(dd>0&&mm>0&&yy>999)||b.getDate()!==dd||b.getMonth()!==mm-1){$('ao').textContent='Enter a valid date: day, month, year';return}if(b>n){$('ao').textContent='Date is in the future';return}
  var y=n.getFullYear()-b.getFullYear(),m=n.getMonth()-b.getMonth(),d=n.getDate()-b.getDate();if(d<0){m--;d+=new Date(n.getFullYear(),n.getMonth(),0).getDate()}if(m<0){y--;m+=12}
  var nb=new Date(n.getFullYear(),b.getMonth(),b.getDate());if(nb<new Date(n.getFullYear(),n.getMonth(),n.getDate()))nb.setFullYear(n.getFullYear()+1);
  var days=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-b)/864e5),nx=Math.round((nb-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5);
