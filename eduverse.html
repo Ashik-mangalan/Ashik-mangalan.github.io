@@ -33,7 +33,7 @@ iframe{width:100%;height:240px;border:1px solid #ffffff2a;border-radius:10px;bac
 .toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:var(--g);color:#032;padding:9px 16px;border-radius:20px;font-weight:700;z-index:20;box-shadow:0 6px 20px #0006}
 .demo{display:inline-block;background:var(--y);color:#2b1c00;border-radius:6px;padding:2px 7px;font-size:11px;font-weight:700}
 [hidden]{display:none!important}
-</style></head><body>
+</style><style>img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;pointer-events:none}</style></head><body>
 <header><h1><span>NEXORA</span><small>Learn Beyond Limits.</small></h1><a class="ib" href="index.html" style="text-decoration:none">Home</a><button class="ib" id="mb" type="button" aria-label="Theme">☀</button></header>
 <img src="nexora.jpg" alt="NEXORA: Learn Beyond Limits" style="display:block;width:100%;max-width:640px;margin:0 auto;aspect-ratio:16/9;object-fit:cover">
 <main id="m"></main>
@@ -356,4 +356,4 @@ BD.push(['py','🐍 Python run',function(){return(P.stats.code||0)>=3}],['map','
 var mode=J('mode','dark');function am(){document.documentElement.setAttribute('data-m',mode);$('mb').textContent=mode==='dark'?'☀':'☾'}am();$('mb').onclick=function(){mode=mode==='dark'?'light':'dark';S('mode',mode);am()};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('service-worker.js').catch(function(){});
 go(cur in V?cur:'home');
-</script></body></html>
+</script><script>document.addEventListener("contextmenu",function(e){if(e.target&&e.target.tagName==="IMG")e.preventDefault()});document.addEventListener("dragstart",function(e){if(e.target&&e.target.tagName==="IMG")e.preventDefault()});</script></body></html>
