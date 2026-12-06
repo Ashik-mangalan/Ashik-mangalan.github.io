@@ -16,6 +16,7 @@ input,select,textarea{width:100%;padding:11px;border-radius:10px;border:1px soli
 </style><style>img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;pointer-events:none}a,button{-webkit-touch-callout:none;-webkit-user-drag:none}</style></head><body>
 <a class="home" href="index.html">← Home</a>
 <h1>Manux <span>Tools</span></h1><p class="sub">Free tools that work offline. Nothing is sent anywhere.</p>
+<div id="menu"></div><button class="btn" id="bk" type="button" hidden>☰ Menu</button>
 <div class="tabs" id="tabs"></div>
 <div id="panes">
 
@@ -41,9 +42,9 @@ input,select,textarea{width:100%;padding:11px;border-radius:10px;border:1px soli
 </div>
 <script>
 var $=function(i){return document.getElementById(i)},cards=[].slice.call(document.querySelectorAll('.card')),tb=$('tabs');
-function show(i){cards.forEach(function(c,j){c.hidden=j!==i});[].forEach.call(tb.children,function(b,j){b.classList.toggle('on',j===i)});try{localStorage.setItem('ashix_tool',i)}catch(e){}}
+function show(i){$('menu').hidden=true;$('bk').hidden=false;$('tabs').hidden=false;window.scrollTo(0,0);cards.forEach(function(c,j){c.hidden=j!==i});[].forEach.call(tb.children,function(b,j){b.classList.toggle('on',j===i)});try{localStorage.setItem('ashix_tool',i)}catch(e){}}
 cards.forEach(function(c,i){var b=document.createElement('button');b.type='button';b.textContent=c.getAttribute('data-t');b.onclick=function(){show(i)};tb.appendChild(b)});
-var st=0;try{st=+localStorage.getItem('ashix_tool')||0}catch(e){}show(Math.min(st,cards.length-1));
+var st=0;try{st=+localStorage.getItem('ashix_tool')||0}catch(e){}
 function inr(n){return '₹'+Math.round(n).toLocaleString('en-IN')}
 $('eb').onclick=function(){var P=+$('e1').value,r=+$('e2').value/1200,n=+$('e3').value*12;if(!(P>0&&n>0)){$('eo').textContent='Enter valid values';return}
  var m=r?P*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1):P/n,t=m*n;$('eo').innerHTML='Monthly EMI<br><b>'+inr(m)+'</b><br>Total interest: '+inr(t-P)+'<br>Total payment: '+inr(t)};
@@ -71,5 +72,8 @@ var sw=null,t0=0,el=0;function fm(ms){var s=ms/1000,m=Math.floor(s/60);return(m<
 $('s1').onclick=function(){if(sw){clearInterval(sw);sw=null;el+=Date.now()-t0;this.textContent='Resume'}else{t0=Date.now();sw=setInterval(function(){$('s0').textContent=fm(el+Date.now()-t0)},50);this.textContent='Pause'}};
 $('s2').onclick=function(){clearInterval(sw);sw=null;el=0;$('s0').textContent='00:00.0';$('s1').textContent='Start'};
 $('gb').onclick=function(){var b=+$('g1').value,n=Math.max(1,Math.floor(+$('g2').value)),t=+$('g3').value||0;if(!(b>0)){$('go').textContent='Enter the bill';return}var tot=b*(1+t/100);$('go').innerHTML='Each person pays<br><b>'+inr(tot/n)+'</b><br>Total: '+inr(tot)+(t?' (tip '+inr(tot-b)+')':'')};
+var DS=['Loan EMI with interest and total payment','Exact age, days lived, next birthday','Price after discount and GST','Length, weight, area, cent, acre, temperature','Body mass index and healthy weight','Strong random passwords','Words, characters, reading time','Lap-free timer','Split a bill with tip','Make a QR code'];
+function menu(){cards.forEach(function(c){c.hidden=true});$('tabs').hidden=true;$('bk').hidden=true;var m=$('menu');m.hidden=false;window.scrollTo(0,0);if(m.firstChild)return;m.innerHTML='<h2 style="margin:6px 0 10px">Main menu</h2>';var g=document.createElement('div');g.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:10px';cards.forEach(function(c,i){var t=c.getAttribute('data-t'),sp=t.indexOf(' '),b=document.createElement('button');b.type='button';b.style.cssText='text-align:left;padding:14px;border-radius:16px;border:1px solid #00eaff33;background:var(--panel);color:var(--text);font:inherit;cursor:pointer;min-height:118px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start';b.innerHTML='<div style="font-size:28px">'+t.slice(0,sp)+'</div><div style="font-weight:700;margin:4px 0 2px">'+t.slice(sp+1)+'</div><div style="font-size:12px;color:var(--muted)">'+DS[i]+'</div>';b.onclick=function(){show(i)};g.appendChild(b)});m.appendChild(g)}
+$('bk').onclick=menu;menu();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('service-worker.js').catch(function(){});
 </script><script>(function(){function ok(t){return t&&t.closest&&t.closest("input,textarea,select,[contenteditable]")}document.addEventListener("contextmenu",function(e){if(!ok(e.target))e.preventDefault()});document.addEventListener("dragstart",function(e){if(!ok(e.target))e.preventDefault()})})();</script></body></html>
