@@ -36,6 +36,7 @@ iframe{width:100%;height:240px;border:1px solid #ffffff2a;border-radius:10px;bac
 </style><style>img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;pointer-events:none}a,button{-webkit-touch-callout:none;-webkit-user-drag:none}</style></head><body>
 <header><h1><span>NEXORA</span><small>Learn Beyond Limits.</small></h1><button class="ib" id="mn" type="button" hidden>☰ Menu</button><a class="ib" href="index.html" style="text-decoration:none">Home</a><button class="ib" id="mb" type="button" aria-label="Theme">☀</button></header>
 <main id="m"></main>
+<script src="nexora-config.js"></script>
 <nav id="nv"></nav>
 <script>
 var $=function(i){return document.getElementById(i)};
@@ -446,6 +447,23 @@ V.menu=function(){
   var g=E('div','');g.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:10px';
   items.forEach(function(k){var b=E('button','');b.type='button';b.style.cssText='text-align:left;padding:14px;border-radius:16px;border:1px solid #ffffff1f;background:var(--pn);color:var(--t);font:inherit;cursor:pointer;min-height:132px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start';b.innerHTML='<div style="font-size:30px">'+k[1]+'</div><div style="font-weight:700;margin:4px 0 2px">'+k[2]+'</div><div class="mu" style="font-size:12px">'+k[3]+'</div>';b.onclick=function(){go(k[0])};g.appendChild(b)});
   M.appendChild(g);
+};
+
+var _aiDemo=V.ai;
+V.ai=function(){
+  if(!window.NEXORA_AI)return _aiDemo();
+  var c=E('div','card');c.innerHTML='<h2>🤖 AI Teacher <span class="demo" style="background:var(--g);color:#032">AI connected</span></h2><p class="mu">Ask anything about your lessons. AI can make mistakes, so check important answers with your teacher or book. Do not share personal details.</p>';M.appendChild(c);
+  var lg=E('select'),lv2=E('select');[['en','English'],['ml','മലയാളം'],['ar','العربية']].forEach(function(o){var x=E('option','',o[1]);x.value=o[0];lg.appendChild(x)});[['beginner','Beginner'],['intermediate','Intermediate'],['advanced','Advanced']].forEach(function(o){var x=E('option','',o[1]);x.value=o[0];lv2.appendChild(x)});lg.value=J('ail','en');lv2.value=J('aiv','beginner');lg.onchange=function(){S('ail',lg.value)};lv2.onchange=function(){S('aiv',lv2.value)};
+  var r=E('div','grid');r.appendChild(lg);r.appendChild(lv2);c.appendChild(r);
+  var log=E('div','card');log.style.minHeight='120px';M.appendChild(log);var hist=[];
+  function add(who,t){var d=E('div','');d.style.cssText='margin:8px 0;padding:10px;border-radius:12px;white-space:pre-wrap;'+(who==='me'?'background:var(--pn2);margin-left:24px':'background:#4de1ff14;margin-right:24px');d.textContent=t;log.appendChild(d);d.scrollIntoView({block:'nearest'});return d}
+  add('ai','Hi! What would you like to learn today?');
+  var f=E('div','card');var i=E('input');i.placeholder='Type your question…';i.maxLength=600;var b=E('button','btn p','Ask');var busy=false;f.appendChild(i);f.appendChild(b);M.appendChild(f);
+  function ask(q){q=(q||i.value).trim();if(!q||busy)return;busy=true;b.disabled=true;i.value='';add('me',q);var w=add('ai','Thinking…');
+    var ctl=new AbortController(),to=setTimeout(function(){ctl.abort()},25000);
+    fetch(window.NEXORA_AI,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q,lang:lg.value,level:lv2.value,history:hist.slice(-6)}),signal:ctl.signal}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(d){clearTimeout(to);var t=String(d.reply||'');w.textContent=t;hist.push({r:'user',t:q},{r:'model',t:t});var k='ai_'+today(),n=J(k,0);if(n<10){S(k,n+1);award(2,'Asked the AI teacher','')}}).catch(function(e){w.textContent=e.name==='AbortError'?'The teacher took too long. Please try again.':'Sorry, the AI teacher is not reachable right now. Please try again later.'}).then(function(){setTimeout(function(){busy=false;b.disabled=false},2500)})}
+  b.onclick=function(){ask()};i.onkeydown=function(e){if(e.key==='Enter')ask()};
+  var ex=E('div','chips');['Explain photosynthesis simply','Help me solve 2x + 5 = 17','Give me 3 practice questions on fractions','What is the difference between weather and climate?'].forEach(function(t){var x=E('button','chip',t);x.onclick=function(){ask(t)};ex.appendChild(x)});M.appendChild(ex);
 };
 /* theme */
 var mode=J('mode','dark');function am(){document.documentElement.setAttribute('data-m',mode);$('mb').textContent=mode==='dark'?'☀':'☾'}am();$('mb').onclick=function(){mode=mode==='dark'?'light':'dark';S('mode',mode);am()};
