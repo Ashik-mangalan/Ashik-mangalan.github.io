@@ -347,7 +347,7 @@ LAB.b=function(box){
   [['All','']].concat(Object.keys(SYS).map(function(k){return[SYS[k],k]})).forEach(function(s){var b=E('button','chip'+(s[1]===''?' on':''),s[0]);b.onclick=function(){sys=s[1];[].forEach.call(ch.children,function(x){x.classList.remove('on')});b.classList.add('on');paint(sys,null);info.innerHTML='<h3>'+(sys?SYS[sys]+' system':'All systems')+'</h3><p class="mu">'+(sys?ORG.filter(function(o){return o[1]===sys}).map(function(o){return o[0]}).join(', '):'Tap an organ to learn about it.')+'</p>'};ch.appendChild(b)});
   box.appendChild(ch);var w=E('div','card');w.appendChild(svg);box.appendChild(w);box.appendChild(info);paint('',null);
 };
-(function(){var tb=null;var _l=V.lab;V.lab=function(){_l();var c=M.querySelector('.chips');var b=E('button','chip','Human Body');b.onclick=function(){if(stopFn)stopFn();stopFn=null;[].forEach.call(c.children,function(x){x.classList.remove('on')});b.classList.add('on');var body=M.lastChild;body.innerHTML='';LAB.b(body);P.labs=P.labs||{};if(!P.labs.b){P.labs.b=1;award(5,'Tried lab: Human Body','lab')}};c.appendChild(b)}})();
+(function(){var tb=null;var _l=V.lab;V.lab=function(){_l();var c=M.querySelector('.chips');var b=E('button','chip','Human Body 3D');b.onclick=function(){if(stopFn)stopFn();stopFn=null;[].forEach.call(c.children,function(x){x.classList.remove('on')});b.classList.add('on');var body=M.lastChild;body.innerHTML='';LAB.b(body);P.labs=P.labs||{};if(!P.labs.b){P.labs.b=1;award(5,'Tried lab: Human Body 3D','lab')}};c.appendChild(b)}})();
 /* ---- python ---- */
 var pyo=null;
 function loadPy(ok,bad){if(pyo)return ok(pyo);var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js';s.onload=function(){loadPyodide().then(function(p){pyo=p;ok(p)}).catch(bad)};s.onerror=bad;document.head.appendChild(s)}
@@ -512,6 +512,10 @@ LAB.sh=function(box){
   box.appendChild(info);setS(cur);
 };
 (function(){var _l=V.lab;V.lab=function(){_l();var c=M.querySelector('.chips');[['3D Solar','s3'],['3D Atom','at'],['3D Shapes','sh']].forEach(function(k){var b=E('button','chip',k[0]);b.onclick=function(){if(stopFn)stopFn();stopFn=null;[].forEach.call(c.children,function(x){x.classList.remove('on')});b.classList.add('on');var body=M.lastChild;body.innerHTML='';LAB[k[1]](body);P.labs=P.labs||{};if(!P.labs[k[1]]){P.labs[k[1]]=1;award(5,'Tried lab: '+k[0],'lab')}};c.appendChild(b)})}})();
+
+(function(){var _b=LAB.b;LAB.b=function(box){if(!window.WebGLRenderingContext)return _b(box);var m=E('p','mu','Loading 3D anatomy…');box.appendChild(m);
+ function run(){m.remove();var ok=false;try{ok=ANAT.supported()&&ANAT.start(box)}catch(e){ok=false;try{console.error(e)}catch(x){}}if(!ok){box.innerHTML='';_b(box)}}
+ if(window.ANAT)run();else{var s=document.createElement('script');s.src='nexora-anatomy.js';s.onload=run;s.onerror=function(){m.remove();_b(box)};document.head.appendChild(s)}}})();
 /* theme */
 var mode=J('mode','dark');function am(){document.documentElement.setAttribute('data-m',mode);$('mb').textContent=mode==='dark'?'☀':'☾'}am();$('mb').onclick=function(){mode=mode==='dark'?'light':'dark';S('mode',mode);am()};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('service-worker.js').catch(function(){});
