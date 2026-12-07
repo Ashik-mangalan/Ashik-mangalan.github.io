@@ -13,7 +13,7 @@ header{display:flex;align-items:center;gap:10px;padding:14px 16px;position:stick
 header h1{font-size:19px;letter-spacing:.5px;flex:1}header h1 span{background:linear-gradient(90deg,var(--c),var(--p));-webkit-background-clip:text;background-clip:text;color:transparent}
 header small{display:block;font-size:11px;color:var(--m);font-weight:400;letter-spacing:0}
 .ib{border:1px solid #ffffff22;background:var(--pn);color:var(--t);border-radius:10px;padding:8px 10px;font:inherit;cursor:pointer}
-main{padding:14px 16px;max-width:640px;margin:0 auto}
+main{padding:14px 16px;max-width:640px;margin:0 auto}@media(min-width:900px){main{max-width:1040px}.mg{grid-template-columns:repeat(3,1fr)!important}button,.chip,.opt{cursor:pointer}button:hover,.chip:hover,.opt:hover{filter:brightness(1.15)}nav button:hover{background:#ffffff10}}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--pn);border-top:1px solid #ffffff1c;z-index:6;overflow-x:auto}
 nav button{flex:1 0 50px;border:0;background:none;color:var(--m);padding:9px 4px 8px;font:inherit;font-size:11px;cursor:pointer}nav button b{display:block;font-size:20px;font-weight:400}nav button.on{color:var(--c)}
 .card{background:var(--pn);border:1px solid #ffffff14;border-radius:16px;padding:14px;margin-bottom:12px}
@@ -429,8 +429,8 @@ V.menu=function(){
   var im=E('img');im.src='nexora.jpg';im.alt='NEXORA: Learn Beyond Limits';im.style.cssText='display:block;width:100%;border-radius:16px;margin-bottom:12px';M.appendChild(im);
   var l=lv(P.xp),st=E('div','card');st.innerHTML='<div class="mu">'+(P.name?'Welcome back, '+P.name:'Welcome to NEXORA')+'</div><div class="grid3" style="margin-top:8px"><div class="st"><b>Lv '+l+'</b><span>Level</span></div><div class="st"><b>'+P.xp+'</b><span>XP</span></div><div class="st"><b>🔥 '+P.streak+'</b><span>Streak</span></div></div>';M.appendChild(st);
   M.appendChild(E('h2','','Main menu'));
-  var items=[['home','📊','My Progress','XP, level, streak, daily goal and badges'],['play','🎮','Learning Games','Quiz battles, math speed, memory, word games'],['lab','🔬','Science Lab','Solar system, human body, physics and circuits'],['code','💻','Coding Playground','HTML, CSS, JavaScript and Python'],['explore','🌍','Explore','World map, timeline, civilisations, capitals'],['lang','🗣','Languages','Malayalam, Arabic and English'],['studio','🎨','Creation Studio','Draw, design posters and write'],['plan','📅','Study Planner','Tasks and focus timer'],['career','🧭','Career Explorer','Discover careers and take the interest quiz'],['ai','🤖','Study Helper','Quick explanations (demo mode)']];
-  var g=E('div','');g.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:10px';
+  var items=[['home','📊','My Progress','XP, level, streak, daily goal and badges'],['play','🎮','Learning Games','Quiz battles, math speed, memory, word games'],['lab','🔬','Science Lab','Solar system, atom, physics and circuits'],['code','💻','Coding Playground','HTML, CSS, JavaScript and Python'],['explore','🌍','Explore','World map, timeline, civilisations, capitals'],['lang','🗣','Languages','Malayalam, Arabic and English'],['studio','🎨','Creation Studio','Draw, design posters and write'],['plan','📅','Study Planner','Tasks and focus timer'],['career','🧭','Career Explorer','Discover careers and take the interest quiz'],['ai','🤖','Study Helper','Quick explanations (demo mode)']];
+  var g=E('div','mg');g.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:10px';
   items.forEach(function(k){var b=E('button','');b.type='button';b.style.cssText='text-align:left;padding:14px;border-radius:16px;border:1px solid #ffffff1f;background:var(--pn);color:var(--t);font:inherit;cursor:pointer;min-height:132px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start';b.innerHTML='<div style="font-size:30px">'+k[1]+'</div><div style="font-weight:700;margin:4px 0 2px">'+k[2]+'</div><div class="mu" style="font-size:12px">'+k[3]+'</div>';b.onclick=function(){go(k[0])};g.appendChild(b)});
   M.appendChild(g);
 };
@@ -526,6 +526,7 @@ LAB.sh=function(box){
   mk3d(box,{pitch:.5,yaw:.5,zoom:1,draw:function(x,P,t,dt,cam,drag){if(!drag)cam.yaw+=dt*.6;var pr=cur[1].map(function(v){return P(v[0]*62,v[1]*62,v[2]*62)});x.strokeStyle='#4de1ff';x.lineWidth=2;cur[2].forEach(function(e){x.beginPath();x.moveTo(pr[e[0]][0],pr[e[0]][1]);x.lineTo(pr[e[1]][0],pr[e[1]][1]);x.stroke()});x.lineWidth=1;pr.forEach(function(p){ball(x,p,6*p[3],'#fbbf24',8)})}});
   box.appendChild(info);setS(cur);
 };
+document.addEventListener('keydown',function(e){var t=e.target;if(e.ctrlKey||e.metaKey||e.altKey||(t&&/INPUT|TEXTAREA|SELECT/.test(t.tagName||'')||t&&t.isContentEditable))return;if(e.key==='Escape'){go('menu');return}var n=e.key==='0'?9:+e.key-1;if(n>=0&&n<TABS.length&&/^[0-9]$/.test(e.key))go(TABS[n][0])});
 (function(){var _l=V.lab;V.lab=function(){_l();var c=M.querySelector('.chips');[['3D Solar','s3'],['3D Atom','at'],['3D Shapes','sh']].forEach(function(k){var b=E('button','chip',k[0]);b.onclick=function(){if(stopFn)stopFn();stopFn=null;[].forEach.call(c.children,function(x){x.classList.remove('on')});b.classList.add('on');var body=M.lastChild;body.innerHTML='';LAB[k[1]](body);P.labs=P.labs||{};if(!P.labs[k[1]]){P.labs[k[1]]=1;award(5,'Tried lab: '+k[0],'lab')}};c.appendChild(b)})}})();
 
 /* theme */
