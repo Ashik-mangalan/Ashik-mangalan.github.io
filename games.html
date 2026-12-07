@@ -382,6 +382,9 @@ html[data-mode=light] .pz-pl{background:#0001}
 .pz-hand{display:flex;gap:6px;justify-content:center;min-height:98px;flex-wrap:wrap}.pz-pc{width:62px;height:90px;border-radius:9px;background:#fff;color:#111;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:5px;font-family:Georgia,serif;box-shadow:0 4px 8px rgba(0,0,0,.5);animation:pzpop .2s}.pz-pc.red{color:#d6182f}.pz-pc b{font-size:1.3rem;align-self:flex-start}.pz-pc i{font-style:normal;font-size:2rem}.pz-pc.back{background:repeating-linear-gradient(45deg,#3a46a8 0 6px,#2a357f 6px 12px);border:3px solid #fff}
 .pz-tap{display:block;width:min(70vw,260px);height:min(70vw,260px);margin:16px auto;border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,#ff9f43,#e0501f 70%);color:#fff;font:900 clamp(40px,14vw,64px) system-ui;box-shadow:0 10px 0 #8c2d10,0 16px 24px rgba(0,0,0,.5);cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:transform .05s,box-shadow .05s}.pz-tap.p{transform:translateY(7px);box-shadow:0 3px 0 #8c2d10,0 6px 12px rgba(0,0,0,.5)}
 .namerow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}.namerow .pz-in{width:180px}
+/* desktop: enlarge fixed-size games (not the ones that already fill the window) */
+@media (min-width:1000px) and (min-height:800px){.stage:not(:has(.kwrap)):not(:has(.brwrap)){zoom:1.2}}
+@media (min-width:1200px) and (min-height:1000px){.stage:not(:has(.kwrap)):not(:has(.brwrap)){zoom:1.45}}
 </style>
 </head>
 <body>
