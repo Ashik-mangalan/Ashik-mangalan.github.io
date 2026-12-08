@@ -556,6 +556,217 @@
     render(); upd(); run = setInterval(upd, 500); stopFn = function () { clearInterval(run); };
   });
 
+
+  /* ================= 11. CODING GUIDE ================= */
+  var CL = [
+    { id: 'html', ic: '🧱', nm: 'HTML', yr: 1993, cat: 'web', d: 1, run: 1,
+      en: 'The language that builds the structure of a web page: headings, paragraphs, images, links, buttons. It is a markup language, not a programming language.',
+      ml: 'വെബ്‌പേജിന്റെ ഘടന (structure) ഉണ്ടാക്കുന്ന ഭാഷ. തലക്കെട്ട്, ഖണ്ഡിക, ചിത്രം, ലിങ്ക്, ബട്ടൺ എന്നിവ ഇതിലാണ് എഴുതുന്നത്. ഇത് ശരിക്കും programming language അല്ല, markup language ആണ്.',
+      ue: 'Every website page|Forms and links|Email templates', um: 'എല്ലാ വെബ്‌സൈറ്റ് പേജുകളും|ഫോമുകളും ലിങ്കുകളും|Email templates',
+      xe: 'Every website you visit', xm: 'നമ്മൾ തുറക്കുന്ന എല്ലാ വെബ്‌സൈറ്റും',
+      code: '<h1>Hello!</h1>\n<p>My first page.</p>\n<button>Click me</button>', q: 'gives a web page its structure (headings, paragraphs, links)' },
+    { id: 'css', ic: '🎨', nm: 'CSS', yr: 1996, cat: 'web', d: 1, run: 1,
+      en: 'The language that makes a web page look good: colours, fonts, spacing, layout and animations. It also lets one page fit both phone and laptop screens.',
+      ml: 'വെബ്‌പേജിനെ ഭംഗിയാക്കുന്ന ഭാഷ. നിറം, അക്ഷരരൂപം, അകലം, layout, animation എന്നിവ നിയന്ത്രിക്കും. ഫോണിലും ലാപ്ടോപ്പിലും പേജ് ശരിയായി കാണാനും (responsive) ഇത് ഉപയോഗിക്കും.',
+      ue: 'Colours and fonts|Page layouts|Animations|Phone-friendly pages', um: 'നിറവും അക്ഷരരൂപവും|പേജ് layout|Animations|ഫോണിന് ചേരുന്ന പേജുകൾ',
+      xe: 'The look of almost every website', xm: 'മിക്ക വെബ്‌സൈറ്റുകളുടെയും ഭംഗി',
+      code: 'h1 {\n  color: tomato;\n  text-align: center;\n}\nbutton {\n  background: #4de1ff;\n  border-radius: 10px;\n}', q: 'styles web pages with colours, fonts and layouts' },
+    { id: 'js', ic: '⚡', nm: 'JavaScript', yr: 1995, cat: 'web', d: 2, run: 1,
+      en: 'The language that brings a web page to life: what happens when you press a button, games, form checks and animations. With Node.js it also runs on servers.',
+      ml: 'വെബ്‌പേജിന് ജീവൻ നൽകുന്ന ഭാഷ. ബട്ടൺ അമർത്തിയാൽ എന്ത് സംഭവിക്കണം, ഗെയിമുകൾ, ഫോം പരിശോധന, animation എന്നിവ ചെയ്യും. Node.js ഉപയോഗിച്ച് server-ലും ഉപയോഗിക്കാം.',
+      ue: 'Interactive websites|Browser games|Web apps|Servers (Node.js)', um: 'Interactive വെബ്‌സൈറ്റുകൾ|Browser games|Web apps|Servers (Node.js)',
+      xe: 'Buttons, menus, maps and games on web pages', xm: 'വെബ്‌പേജിലെ ബട്ടൺ, menu, map, ഗെയിമുകൾ',
+      code: 'let count = 0;\nfunction add() {\n  count = count + 1;\n  alert("Clicked " + count);\n}', q: 'makes web pages interactive in the browser' },
+    { id: 'py', ic: '🐍', nm: 'Python', yr: 1991, cat: 'data', d: 1, run: 1,
+      en: 'An easy, readable language and the best first choice for most beginners. Used for AI, data analysis, automation, small tools and website back ends.',
+      ml: 'വായിക്കാൻ എളുപ്പമുള്ള ഭാഷ. തുടക്കക്കാർക്ക് ഏറ്റവും നല്ലത്. AI, data analysis, automation, ചെറിയ tools, website backend എന്നിവയ്ക്ക് ഉപയോഗിക്കും.',
+      ue: 'Artificial Intelligence|Data analysis|Automation scripts|Website back ends', um: 'Artificial Intelligence|Data analysis|Automation scripts|Website backend',
+      xe: 'AI tools, science projects; the Django framework runs Instagram\'s back end', xm: 'AI tools, ശാസ്ത്ര പ്രോജക്ടുകൾ; Instagram-ന്റെ backend Django (Python) ആണ്',
+      code: 'for i in range(3):\n    print("Hello", i)\n\nmarks = [80, 90, 70]\nprint(sum(marks) / len(marks))', q: 'is an easy language for AI, data and automation' },
+    { id: 'sql', ic: '🗃', nm: 'SQL', yr: 1974, cat: 'db', d: 2,
+      en: 'The language for talking to databases. You use it to store, search and change data in tables, for example finding all students with marks above 80.',
+      ml: 'Database-മായി സംസാരിക്കാനുള്ള ഭാഷ. പട്ടികകളിലെ (tables) ഡാറ്റ ചേർക്കാനും തിരയാനും മാറ്റാനും ഉപയോഗിക്കും. ഉദാ: 80-ൽ കൂടുതൽ മാർക്ക് ഉള്ള എല്ലാ കുട്ടികളെയും കണ്ടെത്തുക.',
+      ue: 'Banks and shops|School records|Any app that stores data', um: 'ബാങ്കുകളും കടകളും|സ്കൂൾ രേഖകൾ|ഡാറ്റ സൂക്ഷിക്കുന്ന ഏതു app-ഉം',
+      xe: 'Most apps keep their data in a database', xm: 'മിക്ക apps-ഉം ഡാറ്റ database-ലാണ് സൂക്ഷിക്കുന്നത്',
+      code: 'SELECT name, marks\nFROM students\nWHERE marks > 80\nORDER BY marks DESC;', q: 'searches and changes data stored in databases' },
+    { id: 'java', ic: '☕', nm: 'Java', yr: 1995, cat: 'app', d: 3,
+      en: 'A strong language for large, safe software: banking systems, big servers and many Android apps. Its idea is "write once, run anywhere".',
+      ml: 'വലിയതും സുരക്ഷിതവുമായ software-നുള്ള ഭാഷ. ബാങ്കിങ് സിസ്റ്റങ്ങൾ, വലിയ servers, ധാരാളം Android apps. "ഒരിക്കൽ എഴുതൂ, എവിടെയും ഓടിക്കൂ" എന്നതാണ് ആശയം.',
+      ue: 'Banking systems|Big company servers|Android apps', um: 'ബാങ്കിങ് സിസ്റ്റങ്ങൾ|വലിയ കമ്പനി servers|Android apps',
+      xe: 'Large business systems and many Android apps', xm: 'വലിയ ബിസിനസ് സിസ്റ്റങ്ങളും പല Android apps-ഉം',
+      code: 'public class Main {\n  public static void main(String[] args) {\n    System.out.println("Hello");\n  }\n}', q: 'powers big banking systems and many Android apps with "write once, run anywhere"' },
+    { id: 'kt', ic: '🤖', nm: 'Kotlin', yr: 2011, cat: 'app', d: 2,
+      en: 'The language Google recommends for making Android apps. It is shorter and easier than Java.',
+      ml: 'Android apps ഉണ്ടാക്കാൻ Google ശുപാർശ ചെയ്യുന്ന ഭാഷ. Java-യെക്കാൾ ചെറുതും എളുപ്പവുമാണ്.',
+      ue: 'Android apps|Servers', um: 'Android apps|Servers',
+      xe: 'Modern Android apps', xm: 'പുതിയ Android apps',
+      code: 'fun main() {\n    val name = "Manu"\n    println("Hello $name")\n}', q: 'is the language Google recommends for Android apps' },
+    { id: 'dart', ic: '🎯', nm: 'Dart (Flutter)', yr: 2011, cat: 'app', d: 2,
+      en: 'The language of the Flutter toolkit. One code base can make an app for Android, iPhone and the web.',
+      ml: 'Flutter toolkit-ന്റെ ഭാഷ. ഒരേ code കൊണ്ട് Android-നും iPhone-നും web-നും app ഉണ്ടാക്കാം.',
+      ue: 'Apps for Android and iPhone from one code|Web apps', um: 'ഒരേ code കൊണ്ട് Android, iPhone apps|Web apps',
+      xe: 'Cross-platform mobile apps', xm: 'Android-ലും iPhone-ലും ഓടുന്ന apps',
+      code: 'void main() {\n  var name = "Manu";\n  print("Hello $name");\n}', q: 'works with Flutter to build one app for Android and iPhone' },
+    { id: 'swift', ic: '🍎', nm: 'Swift', yr: 2014, cat: 'app', d: 2,
+      en: 'Apple\'s language for iPhone, iPad, Mac and Apple Watch apps.',
+      ml: 'Apple-ന്റെ ഭാഷ: iPhone, iPad, Mac, Apple Watch apps ഉണ്ടാക്കാൻ.',
+      ue: 'iPhone apps|Mac apps|Apple Watch apps', um: 'iPhone apps|Mac apps|Apple Watch apps',
+      xe: 'Apps in the Apple App Store', xm: 'Apple App Store-ലെ apps',
+      code: 'let name = "Manu"\nprint("Hello \\(name)")', q: 'is Apple\'s language for iPhone and Mac apps' },
+    { id: 'c', ic: '⚙', nm: 'C', yr: 1972, cat: 'sys', d: 3,
+      en: 'An old, very fast language close to the hardware. Used for operating systems, microcontrollers and embedded devices. The Linux kernel is written in C.',
+      ml: 'പഴയതും വളരെ വേഗമുള്ളതും hardware-നോട് അടുത്തു നിൽക്കുന്നതുമായ ഭാഷ. Operating systems, microcontrollers, embedded devices എന്നിവയ്ക്ക്. Linux kernel C-യിലാണ്.',
+      ue: 'Operating systems|Microcontrollers (Arduino)|Embedded devices', um: 'Operating systems|Microcontrollers (Arduino)|Embedded devices',
+      xe: 'The Linux kernel, many device programs', xm: 'Linux kernel, പല ഉപകരണങ്ങളിലെ programs',
+      code: '#include <stdio.h>\nint main() {\n  printf("Hello\\n");\n  return 0;\n}', q: 'is a very fast old language used for operating systems and microcontrollers' },
+    { id: 'cpp', ic: '🚀', nm: 'C++', yr: 1985, cat: 'sys', d: 3,
+      en: 'A powerful extension of C. Used for big games (such as with Unreal Engine), web browsers and any software that must be very fast.',
+      ml: 'C-യുടെ ശക്തി കൂട്ടിയ ഭാഷ. വലിയ games (Unreal Engine പോലെ), web browsers, വളരെ വേഗം വേണ്ട software എന്നിവയ്ക്ക്.',
+      ue: 'AAA games|Web browsers|High-speed software', um: 'വലിയ games|Web browsers|വേഗം വേണ്ട software',
+      xe: 'Game engines and browsers', xm: 'Game engines, browsers',
+      code: '#include <iostream>\nint main() {\n  std::cout << "Hello";\n  return 0;\n}', q: 'is used for high-speed games and browsers and extends C' },
+    { id: 'cs', ic: '🎮', nm: 'C#', yr: 2000, cat: 'sys', d: 2,
+      en: 'Microsoft\'s language. It is the main language of the Unity game engine, and is also used for Windows apps and web services.',
+      ml: 'Microsoft-ന്റെ ഭാഷ. Unity game engine-ന്റെ പ്രധാന ഭാഷ; Windows apps, web services എന്നിവയ്ക്കും ഉപയോഗിക്കും.',
+      ue: 'Unity games|Windows apps|Web services', um: 'Unity games|Windows apps|Web services',
+      xe: 'Many mobile and PC games made in Unity', xm: 'Unity-യിൽ ഉണ്ടാക്കിയ പല mobile, PC ഗെയിമുകൾ',
+      code: 'using System;\nclass Program {\n  static void Main() {\n    Console.WriteLine("Hello");\n  }\n}', q: 'is Microsoft\'s language used to make games in Unity' },
+    { id: 'php', ic: '🐘', nm: 'PHP', yr: 1995, cat: 'web', d: 2,
+      en: 'A language that runs on web servers. WordPress, which powers a huge number of websites, is written in PHP.',
+      ml: 'Web server-ൽ പ്രവർത്തിക്കുന്ന ഭാഷ. ധാരാളം websites-ന് പിന്നിലുള്ള WordPress PHP-യിലാണ്.',
+      ue: 'Server-side websites|WordPress sites|Login and forms', um: 'Server-side websites|WordPress sites|Login, forms',
+      xe: 'WordPress', xm: 'WordPress',
+      code: '<?php\n  $name = "Manu";\n  echo "Hello " . $name;\n?>', q: 'runs on web servers and powers WordPress' },
+    { id: 'ts', ic: '🛡', nm: 'TypeScript', yr: 2012, cat: 'web', d: 2,
+      en: 'JavaScript with added "types" so mistakes are caught early. Popular for large web apps.',
+      ml: 'JavaScript-ൽ "type" പരിശോധന കൂട്ടിച്ചേർത്ത ഭാഷ. തെറ്റുകൾ നേരത്തേ പിടിക്കും. വലിയ web apps-ൽ ജനപ്രിയം.',
+      ue: 'Large web apps|Safer JavaScript', um: 'വലിയ web apps|കൂടുതൽ സുരക്ഷിതമായ JavaScript',
+      xe: 'Big modern web projects', xm: 'വലിയ ആധുനിക web projects',
+      code: 'let age: number = 15;\nlet name: string = "Manu";\n// age = "fifteen";  // error!', q: 'is JavaScript with types to catch mistakes early' },
+    { id: 'go', ic: '🐹', nm: 'Go', yr: 2009, cat: 'sys', d: 2,
+      en: 'A simple and fast language made at Google. Used for servers and cloud tools. Docker is written in Go.',
+      ml: 'Google ഉണ്ടാക്കിയ ലളിതവും വേഗമുള്ളതുമായ ഭാഷ. Servers, cloud tools എന്നിവയ്ക്ക്. Docker Go-യിലാണ്.',
+      ue: 'Servers|Cloud tools', um: 'Servers|Cloud tools',
+      xe: 'Docker and many cloud tools', xm: 'Docker, പല cloud tools',
+      code: 'package main\nimport "fmt"\nfunc main() {\n  fmt.Println("Hello")\n}', q: 'is a simple fast language from Google for servers and cloud tools' },
+    { id: 'rs', ic: '🦀', nm: 'Rust', yr: 2010, cat: 'sys', d: 3,
+      en: 'A fast language that also protects memory, so many bugs cannot happen. Used for browser parts, tools and system software.',
+      ml: 'വേഗമുള്ളതും memory സുരക്ഷിതമാക്കുന്നതുമായ ഭാഷ; പല bugs ഉണ്ടാകില്ല. Browser ഭാഗങ്ങൾ, tools, system software എന്നിവയ്ക്ക്.',
+      ue: 'System software|Browser parts|Fast tools', um: 'System software|Browser ഭാഗങ്ങൾ|വേഗമുള്ള tools',
+      xe: 'Parts of the Firefox browser', xm: 'Firefox browser-ന്റെ ചില ഭാഗങ്ങൾ',
+      code: 'fn main() {\n    let name = "Manu";\n    println!("Hello {}", name);\n}', q: 'is fast and keeps memory safe, used for system software' },
+    { id: 'r', ic: '📊', nm: 'R', yr: 1993, cat: 'data', d: 2,
+      en: 'A language for statistics, graphs and data analysis. Popular with researchers and scientists.',
+      ml: 'Statistics, graphs, data analysis എന്നിവയ്ക്കുള്ള ഭാഷ. ഗവേഷകരും ശാസ്ത്രജ്ഞരും ഉപയോഗിക്കുന്നു.',
+      ue: 'Statistics|Charts and graphs|Research', um: 'Statistics|Charts, graphs|ഗവേഷണം',
+      xe: 'Medical and survey research', xm: 'മെഡിക്കൽ, സർവേ ഗവേഷണങ്ങൾ',
+      code: 'marks <- c(80, 90, 70)\nmean(marks)\nplot(marks)', q: 'is used by researchers for statistics and graphs' },
+    { id: 'sh', ic: '💲', nm: 'Bash (Shell)', yr: 1989, cat: 'sys', d: 2,
+      en: 'The language of the terminal. You type commands to move files, run programs and automate boring tasks.',
+      ml: 'Terminal-ന്റെ ഭാഷ. ഫയലുകൾ നീക്കാനും programs ഓടിക്കാനും മടുപ്പിക്കുന്ന ജോലികൾ ഓട്ടോമേറ്റ് ചെയ്യാനും commands ടൈപ്പ് ചെയ്യുന്നു.',
+      ue: 'Automation|Server work|Running tools', um: 'Automation|Server ജോലികൾ|Tools ഓടിക്കൽ',
+      xe: 'Linux and Mac terminals', xm: 'Linux, Mac terminals',
+      code: 'mkdir photos\ncd photos\necho "Hello" > hi.txt\nls', q: 'is the command language of the terminal' },
+    { id: 'sc', ic: '🧩', nm: 'Scratch', yr: 2007, cat: 'data', d: 1,
+      en: 'A visual language made at MIT. You snap blocks together instead of typing. Great for making games and stories while learning the basic ideas.',
+      ml: 'MIT ഉണ്ടാക്കിയ visual ഭാഷ. ടൈപ്പ് ചെയ്യുന്നതിന് പകരം blocks ചേർത്തു വെക്കുന്നു. അടിസ്ഥാന ആശയങ്ങൾ പഠിച്ച് ഗെയിമുകളും കഥകളും ഉണ്ടാക്കാൻ നല്ലത്.',
+      ue: 'First steps in coding|Games and animations|School projects', um: 'Coding-ലെ ആദ്യ ചുവടുകൾ|ഗെയിമുകളും animation-ഉം|സ്കൂൾ പ്രോജക്ടുകൾ',
+      xe: 'Used in schools around the world', xm: 'ലോകമെമ്പാടും സ്കൂളുകളിൽ',
+      code: 'when green flag clicked\nrepeat 10\n  move 10 steps\n  say "Hello!" for 1 seconds', q: 'lets you learn by snapping blocks together instead of typing' }
+  ];
+  var CATS = [['All', 'all'], ['Web', 'web'], ['Apps', 'app'], ['Data & AI', 'data'], ['Systems & Games', 'sys'], ['Databases', 'db']];
+  var ML = true;
+  function T(en, ml) { return ML ? ml : en; }
+  var WHICH = [
+    ['🌐 Make websites', 'വെബ്‌സൈറ്റ് ഉണ്ടാക്കാൻ', ['html', 'css', 'js'], 'Start with HTML, then CSS, then JavaScript. These three work together.', 'HTML, പിന്നെ CSS, പിന്നെ JavaScript. ഈ മൂന്നും ഒരുമിച്ച് പ്രവർത്തിക്കുന്നു.'],
+    ['📱 Android apps', 'Android apps', ['kt', 'java', 'dart'], 'Kotlin is the modern choice. Dart with Flutter also builds for iPhone.', 'Kotlin ആണ് പുതിയ തിരഞ്ഞെടുപ്പ്. Dart (Flutter) കൊണ്ട് iPhone-നും കൂടി ഉണ്ടാക്കാം.'],
+    ['🍏 iPhone apps', 'iPhone apps', ['swift', 'dart'], 'Swift is Apple\'s own language.', 'Swift ആണ് Apple-ന്റെ സ്വന്തം ഭാഷ.'],
+    ['🎮 Games', 'ഗെയിമുകൾ', ['cs', 'cpp', 'js'], 'C# with Unity is a popular path. JavaScript makes browser games like the ones on this site.', 'Unity-യോടൊപ്പം C# ആണ് പ്രിയപ്പെട്ട വഴി. ഈ site-ലെ പോലെ browser games JavaScript കൊണ്ട്.'],
+    ['🤖 AI & Data', 'AI & Data', ['py', 'r', 'sql'], 'Python is the number one language for AI. SQL and R help with data.', 'AI-ക്ക് ഒന്നാം സ്ഥാനം Python-നാണ്. Data-യ്ക്ക് SQL, R സഹായിക്കും.'],
+    ['🔌 Electronics (Arduino)', 'Electronics (Arduino)', ['c', 'cpp'], 'Microcontroller boards are programmed in C or C++.', 'Microcontroller boards C അല്ലെങ്കിൽ C++ ഉപയോഗിച്ച് programme ചെയ്യുന്നു.'],
+    ['🗄 Work with databases', 'Database-ൽ ജോലി', ['sql'], 'SQL is the language of databases.', 'Database-ന്റെ ഭാഷ SQL ആണ്.'],
+    ['🌱 Complete beginner', 'തീരെ തുടക്കക്കാരൻ', ['sc', 'py', 'html'], 'Try Scratch for ideas, then Python or HTML. Pick whichever excites you.', 'ആശയങ്ങൾ പഠിക്കാൻ Scratch, പിന്നെ Python അല്ലെങ്കിൽ HTML.'],
+    ['💼 Get a software job', 'Software ജോലി', ['py', 'java', 'js', 'sql'], 'Python, Java and JavaScript are asked for most, with SQL for data.', 'Python, Java, JavaScript എന്നിവയ്ക്ക് ആവശ്യം കൂടുതൽ; കൂടെ SQL.']
+  ];
+  function lbyid(i) { return CL.filter(function (l) { return l.id === i; })[0]; }
+  reg('codeguide', '📚', 'Coding Guide', 'What coding is and what HTML, CSS, JavaScript, Python and 15 more languages are used for', function () {
+    ML = J('cgml', true); var tab = 'what', cat = 'all', openId = null, lvl = 1, qz = null;
+    function setLang(v) { ML = v; S('cgml', v); render(); }
+    function render() {
+      M.innerHTML = '';
+      M.appendChild(head('📚 Coding Guide', T('Learn what coding is and what each language is for.', 'Coding എന്താണെന്നും ഓരോ language-ഉം എന്തിനൊക്കെ ഉപയോഗിക്കുമെന്നും പഠിക്കാം.')));
+      M.appendChild(chipRow([['മലയാളം', true], ['English', false]], ML, setLang));
+      M.appendChild(chipRow([[T('What is coding?', 'Coding എന്നാൽ?'), 'what'], [T('Languages', 'Languages'), 'langs'], [T('Web trio', 'Web trio'), 'web'], [T('Which one for me?', 'ഏതാണ് എനിക്ക്?'), 'pick'], [T('Quiz', 'Quiz'), 'quiz']], tab, function (t) { tab = t; qz = null; render(); }));
+      if (tab === 'what') what(); else if (tab === 'langs') langs(); else if (tab === 'web') web(); else if (tab === 'pick') pick(); else quiz();
+    }
+    function what() {
+      var c = card('<h3>' + T('What is coding?', 'Coding എന്നാൽ എന്ത്?') + '</h3><p>' + T('A computer is very fast but it does not think. It only does exactly what it is told. <b>Coding</b> (programming) means writing those instructions in a language the computer can understand.', 'Computer വളരെ വേഗമുള്ളതാണ്, പക്ഷേ സ്വയം ചിന്തിക്കില്ല. പറഞ്ഞത് അതേപടി ചെയ്യും. ആ നിർദേശങ്ങൾ computer-ന് മനസ്സിലാകുന്ന ഒരു ഭാഷയിൽ എഴുതുന്നതാണ് <b>Coding</b> (programming).') + '</p>');
+      M.appendChild(c);
+      M.appendChild(card('<h3>' + T('Like a recipe', 'ഒരു പാചകക്കുറിപ്പ് പോലെ') + '</h3><p>' + T('A recipe is a list of steps. Code is also a list of steps, written very carefully, one after another.', 'പാചകക്കുറിപ്പ് ഘട്ടങ്ങളുടെ ഒരു പട്ടികയാണ്. Code-ഉം അതുപോലെ, ഓരോന്നായി വളരെ ശ്രദ്ധയോടെ എഴുതിയ ഘട്ടങ്ങളാണ്.') + '</p><pre style="background:var(--pn2);padding:10px;border-radius:10px;white-space:pre-wrap;font-size:13px">1. ' + T('Take 2 cups of rice', '2 കപ്പ് അരി എടുക്കുക') + '\n2. ' + T('Wash it', 'കഴുകുക') + '\n3. ' + T('If water is boiling, add the rice', 'വെള്ളം തിളച്ചാൽ അരി ഇടുക') + '\n4. ' + T('Repeat: stir every minute for 15 minutes', 'ആവർത്തിക്കുക: 15 മിനിറ്റ് ഓരോ മിനിറ്റിലും ഇളക്കുക') + '</pre>'));
+      M.appendChild(card('<h3>' + T('Where we see code every day', 'ദിവസവും എവിടെയൊക്കെ code?') + '</h3>' + [['📱', T('Phone apps and games', 'ഫോൺ apps, ഗെയിമുകൾ')], ['🏧', T('ATM and online payments (UPI)', 'ATM, ഓൺലൈൻ പേയ്മെന്റ് (UPI)')], ['🚦', T('Traffic lights and lifts', 'Traffic lights, lifts')], ['🗺', T('Maps and navigation', 'Maps, route കാണിക്കൽ')], ['🎬', T('Videos and music apps', 'Video, music apps')], ['🤖', T('AI like me', 'എന്നെപ്പോലുള്ള AI')]].map(function (x) { return '<div class="row"><span>' + x[0] + ' ' + x[1] + '</span></div>'; }).join('')));
+      var b = card('<h3>' + T('4 big ideas in every language', 'എല്ലാ language-ലും ഉള്ള 4 പ്രധാന ആശയങ്ങൾ') + '</h3>');
+      [['📦 Variable', T('A box with a name that stores a value: score = 10', 'പേരുള്ള ഒരു പെട്ടി; ഒരു മൂല്യം സൂക്ഷിക്കും: score = 10'), 'score = 10'],
+      ['🔀 Condition', T('Choose what to do: if score > 5, say "Win"', 'എന്ത് ചെയ്യണമെന്ന് തീരുമാനിക്കൽ: score > 5 ആണെങ്കിൽ "Win" പറയുക'), 'if score > 5:\n    print("Win")'],
+      ['🔁 Loop', T('Repeat something many times without writing it again', 'ഒരേ കാര്യം പലതവണ വീണ്ടും എഴുതാതെ ആവർത്തിക്കൽ'), 'for i in range(3):\n    print("Hi")'],
+      ['🧰 Function', T('A named set of steps you can use again and again', 'വീണ്ടും വീണ്ടും ഉപയോഗിക്കാവുന്ന, പേരുള്ള ഘട്ടങ്ങളുടെ കൂട്ടം'), 'def greet(name):\n    print("Hello", name)\n\ngreet("Manu")']].forEach(function (k) {
+        var d = E('div'); d.style.cssText = 'padding:8px 0;border-top:1px solid #ffffff14'; d.innerHTML = '<b>' + k[0] + '</b><div class="mu">' + k[1] + '</div><pre style="background:var(--pn2);padding:8px;border-radius:8px;margin-top:4px;font-size:13px;white-space:pre-wrap">' + esc(k[2]) + '</pre>'; b.appendChild(d);
+      }); M.appendChild(b);
+      M.appendChild(card('<h3>' + T('How a program runs', 'ഒരു program എങ്ങനെ പ്രവർത്തിക്കുന്നു') + '</h3><p>' + T('1) You write code. 2) A <b>compiler</b> or <b>interpreter</b> turns it into machine code (0s and 1s). 3) The computer runs it. 4) If something is wrong you find the <b>bug</b> and fix it. Fixing bugs is a normal part of coding, even for experts.', '1) നിങ്ങൾ code എഴുതുന്നു. 2) <b>Compiler</b> അല്ലെങ്കിൽ <b>interpreter</b> അതിനെ machine code (0, 1) ആക്കുന്നു. 3) Computer അത് ഓടിക്കുന്നു. 4) തെറ്റുണ്ടെങ്കിൽ <b>bug</b> കണ്ടെത്തി തിരുത്തുന്നു. Bugs തിരുത്തുന്നത് വിദഗ്ധർക്കും coding-ന്റെ സാധാരണ ഭാഗമാണ്.') + '</p>'));
+      var nx = card('<h3>' + T('Next step', 'അടുത്ത ചുവട്') + '</h3>'); nx.appendChild(btn(T('See all languages', 'എല്ലാ languages-ഉം കാണുക'), function () { tab = 'langs'; render(); }, true)); nx.appendChild(btn(T('Try the Coding Playground', 'Coding Playground-ൽ പരീക്ഷിക്കുക'), function () { go('code'); })); M.appendChild(nx);
+    }
+    function langs() {
+      M.appendChild(chipRow(CATS.map(function (c) { return [c[0], c[1]]; }), cat, function (c) { cat = c; render(); }));
+      var list = CL.filter(function (l) { return cat === 'all' || l.cat === cat; });
+      list.forEach(function (l) {
+        var c = card(), h = E('button', ''); h.type = 'button'; h.style.cssText = 'width:100%;text-align:left;background:none;border:0;color:var(--t);font:inherit;cursor:pointer;display:flex;gap:12px;align-items:center;padding:0';
+        h.innerHTML = '<div style="font-size:30px">' + l.ic + '</div><div style="flex:1"><b style="font-size:16px">' + l.nm + '</b> <span class="mu">· ' + l.yr + '</span><div class="mu" style="font-size:12px">' + T(l.en, l.ml).split('.')[0].slice(0, 90) + '…</div></div><div>' + (openId === l.id ? '▲' : '▼') + '</div>'; c.appendChild(h);
+        h.onclick = function () { openId = openId === l.id ? null : l.id; render(); setTimeout(function () { var x = document.getElementById('cl_' + l.id); if (x) x.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 50); };
+        c.id = 'cl_' + l.id;
+        if (openId === l.id) {
+          var b = E('div'); b.style.marginTop = '10px';
+          var dots = ['Easy', 'Medium', 'Harder'][l.d - 1], dm = ['എളുപ്പം', 'ഇടത്തരം', 'കഠിനം'][l.d - 1];
+          b.innerHTML = '<p>' + T(l.en, l.ml) + '</p><div class="grid3" style="margin:8px 0"><div class="st"><b>' + l.yr + '</b><span>' + T('Year', 'വർഷം') + '</span></div><div class="st"><b>' + T(dots, dm) + '</b><span>' + T('To learn', 'പഠിക്കാൻ') + '</span></div><div class="st"><b>' + ({ web: 'Web', app: 'Apps', data: 'Data/AI', sys: 'Systems', db: 'Database' })[l.cat] + '</b><span>' + T('Area', 'മേഖല') + '</span></div></div>' +
+            '<h3>' + T('Used for', 'എന്തിനൊക്കെ ഉപയോഗിക്കും') + '</h3><ul style="padding-left:20px">' + T(l.ue, l.um).split('|').map(function (u) { return '<li>' + u + '</li>'; }).join('') + '</ul>' +
+            '<h3>' + T('Real example', 'ഉദാഹരണം') + '</h3><p>' + T(l.xe, l.xm) + '</p><h3>' + T('A small example', 'ഒരു ചെറിയ ഉദാഹരണം') + '</h3><pre style="background:var(--pn2);padding:10px;border-radius:10px;overflow-x:auto;font-size:13px">' + esc(l.code) + '</pre>';
+          if (l.run) b.appendChild(btn(T('Try it in the Coding Playground', 'Coding Playground-ൽ പരീക്ഷിക്കുക'), function () { go('code'); }, true));
+          b.appendChild(btn(T('Copy example', 'ഉദാഹരണം copy ചെയ്യുക'), function () { try { navigator.clipboard.writeText(l.code); toast('Copied'); } catch (e) { toast('Copy not supported'); } }));
+          c.appendChild(b);
+        }
+        M.appendChild(c);
+      });
+    }
+    function web() {
+      M.appendChild(card('<h3>' + T('HTML + CSS + JavaScript', 'HTML + CSS + JavaScript') + '</h3><p>' + T('Every web page is built by three languages working together. Tap the steps to see how the same page changes.', 'ഓരോ വെബ്‌പേജും മൂന്ന് languages ഒരുമിച്ച് പ്രവർത്തിച്ചാണ് ഉണ്ടാകുന്നത്. ഒരേ പേജ് എങ്ങനെ മാറുന്നു എന്ന് ഓരോ ഘട്ടത്തിലും കാണുക.') + '</p><div class="mu">🧱 HTML = ' + T('skeleton (structure)', 'അസ്ഥികൂടം (ഘടന)') + ' · 🎨 CSS = ' + T('skin and clothes (look)', 'തൊലിയും വസ്ത്രവും (രൂപം)') + ' · ⚡ JavaScript = ' + T('muscles and brain (action)', 'പേശിയും തലച്ചോറും (പ്രവർത്തനം)') + '</div>'));
+      M.appendChild(chipRow([['1 · HTML', 1], ['2 · + CSS', 2], ['3 · + JavaScript', 3]], lvl, function (v) { lvl = v; render(); }));
+      var H = '<div class="box"><h1 id="t">Hello, I am Manu</h1><p>This is my first web page.</p><button id="b">Like 👍</button> <span id="n"></span></div>';
+      var C = 'body{font-family:sans-serif;background:#0b1030;color:#fff;margin:0;padding:18px}.box{background:#1b2a6b;border-radius:16px;padding:18px;text-align:center}h1{color:#4de1ff}button{background:#f472b6;color:#fff;border:0;border-radius:20px;padding:10px 18px;font-size:16px}';
+      var J2 = 'var n=0;document.getElementById("b").onclick=function(){n++;document.getElementById("n").textContent=n+" likes";};';
+      var doc = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">' + (lvl >= 2 ? '<style>' + C + '</style>' : '') + H + (lvl >= 3 ? '<scr' + 'ipt>' + J2 + '</scr' + 'ipt>' : '');
+      var fc = card('<div class="mu">' + T('Result', 'ഫലം') + '</div>'); var fr = E('iframe'); fr.setAttribute('sandbox', 'allow-scripts'); fr.srcdoc = doc; fr.style.height = '210px'; fr.style.background = lvl >= 2 ? '#0b1030' : '#fff'; fc.appendChild(fr); M.appendChild(fc);
+      var cc = card('<h3>' + T('Code', 'Code') + '</h3>'); function pre(t, c) { return '<div class="mu" style="margin-top:6px">' + t + '</div><pre style="background:var(--pn2);padding:10px;border-radius:10px;white-space:pre-wrap;font-size:12px;word-break:break-all">' + esc(c) + '</pre>'; }
+      cc.innerHTML += pre('HTML', H) + (lvl >= 2 ? pre('CSS', C.replace(/\}/g, '}\n')) : '') + (lvl >= 3 ? pre('JavaScript', J2) : '');
+      cc.innerHTML += '<p class="mu">' + [T('Only HTML: the content is there but it looks plain, and the button does nothing.', 'HTML മാത്രം: ഉള്ളടക്കം ഉണ്ട്, പക്ഷേ ഭംഗിയില്ല; ബട്ടൺ ഒന്നും ചെയ്യുന്നില്ല.'), T('With CSS: colours, shapes and spacing make it beautiful. The button still does nothing.', 'CSS ചേർത്തപ്പോൾ: നിറവും ആകൃതിയും കൊണ്ട് ഭംഗിയായി. ബട്ടൺ ഇപ്പോഴും ഒന്നും ചെയ്യുന്നില്ല.'), T('With JavaScript: press the button and the like count changes.', 'JavaScript ചേർത്തപ്പോൾ: ബട്ടൺ അമർത്തിയാൽ like എണ്ണം കൂടും.')][lvl - 1] + '</p>'; M.appendChild(cc);
+    }
+    function pick() {
+      M.appendChild(card('<h3>' + T('What do you want to make?', 'നിങ്ങൾക്ക് എന്താണ് ഉണ്ടാക്കേണ്ടത്?') + '</h3>'));
+      var out = card('<p class="mu">' + T('Tap a goal.', 'ഒരു ലക്ഷ്യം തിരഞ്ഞെടുക്കുക.') + '</p>');
+      var g = E('div'); g.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px';
+      WHICH.forEach(function (w) { var b = E('button', 'opt', T(w[0], w[1])); b.type = 'button'; b.style.margin = '0'; b.onclick = function () { out.innerHTML = '<h3>' + T(w[0], w[1]) + '</h3><p>' + T(w[3], w[4]) + '</p>'; w[2].forEach(function (i) { var l = lbyid(i); var bb = btn(l.ic + ' ' + l.nm, function () { tab = 'langs'; cat = 'all'; openId = i; render(); setTimeout(function () { var x = document.getElementById('cl_' + i); if (x) x.scrollIntoView(); }, 80); }); out.appendChild(bb); }); }; g.appendChild(b); });
+      M.appendChild(g); M.appendChild(out);
+      M.appendChild(card('<h3>' + T('A tip', 'ഒരു ഉപദേശം') + '</h3><p>' + T('Do not worry about picking the perfect language. The ideas (variables, conditions, loops, functions) are the same everywhere. Once you know one language, the next is much easier.', 'ഏറ്റവും നല്ല language തിരഞ്ഞെടുക്കാൻ വിഷമിക്കേണ്ട. ആശയങ്ങൾ (variables, conditions, loops, functions) എല്ലായിടത്തും ഒന്നുതന്നെയാണ്. ഒരു language അറിഞ്ഞാൽ അടുത്തത് വളരെ എളുപ്പമാകും.') + '</p>'));
+    }
+    function quiz() {
+      var c = card(); M.appendChild(c);
+      if (!qz) qz = { i: 0, s: 0, set: shuf(CL).slice(0, 10) };
+      (function nx() {
+        if (qz.i >= qz.set.length) { c.innerHTML = '<h3>' + T('Score', 'സ്കോർ') + ': ' + qz.s + ' / ' + qz.set.length + '</h3>'; award(qz.s, 'Coding quiz', 'cq'); c.appendChild(btn(T('Play again', 'വീണ്ടും കളിക്കുക'), function () { qz = null; render(); }, true)); return; }
+        var l = qz.set[qz.i], opts = shuf([l].concat(shuf(CL.filter(function (x) { return x !== l; })).slice(0, 3)));
+        c.innerHTML = '<div class="mu">' + T('Question', 'ചോദ്യം') + ' ' + (qz.i + 1) + ' / ' + qz.set.length + ' · ' + qz.s + '</div><h3>' + 'Which language ' + esc(l.q) + '?</h3>';
+        opts.forEach(function (o) { var b = E('button', 'opt', o.ic + ' ' + o.nm); b.type = 'button'; b.onclick = function () { var ok = o === l; if (ok) qz.s++; [].forEach.call(c.querySelectorAll('.opt'), function (x) { x.disabled = true; if (x.textContent === l.ic + ' ' + l.nm) x.classList.add('ok'); }); if (!ok) b.classList.add('no'); setTimeout(function () { qz.i++; nx(); }, 900); }; c.appendChild(b); });
+      })();
+    }
+    render();
+  });
   /* ---- finish: show the new items in the main menu and refresh ---- */
   go('menu');
 })();
