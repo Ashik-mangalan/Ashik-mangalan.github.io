@@ -429,11 +429,15 @@ V.menu=function(){
   var im=E('img');im.src='nexora.jpg';im.alt='NEXORA: Learn Beyond Limits';im.style.cssText='display:block;width:100%;border-radius:16px;margin-bottom:12px';M.appendChild(im);
   var l=lv(P.xp),st=E('div','card');st.innerHTML='<div class="mu">'+(P.name?'Welcome back, '+P.name:'Welcome to NEXORA')+'</div><div class="grid3" style="margin-top:8px"><div class="st"><b>Lv '+l+'</b><span>Level</span></div><div class="st"><b>'+P.xp+'</b><span>XP</span></div><div class="st"><b>🔥 '+P.streak+'</b><span>Streak</span></div></div>';M.appendChild(st);
   M.appendChild(E('h2','','Main menu'));
-  var items=[['home','📊','My Progress','XP, level, streak, daily goal and badges'],['play','🎮','Learning Games','Quiz battles, math speed, memory, word games'],['lab','🔬','Science Lab','Solar system, atom, physics and circuits'],['code','💻','Coding Playground','HTML, CSS, JavaScript and Python'],['explore','🌍','Explore','World map, timeline, civilisations, capitals'],['lang','🗣','Languages','Malayalam, Arabic and English'],['studio','🎨','Creation Studio','Draw, design posters and write'],['plan','📅','Study Planner','Tasks and focus timer'],['career','🧭','Career Explorer','Discover careers and take the interest quiz'],['ai','🤖','Study Helper','Quick explanations (demo mode)']];
-  items=items.concat(window.NX_ITEMS||[]);
-  var g=E('div','mg');g.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:10px';
-  items.forEach(function(k){var b=E('button','');b.type='button';b.style.cssText='text-align:left;padding:14px;border-radius:16px;border:1px solid #ffffff1f;background:var(--pn);color:var(--t);font:inherit;cursor:pointer;min-height:132px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start';b.innerHTML='<div style="font-size:30px">'+k[1]+'</div><div style="font-weight:700;margin:4px 0 2px">'+k[2]+'</div><div class="mu" style="font-size:12px">'+k[3]+'</div>';b.onclick=function(){go(k[0])};g.appendChild(b)});
-  M.appendChild(g);
+  var base=[['home','📊','My Progress','XP, level, streak, daily goal and badges'],['play','🎮','Learning Games','Quiz battles, math speed, memory, word games'],['lab','🔬','Science Lab','Solar system, atom, physics and circuits'],['explore','🌍','Explore','World map, timeline, civilisations, capitals'],['lang','🗣','Languages','Malayalam, Arabic and English'],['studio','🎨','Creation Studio','Draw, design posters and write'],['plan','📅','Study Planner','Tasks and focus timer'],['career','🧭','Career Explorer','Discover careers and take the interest quiz'],['ai','🤖','Study Helper','Quick explanations (demo mode)']];
+  var all=base.concat(window.NX_ITEMS||[]),byId={},used={};all.forEach(function(k){byId[k[0]]=k});
+  var GR=[['💻 Coding',['codezone']],['🎓 Learn & practice',['play','cards','daily5','exam','typing','mathlab']],['🌍 Science & world',['lab','ptable','explore','kerala','lang']],['🛠 Create & plan',['studio','notes','plan','statsx','career','ai']],['📊 Progress',['home','certs']]];
+  var rest=all.filter(function(k){return !GR.some(function(g){return g[1].indexOf(k[0])>=0})});if(rest.length)GR.push(['More',rest.map(function(k){return k[0]})]);
+  GR.forEach(function(gr){var ids=gr[1].filter(function(i){return byId[i]});if(!ids.length)return;var hd=E('h3','',gr[0]);hd.style.margin='16px 0 8px';M.appendChild(hd);
+    var g=E('div',ids.length===1?'':'mg');g.style.cssText='display:grid;grid-template-columns:'+(ids.length===1?'1fr':'1fr 1fr')+';gap:10px';
+    ids.forEach(function(i){var k=byId[i],hero=ids.length===1,b=E('button','');b.type='button';b.style.cssText='text-align:left;padding:0;overflow:hidden;border-radius:16px;border:1px solid #ffffff1f;background:var(--pn);color:var(--t);font:inherit;cursor:pointer;display:block;width:100%';
+      b.innerHTML=(window.NX_ART?window.NX_ART(k[0],hero):'<div style="font-size:30px;padding:10px">'+k[1]+'</div>')+'<div style="padding:9px 12px 12px"><div style="font-weight:700;margin-bottom:2px">'+k[1]+' '+k[2]+'</div><div class="mu" style="font-size:12px">'+k[3]+'</div></div>';b.onclick=function(){go(k[0])};g.appendChild(b)});
+    M.appendChild(g)});
 };
 
 var _aiDemo=V.ai;

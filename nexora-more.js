@@ -694,6 +694,7 @@
     function setLang(v) { ML = v; S('cgml', v); render(); }
     function render() {
       M.innerHTML = '';
+      M.appendChild(btn('← Coding Zone', function () { go('codezone'); }));
       M.appendChild(head('📚 Coding Guide', T('Learn what coding is and what each language is for.', 'Coding എന്താണെന്നും ഓരോ language-ഉം എന്തിനൊക്കെ ഉപയോഗിക്കുമെന്നും പഠിക്കാം.')));
       M.appendChild(chipRow([['മലയാളം', true], ['English', false]], ML, setLang));
       M.appendChild(chipRow([[T('What is coding?', 'Coding എന്നാൽ?'), 'what'], [T('Languages', 'Languages'), 'langs'], [T('Web trio', 'Web trio'), 'web'], [T('Which one for me?', 'ഏതാണ് എനിക്ക്?'), 'pick'], [T('Quiz', 'Quiz'), 'quiz']], tab, function (t) { tab = t; qz = null; render(); }));
@@ -770,6 +771,7 @@
 
   /* ================= 12. CODE REFERENCE LIBRARY ================= */
   reg('reflib', '📖', 'Code Reference', 'Searchable reference for tags, properties, functions and commands with live examples', function () {
+    M.appendChild(btn('← Coding Zone', function () { go('codezone'); }));
     var box = E('div'); M.appendChild(box);
     function go2() { window.NXREF_UI(box); }
     if (window.NXREF_UI) return go2();
@@ -777,6 +779,57 @@
     var s = document.createElement('script'); s.src = 'nexora-ref.js?v=1'; s.onload = function () { box.innerHTML = ''; go2(); };
     s.onerror = function () { box.innerHTML = '<div class="card"><p>Could not load the reference. It needs an internet connection the first time.</p></div>'; }; document.head.appendChild(s);
   });
+
+  /* ================= MENU ART + CODING ZONE ================= */
+  var PAL = { home: ['#0ea5e9', '#6366f1'], play: ['#7c3aed', '#ec4899'], lab: ['#1e1b4b', '#7c3aed'], codezone: ['#0f172a', '#2563eb'], explore: ['#0891b2', '#16a34a'], lang: ['#db2777', '#f59e0b'], studio: ['#f97316', '#e11d48'], plan: ['#0d9488', '#2563eb'], career: ['#4f46e5', '#0ea5e9'], ai: ['#6d28d9', '#06b6d4'], cards: ['#2563eb', '#9333ea'], ptable: ['#065f46', '#0e7490'], mathlab: ['#1d4ed8', '#0f766e'], exam: ['#b45309', '#be123c'], daily5: ['#ea580c', '#facc15'], certs: ['#a16207', '#7c2d12'], typing: ['#334155', '#0891b2'], kerala: ['#15803d', '#0369a1'], notes: ['#7c3aed', '#db2777'], statsx: ['#0f766e', '#1d4ed8'], codeguide: ['#1e3a8a', '#7c3aed'], reflib: ['#0f766e', '#1e40af'], codeplay: ['#111827', '#059669'] };
+  function motif(id) {
+    var W = 'rgba(255,255,255,.92)', W2 = 'rgba(255,255,255,.45)', Y = '#fde047', P = '#f472b6', C = '#67e8f9', G = '#86efac', i, s = '';
+    function r(x, y, w, h, f, rx) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (rx || 0) + '" fill="' + f + '"/>'; }
+    function c(x, y, rr, f, st) { return '<circle cx="' + x + '" cy="' + y + '" r="' + rr + '" fill="' + (f || 'none') + '"' + (st ? ' stroke="' + st + '" stroke-width="2.5"' : '') + '/>'; }
+    function t(x, y, sz, txt, f) { return '<text x="' + x + '" y="' + y + '" font-size="' + sz + '" font-weight="800" font-family="system-ui,sans-serif" text-anchor="middle" fill="' + (f || W) + '">' + txt + '</text>'; }
+    function pth(d, st, w, f) { return '<path d="' + d + '" fill="' + (f || 'none') + '" stroke="' + (st || 'none') + '" stroke-width="' + (w || 3) + '" stroke-linecap="round" stroke-linejoin="round"/>'; }
+    switch (id) {
+      case 'home': [26, 40, 32, 54, 66].forEach(function (h, k) { s += r(58 + k * 20, 78 - h, 13, h, k === 4 ? Y : W, 3); }); s += pth('M58 40 L80 32 L100 38 L120 22 L142 10', Y, 3); break;
+      case 'play': s += r(56, 26, 88, 40, W2, 20) + r(66, 34, 68, 24, 'rgba(0,0,0,.25)', 12) + r(76, 39, 14, 5, W, 2) + r(80.5, 34.5, 5, 14, W, 2) + c(116, 42, 4, Y) + c(126, 48, 4, P) + c(106, 48, 4, C); break;
+      case 'lab': s += c(100, 45, 21, '#a78bfa') + c(93, 38, 6, 'rgba(255,255,255,.35)') + '<ellipse cx="100" cy="47" rx="42" ry="10" fill="none" stroke="' + Y + '" stroke-width="3" transform="rotate(-18 100 47)"/>' + c(150, 20, 5, C) + c(46, 68, 3.5, P); break;
+      case 'codezone': case 'codeplay': s += r(46, 12, 108, 66, 'rgba(0,0,0,.35)', 8) + r(46, 12, 108, 13, 'rgba(255,255,255,.18)', 8) + c(55, 18.5, 2.6, '#f87171') + c(64, 18.5, 2.6, Y) + c(73, 18.5, 2.6, G) + t(100, 62, 30, '&lt;/&gt;', C) + r(58, 34, 40, 4, W2, 2) + r(58, 43, 26, 4, G, 2); break;
+      case 'explore': s += c(100, 45, 30, 'rgba(255,255,255,.12)', W) + '<ellipse cx="100" cy="45" rx="13" ry="30" fill="none" stroke="' + W + '" stroke-width="2"/>' + '<ellipse cx="100" cy="45" rx="30" ry="11" fill="none" stroke="' + W + '" stroke-width="2"/>' + pth('M70 45 H130', W, 2) + c(112, 30, 4, Y); break;
+      case 'lang': s += r(48, 14, 62, 34, W, 12) + pth('M62 48 L56 60 L76 48', null, 0, W) + t(79, 38, 22, 'അ', '#be185d') + r(94, 40, 58, 32, Y, 12) + pth('M138 72 L146 82 L128 72', null, 0, Y) + t(123, 63, 22, 'A', '#9a3412'); break;
+      case 'studio': s += '<ellipse cx="100" cy="46" rx="38" ry="30" fill="rgba(255,255,255,.88)"/>' + c(82, 36, 6, '#ef4444') + c(98, 28, 6, '#3b82f6') + c(116, 34, 6, '#22c55e') + c(122, 52, 6, Y) + c(92, 56, 8, '#f97316') + pth('M134 14 L158 66', Y, 5); break;
+      case 'plan': s += r(62, 18, 76, 58, W, 8) + r(62, 18, 76, 14, '#f43f5e', 8) + [0, 1, 2].map(function (a) { return [0, 1, 2].map(function (b) { return c(78 + a * 22, 44 + b * 12, 3.4, a === 1 && b === 1 ? '#16a34a' : '#94a3b8'); }).join(''); }).join(''); break;
+      case 'career': s += c(100, 45, 30, 'rgba(255,255,255,.14)', W) + '<polygon points="100,20 108,45 100,70 92,45" fill="' + P + '"/><polygon points="100,70 92,45 108,45" fill="' + W + '"/>' + c(100, 45, 4, '#1e1b4b') + t(100, 17, 10, 'N', W); break;
+      case 'ai': s += r(66, 26, 68, 44, W, 14) + c(86, 46, 7, '#1e1b4b') + c(114, 46, 7, '#1e1b4b') + c(88, 44, 2.5, C) + c(116, 44, 2.5, C) + r(88, 58, 24, 4, '#6d28d9', 2) + r(98, 12, 4, 14, W, 2) + c(100, 11, 5, Y) + r(58, 40, 8, 16, W2, 3) + r(134, 40, 8, 16, W2, 3); break;
+      case 'cards': s += '<g transform="rotate(-14 100 45)">' + r(66, 16, 50, 64, W2, 8) + '</g>' + '<g transform="rotate(10 100 45)">' + r(84, 14, 50, 64, 'rgba(255,255,255,.6)', 8) + '</g>' + r(74, 12, 52, 66, W, 8) + t(100, 52, 28, '?', '#7c3aed'); break;
+      case 'ptable': for (i = 0; i < 18; i++) { s += r(40 + (i % 6) * 21, 14 + Math.floor(i / 6) * 22, 18, 19, ['#fca5a5', '#fde047', '#86efac', '#67e8f9', '#c4b5fd', '#fdba74'][(i * 5) % 6], 4); } s += t(49, 29, 11, 'H', '#7f1d1d'); break;
+      case 'mathlab': s += pth('M40 70 H162 M52 14 V80', W2, 2) + pth('M52 76 Q92 -10 132 76', Y, 3.5) + pth('M52 46 Q72 14 92 46 T132 46 T162 46', C, 3); break;
+      case 'exam': s += r(66, 10, 68, 72, W, 8) + [0, 1, 2].map(function (k) { return r(78, 24 + k * 16, 36, 4, '#cbd5e1', 2) + pth('M120 ' + (26 + k * 16) + ' l4 4 l8 -8', '#16a34a', 3); }).join('') + t(112, 78, 12, 'A+', '#be123c'); break;
+      case 'daily5': for (i = 0; i < 8; i++) { var a = i * Math.PI / 4; s += pth('M' + (100 + Math.cos(a) * 28) + ' ' + (45 + Math.sin(a) * 28) + ' L' + (100 + Math.cos(a) * 38) + ' ' + (45 + Math.sin(a) * 38), W, 3); } s += c(100, 45, 22, Y) + t(100, 54, 26, '5', '#9a3412'); break;
+      case 'certs': s += '<polygon points="82,50 70,84 86,76 92,86 98,56" fill="#ef4444"/><polygon points="118,50 130,84 114,76 108,86 102,56" fill="#dc2626"/>' + c(100, 38, 26, Y) + c(100, 38, 19, '#fbbf24', '#f59e0b') + t(100, 47, 24, '★', '#92400e'); break;
+      case 'typing': for (i = 0; i < 3; i++) { for (var k = 0; k < 8 - (i === 2 ? 3 : 0); k++) s += r((i === 2 ? 64 : 42 + i * 6) + k * (i === 2 ? 14 : 15), 18 + i * 17, i === 2 ? 56 : 12, 12, i === 2 ? W : W2, 3); if (i === 2) break; } s += r(60, 62, 80, 12, W, 3); break;
+      case 'kerala': s += c(150, 22, 11, Y) + pth('M20 68 Q40 60 60 68 T100 68 T140 68 T180 68', C, 3) + pth('M30 78 Q50 70 70 78 T110 78 T150 78 T190 78', 'rgba(255,255,255,.5)', 3) + pth('M92 66 Q96 46 90 26', '#92400e', 5) + pth('M90 26 Q72 18 62 28 M90 26 Q76 12 66 14 M90 26 Q100 10 112 14 M90 26 Q108 20 118 30', '#bbf7d0', 4); break;
+      case 'notes': s += r(62, 10, 64, 72, W, 7) + r(62, 10, 10, 72, '#a78bfa', 7) + [0, 1, 2, 3].map(function (k) { return r(80, 24 + k * 14, 36, 3, '#cbd5e1', 2); }).join('') + pth('M134 70 L152 22', Y, 6) + pth('M134 70 L137 78 L142 72', P, 3); break;
+      case 'statsx': s += c(100, 46, 28, 'none', 'rgba(255,255,255,.35)') + '<circle cx="100" cy="46" r="28" fill="none" stroke="' + Y + '" stroke-width="5" stroke-dasharray="110 70" stroke-linecap="round" transform="rotate(-90 100 46)"/>' + pth('M100 46 V30 M100 46 L112 52', W, 3) + r(94, 10, 12, 5, W, 2); break;
+      case 'codeguide': s += r(52, 16, 44, 58, W, 5) + r(104, 16, 44, 58, 'rgba(255,255,255,.85)', 5) + t(74, 52, 20, '&lt;/&gt;', '#4338ca') + [0, 1, 2].map(function (k) { return r(112, 28 + k * 11, 28, 3, '#94a3b8', 2); }).join(''); break;
+      case 'reflib': s += c(92, 40, 22, 'rgba(255,255,255,.18)', W) + pth('M109 56 L132 80', W, 6) + t(92, 48, 18, '{ }', Y); break;
+      default: s += t(100, 56, 40, '★', W);
+    }
+    return s;
+  }
+  window.NX_ART = function (id, tall) {
+    var p = PAL[id] || ['#334155', '#475569'], h = tall ? 120 : 76, g = 'ga_' + id, i, st = '';
+    for (i = 0; i < 9; i++) st += '<circle cx="' + ((i * 47 + 13) % 196 + 2) + '" cy="' + ((i * 31 + 7) % 84 + 3) + '" r="' + (0.6 + (i % 3) * .5) + '" fill="#fff" opacity="' + (.25 + (i % 4) * .15) + '"/>';
+    return '<svg viewBox="0 0 200 90" preserveAspectRatio="xMidYMid meet" width="100%" height="' + h + '" style="display:block" aria-hidden="true"><defs><linearGradient id="' + g + '" gradientUnits="userSpaceOnUse" x1="-100" y1="-60" x2="300" y2="150"><stop offset="0" stop-color="' + p[0] + '"/><stop offset="1" stop-color="' + p[1] + '"/></linearGradient><radialGradient id="' + g + 'r" gradientUnits="userSpaceOnUse" cx="100" cy="45" r="85"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><rect x="-400" y="-200" width="1000" height="500" fill="url(#' + g + ')"/><rect x="-400" y="-200" width="1000" height="500" fill="url(#' + g + 'r)"/>' + st + motif(id) + '</svg>';
+  };
+  reg('codezone', '💻', 'Coding Zone', 'Learn coding: guide, reference library and playground', function () {
+    var h = E('div', 'card'); h.style.cssText = 'padding:0;overflow:hidden'; h.innerHTML = window.NX_ART('codezone', true) + '<div style="padding:12px 14px 14px"><h2>💻 Coding Zone</h2><p class="mu">Learn what coding is, what each language is for, look up any tag or function, and try code yourself.</p></div>'; M.appendChild(h);
+    var n = 0; try { n = Object.keys(window.NXREF && NXREF.data || {}).reduce(function (a, k) { return a + NXREF.data[k].length; }, 0); } catch (e) { }
+    [['codeguide', '📚', 'Coding Guide', 'What coding is, 19 languages and what each is used for, web trio demo, quiz'], ['reflib', '📖', 'Code Reference', 'Search every tag, property, function and command with live examples'], ['code', '▶', 'Coding Playground', 'Write and run HTML, CSS, JavaScript and Python']].forEach(function (k) {
+      var b = E('button', ''); b.type = 'button'; b.style.cssText = 'display:block;width:100%;text-align:left;padding:0;overflow:hidden;border-radius:16px;border:1px solid #ffffff1f;background:var(--pn);color:var(--t);font:inherit;cursor:pointer;margin-bottom:10px';
+      b.innerHTML = window.NX_ART(k[0] === 'code' ? 'codeplay' : k[0]) + '<div style="padding:10px 14px 12px"><b style="font-size:16px">' + k[1] + ' ' + k[2] + '</b><div class="mu" style="font-size:12px">' + k[3] + '</div></div>'; b.onclick = function () { go(k[0]); }; M.appendChild(b);
+    });
+  });
+  items = items.filter(function (k) { return k[0] !== 'codeguide' && k[0] !== 'reflib'; });
+  window.NX_ITEMS = items;
   /* ---- finish: show the new items in the main menu and refresh ---- */
   go('menu');
 })();
