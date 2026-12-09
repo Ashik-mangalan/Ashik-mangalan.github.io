@@ -767,6 +767,16 @@
     }
     render();
   });
+
+  /* ================= 12. CODE REFERENCE LIBRARY ================= */
+  reg('reflib', '📖', 'Code Reference', 'Searchable reference for tags, properties, functions and commands with live examples', function () {
+    var box = E('div'); M.appendChild(box);
+    function go2() { window.NXREF_UI(box); }
+    if (window.NXREF_UI) return go2();
+    box.appendChild(E('p', 'mu', 'Loading…'));
+    var s = document.createElement('script'); s.src = 'nexora-ref.js?v=1'; s.onload = function () { box.innerHTML = ''; go2(); };
+    s.onerror = function () { box.innerHTML = '<div class="card"><p>Could not load the reference. It needs an internet connection the first time.</p></div>'; }; document.head.appendChild(s);
+  });
   /* ---- finish: show the new items in the main menu and refresh ---- */
   go('menu');
 })();
