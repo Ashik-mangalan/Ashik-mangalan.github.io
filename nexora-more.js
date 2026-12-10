@@ -830,6 +830,69 @@
   });
   items = items.filter(function (k) { return k[0] !== 'codeguide' && k[0] !== 'reflib'; });
   window.NX_ITEMS = items;
+  /* ================= CLOUD: account + leaderboard (Supabase REST, no library) ================= */
+  var SB = window.NEXORA_SB || {};
+  function sbOn() { return !!(SB.url && SB.key); }
+  function sess() { return J('sbsess', null); }
+  function sbFetch(path, opt, tok) {
+    opt = opt || {}; var h = { apikey: SB.key, 'Content-Type': 'application/json' };
+    h.Authorization = 'Bearer ' + (tok || SB.key); if (opt.prefer) h.Prefer = opt.prefer;
+    return fetch(SB.url + path, { method: opt.method || 'GET', headers: h, body: opt.body ? JSON.stringify(opt.body) : undefined })
+      .then(function (r) { return r.text().then(function (t) { var d = null; try { d = t ? JSON.parse(t) : null; } catch (e) { } if (!r.ok) throw new Error((d && (d.msg || d.message || d.error_description || d.error)) || ('Error ' + r.status)); return d; }); });
+  }
+  function saveSess(d) { if (d && d.access_token) { S('sbsess', { at: d.access_token, rt: d.refresh_token, uid: d.user && d.user.id, exp: Date.now() + (d.expires_in || 3600) * 1000 - 60000 }); return true; } return false; }
+  function token() {
+    var s = sess(); if (!s) return Promise.reject(new Error('Not signed in'));
+    if (Date.now() < s.exp) return Promise.resolve(s);
+    return sbFetch('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: s.rt } }).then(function (d) { d.user = d.user || { id: s.uid }; saveSess(d); return sess(); }).catch(function (e) { S('sbsess', null); throw e; });
+  }
+  function pushProfile(show) {
+    return token().then(function (s) {
+      var row = { id: s.uid, display_name: (P.name || 'Learner').slice(0, 24), xp: P.xp | 0, streak: P.streak | 0, last_active: today() };
+      if (typeof show === 'boolean') row.show_on_leaderboard = show;
+      return sbFetch('/rest/v1/profiles?on_conflict=id', { method: 'POST', prefer: 'resolution=merge-duplicates,return=minimal', body: row }, s.at);
+    });
+  }
+  window.NX_CLOUD_SYNC = function () { if (sbOn() && sess()) pushProfile().catch(function () { }); };
+  reg('cloud', '🌐', 'Account & Leaderboard', 'Sign in, save progress online, opt in to the leaderboard', function () {
+    M.appendChild(head('🌐 Account & Leaderboard', 'Optional. Your progress always works offline. Online you can save it and join the leaderboard.'));
+    if (!sbOn()) { M.appendChild(card('<p class="mu">Online features are not connected yet.</p>')); return; }
+    var box = E('div'); M.appendChild(box); var lb = E('div'); M.appendChild(lb);
+    function msg(el, t, bad) { el.textContent = t; el.style.color = bad ? '#fb7185' : '#4ade80'; }
+    function board() {
+      lb.innerHTML = ''; var c = card('<h3>🏆 Top learners</h3><p class="mu">Only people who chose to show their name appear here.</p>'); lb.appendChild(c);
+      var st = E('p', 'mu', 'Loading…'); c.appendChild(st);
+      sbFetch('/rest/v1/profiles?select=display_name,xp,streak&show_on_leaderboard=eq.true&order=xp.desc&limit=20').then(function (rows) {
+        st.remove(); if (!rows || !rows.length) { c.appendChild(E('p', 'mu', 'No one is on the leaderboard yet. Be the first!')); return; }
+        rows.forEach(function (r, i) { var d = E('div'); d.style.cssText = 'display:flex;gap:10px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08)'; d.innerHTML = '<b style="width:28px">' + (i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1) + '</b><span style="flex:1">' + esc(r.display_name) + '</span><b>' + (r.xp | 0) + ' XP</b>'; c.appendChild(d); });
+      }).catch(function (e) { st.textContent = 'Could not load: ' + e.message; });
+    }
+    function out() {
+      box.innerHTML = ''; var c = card('<h3>Sign in or create an account</h3><p class="mu">Use an email and a password (6+ characters). Under 13? Ask a parent or teacher first.</p>'); box.appendChild(c);
+      var em = inp('Email', ''); em.type = 'email'; var pw = inp('Password', ''); pw.type = 'password'; var m = E('p', 'mu'); c.appendChild(em); c.appendChild(pw);
+      function auth(up) {
+        var e = em.value.trim(), p = pw.value; if (!/.+@.+\..+/.test(e) || p.length < 6) return msg(m, 'Enter a valid email and a password of 6+ characters.', 1);
+        msg(m, 'Please wait…');
+        sbFetch(up ? '/auth/v1/signup' : '/auth/v1/token?grant_type=password', { method: 'POST', body: { email: e, password: p } }).then(function (d) {
+          if (saveSess(d)) { return pushProfile(false).then(function () { toast('Signed in ✔'); go('cloud'); }); }
+          msg(m, 'Check your email to confirm your account, then sign in.');
+        }).catch(function (x) { msg(m, x.message, 1); });
+      }
+      c.appendChild(btn('Sign in', function () { auth(false); }, true)); c.appendChild(btn('Create account', function () { auth(true); })); c.appendChild(m);
+    }
+    function inn() {
+      box.innerHTML = ''; var c = card('<h3>You are signed in ✔</h3><p class="mu">Name shown online: <b>' + esc(P.name || 'Learner') + '</b> · ' + (P.xp | 0) + ' XP · ' + (P.streak | 0) + ' day streak</p>'); box.appendChild(c);
+      var m = E('p', 'mu');
+      c.appendChild(btn('☁ Save my progress now', function () { msg(m, 'Saving…'); pushProfile().then(function () { msg(m, 'Saved ✔'); board(); }).catch(function (e) { msg(m, e.message, 1); }); }, true));
+      var lbl = E('label'); lbl.style.cssText = 'display:flex;gap:8px;align-items:center;margin:10px 0'; var cb = E('input'); cb.type = 'checkbox';
+      token().then(function (s) { return sbFetch('/rest/v1/profiles?select=show_on_leaderboard&id=eq.' + s.uid, {}, s.at); }).then(function (r) { cb.checked = !!(r && r[0] && r[0].show_on_leaderboard); }).catch(function () { });
+      cb.onchange = function () { pushProfile(cb.checked).then(function () { msg(m, cb.checked ? 'You are on the leaderboard' : 'Hidden from the leaderboard'); board(); }).catch(function (e) { msg(m, e.message, 1); }); };
+      lbl.appendChild(cb); lbl.appendChild(E('span', '', 'Show my name and XP on the leaderboard')); c.appendChild(lbl);
+      c.appendChild(btn('Sign out', function () { S('sbsess', null); go('cloud'); })); c.appendChild(m);
+    }
+    if (sess()) inn(); else out(); board();
+  });
+  (function () { var _a = window.award, t; if (typeof _a !== 'function') return; window.award = function () { var r = _a.apply(this, arguments); clearTimeout(t); t = setTimeout(function () { window.NX_CLOUD_SYNC(); }, 4000); return r; }; })();
   /* ---- finish: show the new items in the main menu and refresh ---- */
   go('menu');
 })();
