@@ -14,3 +14,5 @@ Safety built in: the key is never in the website; only requests from ashik-manga
 messages are limited in length; 20 requests per minute per user; the teacher is told to stay on school topics.
 Free tiers have daily limits. If the AI stops answering, the quota may be used up for the day.
 Note: written but not tested against the live service. If an answer fails, tell Claude the error text.
+
+Update (v127): ai-worker.js now finds a working Gemini model by itself and reports the real error. If you deployed an older copy, paste the new ai-worker.js into the Worker again and press Deploy.

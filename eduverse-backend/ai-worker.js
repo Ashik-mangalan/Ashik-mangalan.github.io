@@ -31,15 +31,29 @@ export default {
     const contents = [];
     for (const h of hist) if (h && (h.r === 'user' || h.r === 'model') && typeof h.t === 'string') contents.push({ role: h.r, parts: [{ text: h.t.slice(0, MAX_LEN) }] });
     contents.push({ role: 'user', parts: [{ text: msg }] });
-    const model = env.MODEL || 'gemini-2.0-flash';
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
-      body: JSON.stringify({ system_instruction: { parts: [{ text: SYSTEM(lang, level) }] }, contents, generationConfig: { maxOutputTokens: 700, temperature: 0.5 } })
-    });
-    if (!r.ok) return json({ error: 'ai unavailable' }, 502);
-    const d = await r.json();
-    const text = d && d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts && d.candidates[0].content.parts.map(p => p.text || '').join('');
+    const body = JSON.stringify({ system_instruction: { parts: [{ text: SYSTEM(lang, level) }] }, contents, generationConfig: { maxOutputTokens: 700, temperature: 0.5 } });
+    const hdr = { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY };
+    if (!env.GEMINI_API_KEY) return json({ error: 'GEMINI_API_KEY secret is missing in the Worker' }, 500);
+    // Model names change over time, so ask Google which flash models this key can use.
+    let models = env.MODEL ? [env.MODEL] : [];
+    if (!models.length) {
+      try {
+        const lr = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: hdr });
+        const ld = await lr.json();
+        models = (ld.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent') && /flash/.test(m.name) && !/image|tts|live|audio|thinking|embedding|robotics|computer|native/.test(m.name))
+          .map(m => m.name.replace('models/', '')).sort().reverse().slice(0, 4);
+        if (!lr.ok) return json({ error: 'list models failed', status: lr.status, detail: (ld.error && ld.error.message) || '' }, 502);
+      } catch (e) { models = []; }
+      if (!models.length) models = ['gemini-flash-latest'];
+    }
+    let text = '', last = null;
+    for (const model of models) {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: 'POST', headers: hdr, body });
+      const d = await r.json().catch(() => ({}));
+      if (r.ok) { text = d && d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts && d.candidates[0].content.parts.map(p => p.text || '').join(''); if (text) break; }
+      else last = { model, status: r.status, detail: (d.error && d.error.message) || '' };
+    }
+    if (!text && last) return json({ error: 'ai unavailable', ...last }, 502);
     return json({ reply: text || 'Sorry, I could not answer that.' });
   }
 };
