@@ -101,15 +101,19 @@
   /* ---------- particle network (pointer aware, pauses when hidden) ---------- */
   var cv = $('#fx');
   if (cv && cv.getContext && !RM) {
-    var cx = cv.getContext('2d'), W, H, P = [], dpr = Math.min(devicePixelRatio || 1, 2), mp = { x: -999, y: -999 }, run = true;
-    var N = innerWidth < 600 ? 32 : innerWidth < 1100 ? 48 : 70, LINK = 120, LD = LINK * LINK;
+    var lite = !fine || (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4;
+    if (lite) document.documentElement.classList.add('lite');
+    var cx = cv.getContext('2d'), W, H, P = [], dpr = lite ? 1 : Math.min(devicePixelRatio || 1, 2), mp = { x: -999, y: -999 }, run = true, last = 0, GAP = lite ? 40 : 16;
+    var N = lite ? 20 : innerWidth < 1100 ? 44 : 64, LINK = lite ? 100 : 120, LD = LINK * LINK;
     var size = function () { W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); };
     size(); addEventListener('resize', size);
     for (var i = 0; i < N; i++) P.push({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .35, vy: (Math.random() - .5) * .35, r: Math.random() * 1.6 + .6, c: Math.random() < .5 ? '0,234,255' : '168,85,247' });
     addEventListener('pointermove', function (e) { mp.x = e.clientX; mp.y = e.clientY; }, { passive: true });
     addEventListener('pointerleave', function () { mp.x = mp.y = -999; });
-    var frame = function () {
+    var frame = function (now) {
       if (!run) return;
+      if (now - last < GAP) { requestAnimationFrame(frame); return; }
+      last = now;
       cx.clearRect(0, 0, W, H);
       for (var i = 0; i < N; i++) {
         var p = P[i], dx = p.x - mp.x, dy = p.y - mp.y, dm = dx * dx + dy * dy;
@@ -127,8 +131,8 @@
       }
       requestAnimationFrame(frame);
     };
-    frame();
-    document.addEventListener('visibilitychange', function () { run = !document.hidden; if (run) frame(); });
+    requestAnimationFrame(frame);
+    document.addEventListener('visibilitychange', function () { run = !document.hidden; if (run) requestAnimationFrame(frame); });
   }
 
   /* ---------- terminal ---------- */

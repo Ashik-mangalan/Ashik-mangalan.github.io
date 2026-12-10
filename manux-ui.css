@@ -90,3 +90,16 @@ html[data-mode=light] .term,html[data-mode=light] #tout{background:#0b1226;color
 html[data-mode=light] .chip{background:#ffffffd9;border-color:#0072a833;color:#4a5878}
 html[data-mode=light] .chip b{color:#10182f}
 html[data-mode=light] #boot{background:#050711}
+
+/* lite mode: phones and low-end devices get the same look with far less GPU work */
+html.lite #aurora i{animation:none}
+html.lite .chip,html.lite .term{backdrop-filter:none;-webkit-backdrop-filter:none}
+html.lite header{backdrop-filter:none;-webkit-backdrop-filter:none;background:#050711f5}
+html[data-mode=light].lite header{background:#fffffff5}
+html.lite .cards .card{will-change:auto}
+html.lite .cards .card:after{display:none}
+html.lite .orb .r2{display:none}
+html.lite .orb .r1{animation-duration:30s}
+html.lite .tag i{animation:none}
+html.lite body:after{display:none}
+html.lite .cards .card.in{animation-duration:.4s}
