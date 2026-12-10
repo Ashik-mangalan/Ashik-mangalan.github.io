@@ -106,15 +106,34 @@ html[data-mode=light] .btn.primary{color:#fff}
 html[data-mode=light] #fx{opacity:.35}
 html[lang=ml] *{letter-spacing:0!important;text-transform:none!important}html[lang=ml] nav{flex-wrap:wrap;justify-content:center;row-gap:6px}html[lang=ml] .eyebrow{font-size:.9rem}
 @media(max-width:760px){.nav{flex-wrap:wrap;row-gap:6px;padding:10px 16px}.logo{margin-right:auto}.tools{margin-left:0}nav{order:3;width:100%;justify-content:center;gap:6px 14px;font-size:.88rem;flex-wrap:wrap}}
+
+#boot{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:#050711;animation:bootOut .4s 2.2s forwards}
+#boot.out{opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s}
+#boot .bx{text-align:center}
+#boot img{width:80px;height:80px;border-radius:22%;box-shadow:0 0 30px #a855f777,0 0 50px #00eaff33}
+#boot b{display:block;margin-top:14px;letter-spacing:6px;color:#00eaff;font-size:1.15rem}
+#boot .bar{width:160px;height:3px;margin:14px auto 0;background:#ffffff14;border-radius:3px;overflow:hidden}
+#boot .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#00eaff,#a855f7);animation:bootBar 1s ease-out forwards}
+@keyframes bootBar{to{width:100%}}
+@keyframes bootOut{to{opacity:0;visibility:hidden}}
+.clockrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid #00eaff33;border-radius:999px;background:#0b1530;font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.chip b{color:var(--text);font-weight:600}
+.chip .dot{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 8px #22c55e}
+html[data-mode=light] .chip{background:#ffffffd9;border-color:#0072a833}
+@media(max-width:760px){.clockrow{justify-content:center}}
+@media(prefers-reduced-motion:reduce){#boot{display:none}}
 </style>
 <style>img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;pointer-events:none}a,button{-webkit-touch-callout:none;-webkit-user-drag:none}</style></head>
 <body>
+<div id="boot" aria-hidden="true"><div class="bx"><img src="icon-192.png?v=7" alt=""><b>MANUX</b><div class="bar"><i></i></div></div></div>
+<script>(function(){var b=document.getElementById("boot");try{if(sessionStorage.getItem("mx_seen")==="1"){b.remove();return}sessionStorage.setItem("mx_seen","1")}catch(e){}setTimeout(function(){b.classList.add("out");setTimeout(function(){b.remove()},500)},1100)})()</script>
 <canvas id="fx" aria-hidden="true"></canvas>
 <a id="toTop" href="#home" aria-label="Back to top">↑</a>
 <header><div class="nav"><a class="logo" href="#home"><img src="icon-192.png?v=7" alt="Manux logo">Manux</a><nav><a href="#about" data-t="nav_about">About</a><a href="#skills" data-t="nav_skills">Skills</a><a href="#projects" data-t="nav_projects">Projects</a><a href="#contact" data-t="nav_contact">Contact</a><a href="games.html" data-t="nav_games">Games</a><a href="tools.html">Tools</a><a href="nexora.html">NEXORA</a></nav><div class="tools"><button class="tbtn" id="themeBtn" type="button" aria-label="Light or dark mode">☀</button><button class="tbtn" id="langBtn" type="button" aria-label="Language">മല</button></div></div></header>
 <main>
 <section class="hero" id="home">
-<div><div class="eyebrow" data-t="eyebrow">● Welcome to My digital space</div><h1>Hey, I'm <span>Manux</span><br><span class="typed-wrap"><span id="typed">Future Creator.</span><span class="cursor">|</span></span></h1><p data-t="hero_p">I’m learning, building, and exploring the world of technology. This is my corner of the internet—more projects and adventures coming soon.</p><div class="actions"><a class="btn primary" href="#projects" data-t="b_explore">Explore Projects ↗</a><a class="btn" href="#contact" data-t="b_hello">Say Hello</a><a class="btn" href="games.html" data-t="b_games">Play Games 🎮</a><button class="btn" id="installBtn" type="button" data-t="b_install">Install App ⬇</button></div></div>
+<div><div class="eyebrow" data-t="eyebrow">● Welcome to My digital space</div><div class="clockrow"><span class="chip"><span class="dot"></span><b id="clk">--:--:--</b></span><span class="chip" id="dt">Local time</span></div><h1>Hey, I'm <span>Manux</span><br><span class="typed-wrap"><span id="typed">Future Creator.</span><span class="cursor">|</span></span></h1><p data-t="hero_p">I’m learning, building, and exploring the world of technology. This is my corner of the internet—more projects and adventures coming soon.</p><div class="actions"><a class="btn primary" href="#projects" data-t="b_explore">Explore Projects ↗</a><a class="btn" href="#contact" data-t="b_hello">Say Hello</a><a class="btn" href="games.html" data-t="b_games">Play Games 🎮</a><button class="btn" id="installBtn" type="button" data-t="b_install">Install App ⬇</button></div></div>
 <div class="orb-wrap"><img class="hero-logo" src="icon-512.png?v=7" alt="Manux logo"></div>
 </section>
 <section id="about"><h2 class="section-title" data-t="t_about">About <span>Me</span></h2><p class="sub" data-t="s_about">A little introduction</p><div class="card about"><img class="me" src="me.jpg" alt="Ashik" onerror="this.remove()"><p>Hi! I’m <b>Ashik</b>. I’m curious about coding, design, and creating things on the web. I enjoy learning new skills and turning ideas into real projects and don't get it wrong, I'm not a book learner . </p></div></section>
@@ -277,5 +296,6 @@ html[lang=ml] *{letter-spacing:0!important;text-transform:none!important}html[la
   });
 })();
 </script>
-<script>(function(){function ok(t){return t&&t.closest&&t.closest("input,textarea,select,[contenteditable]")}document.addEventListener("contextmenu",function(e){if(!ok(e.target))e.preventDefault()});document.addEventListener("dragstart",function(e){if(!ok(e.target))e.preventDefault()})})();</script><script>(function(){var d=null,b=document.getElementById("instB");window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();d=e;b.hidden=false});window.addEventListener("appinstalled",function(){b.hidden=true});b.onclick=function(){if(!d)return;d.prompt();d.userChoice.then(function(){d=null;b.hidden=true})}})();</script></body>
+<script>(function(){function ok(t){return t&&t.closest&&t.closest("input,textarea,select,[contenteditable]")}document.addEventListener("contextmenu",function(e){if(!ok(e.target))e.preventDefault()});document.addEventListener("dragstart",function(e){if(!ok(e.target))e.preventDefault()})})();</script><script>(function(){var d=null,b=document.getElementById("instB");window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();d=e;b.hidden=false});window.addEventListener("appinstalled",function(){b.hidden=true});b.onclick=function(){if(!d)return;d.prompt();d.userChoice.then(function(){d=null;b.hidden=true})}})();</script><script>(function(){var c=document.getElementById('clk'),d=document.getElementById('dt'),t;function u(){var n=new Date(),h=n.getHours();c.textContent=n.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'});d.textContent=(h<5?'Late night':h<12?'Good morning':h<17?'Good afternoon':h<21?'Good evening':'Good night')+' · '+n.toLocaleDateString([],{weekday:'short',day:'numeric',month:'short'})}u();t=setInterval(u,1000);document.addEventListener('visibilitychange',function(){clearInterval(t);if(!document.hidden){u();t=setInterval(u,1000)}})})();</script>
+</body>
 </html>
