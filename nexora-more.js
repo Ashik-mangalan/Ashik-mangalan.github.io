@@ -359,7 +359,7 @@
     x.fillStyle = '#4de1ff'; x.font = '700 54px system-ui,sans-serif'; x.fillText(title, W / 2, 620);
     x.fillStyle = '#9fb0e8'; x.font = '24px system-ui,sans-serif'; x.fillText(why, W / 2, 665);
     var d = new Date(); x.fillStyle = '#c9d3ff'; x.font = '22px system-ui,sans-serif'; x.textAlign = 'left'; x.fillText('Date: ' + d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear(), 110, 745);
-    x.textAlign = 'right'; x.fillText('ashik-mangalan.github.io/manux', W - 110, 745);
+    x.textAlign = 'right'; x.fillText('ashik-mangalan.github.io', W - 110, 745);
     x.beginPath(); x.arc(W / 2, 745, 48, 0, 7); x.fillStyle = '#fbbf24'; x.fill(); x.fillStyle = '#2a1260'; x.textAlign = 'center'; x.font = '700 44px system-ui,sans-serif'; x.fillText('★', W / 2, 760);
   }
   reg('certs', '🏆', 'Certificates', 'Earn titles and download a certificate with your name', function () {

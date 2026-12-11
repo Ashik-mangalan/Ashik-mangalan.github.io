@@ -25,7 +25,7 @@
   "related_applications": [
     {
       "platform": "webapp",
-      "url": "https://ashik-mangalan.github.io/manux/manifest.json"
+      "url": "https://ashik-mangalan.github.io/manifest.json"
     }
   ],
   "prefer_related_applications": false

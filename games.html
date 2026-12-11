@@ -10,7 +10,7 @@
 <title>Manux Games</title>
 <meta name="description" content="Manux Games - 69 free mini games: Ludo, Chess, Snake, 2048, Battle Royale and more. Play online or offline.">
 <meta name="copyright" content="© Manux. All rights reserved.">
-<meta name="robots" content="noarchive"><meta property="og:title" content="Manux Games"><meta property="og:description" content="69 free mini games. Install and play offline."><meta property="og:image" content="https://ashik-mangalan.github.io/manux/og-image-v3.jpg"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="noarchive"><meta property="og:title" content="Manux Games"><meta property="og:description" content="69 free mini games. Install and play offline."><meta property="og:image" content="https://ashik-mangalan.github.io/og-image-v3.jpg"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
 <style>
 :root{--bg:#050711;--cyan:#00eaff;--purple:#a855f7;--text:#edf7ff;--muted:#9ba9c4;--card:#0b1226}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -4456,7 +4456,7 @@ function dailyCode(stage, ui) {
     share.innerHTML = '';
     if (done) {
       info.textContent = won ? '🎉 Solved in ' + hist.length + ' tries! Come back tomorrow for a new code.' : 'Not today — the code is shown below. Come back tomorrow!';
-      var txt = 'Manux Daily Code ' + key + ' ' + (won ? '✅ ' + hist.length + '/' + MAXT : '❌ X/' + MAXT) + ' 🔥' + st.n + '\n' + hist.map(function (x) { return '⚫'.repeat(x.f[0]) + '⚪'.repeat(x.f[1]) + (x.f[0] + x.f[1] === 0 ? '·' : ''); }).join('\n') + '\nhttps://ashik-mangalan.github.io/manux/games.html';
+      var txt = 'Manux Daily Code ' + key + ' ' + (won ? '✅ ' + hist.length + '/' + MAXT : '❌ X/' + MAXT) + ' 🔥' + st.n + '\n' + hist.map(function (x) { return '⚫'.repeat(x.f[0]) + '⚪'.repeat(x.f[1]) + (x.f[0] + x.f[1] === 0 ? '·' : ''); }).join('\n') + '\nhttps://ashik-mangalan.github.io/games.html';
       share.appendChild(button('📤 Share result', function (b) { if (navigator.share) navigator.share({ text: txt }).catch(function () { }); else if (navigator.clipboard) { navigator.clipboard.writeText(txt).then(function () { b.textContent = 'Copied ✓'; setTimeout(function () { b.textContent = '📤 Share result'; }, 1500); }); } }, 'btn small'));
     } else info.textContent = 'Crack today’s code';
   }
@@ -10506,10 +10506,10 @@ musLabel(); sndLabel(); renderHub();
     x.fillStyle = '#ffd23f'; x.font = 'bold 190px system-ui'; x.fillText('Level ' + l, 540, 560);
     x.fillStyle = '#eaf6ff'; x.font = '52px system-ui'; x.fillText(xp + ' XP · ' + fmt(tot) + ' played', 540, 680);
     if (top) x.fillText('Favourite: ' + top, 540, 770);
-    x.fillStyle = nc; x.font = 'bold 48px system-ui'; x.fillText('ashik-mangalan.github.io/manux/games.html', 540, 940);
+    x.fillStyle = nc; x.font = 'bold 48px system-ui'; x.fillText('ashik-mangalan.github.io/games.html', 540, 940);
     c.toBlob(function (b) {
       var f = new File([b], 'manux-card.png', { type: 'image/png' });
-      if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], text: 'I am Level ' + l + ' on Manux Game Zone! https://ashik-mangalan.github.io/manux/games.html' }).catch(function () { });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], text: 'I am Level ' + l + ' on Manux Game Zone! https://ashik-mangalan.github.io/games.html' }).catch(function () { });
       else { var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'manux-card.png'; a.click(); }
     });
   }
