@@ -377,5 +377,6 @@ var n=[].slice.call(document.querySelectorAll('[data-art]'));n.forEach(function(
 function __exitGuard(){if(__ex){__ex=0;try{window.close()}catch(e){}history.back();return}__ex=1;try{history.pushState({g:1},'')}catch(e){}__warn()}
 try{history.pushState({g:1},'')}catch(e){}
 window.addEventListener('popstate',function(){var sd=document.getElementById('side');if(sd&&sd.classList.contains('on')){document.getElementById('scrim').click();try{history.pushState({g:1},'')}catch(e){}return}if(window.scrollY>window.innerHeight*0.5){try{history.pushState({g:1},'')}catch(e){}window.scrollTo({top:0,behavior:'smooth'});return}__exitGuard()})})();</script>
+<script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a||e.defaultPrevented)return;var h=a.getAttribute('href');if(h.length<2&&h!=='#')return;e.preventDefault();var t=h==='#'?null:document.getElementById(h.slice(1));if(t)t.scrollIntoView({behavior:'smooth'});else window.scrollTo({top:0,behavior:'smooth'})});</script>
 </body>
 </html>
