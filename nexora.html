@@ -451,32 +451,52 @@ V.ai=function(){
   var r=E('div','grid');r.appendChild(lg);r.appendChild(lv2);c.appendChild(r);
   var log=E('div','card');log.style.minHeight='120px';M.appendChild(log);
   var hist=J('ai_hist',[]),respectScore=J('ai_score',50);
-  function add(who,t,isMd){var d=E('div','');d.style.cssText='margin:8px 0;padding:10px;border-radius:12px;white-space:pre-wrap;'+(who==='me'?'background:var(--pn2);margin-left:24px':'background:#4de1ff14;margin-right:24px');if(isMd&&window.NX_MD)d.innerHTML=window.NX_MD(t);else d.textContent=t;log.appendChild(d);d.scrollIntoView({block:'nearest'});return d}
+  function add(who,t,isMd){var d=E('div','');d.style.cssText='margin:8px 0;padding:10px;border-radius:12px;white-space:pre-wrap;word-break:break-word;'+(who==='me'?'background:var(--pn2);margin-left:24px':'background:#4de1ff14;margin-right:24px');if(isMd&&window.NX_MD)d.innerHTML=window.NX_MD(t);else d.textContent=t;log.appendChild(d);d.scrollIntoView({block:'nearest'});return d}
   if(hist.length){hist.slice(-20).forEach(function(m){add(m.role==='user'?'me':'ai',m.text,m.role!=='user')})}else{add('ai','Hi, I am Max 👋 What would you like to learn today?')}
 
+  // --- Normal Chat Input Bar (Text + Voice Typing ONLY, No TTS) ---
   var f=E('div','card');
-  var i=E('textarea');i.rows=2;i.placeholder='Type or tap 🎤 to speak…';i.maxLength=600;
-  i.style.cssText='min-height:46px;resize:none;font-family:inherit;font-size:15px;margin-bottom:8px';
-  var bar=E('div','');bar.style.cssText='display:flex;align-items:center;gap:8px';
-  var mic=E('button','btn','🎤');mic.style.margin='0';
+  var i=E('textarea');i.rows=2;i.placeholder='Type or tap 🎤 to voice-type…';i.maxLength=600;
+  i.style.cssText='width:100%;box-sizing:border-box;min-height:46px;resize:none;font-family:inherit;font-size:15px;margin-bottom:8px';
+  var bar=E('div','');bar.style.cssText='display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box';
+  var mic=E('button','btn','🎤');mic.title='Voice typing';mic.style.cssText='margin:0;min-width:42px';
   var clr=E('button','btn','Clear');clr.style.margin='0';
-  var recBar=E('div','');recBar.hidden=true;
-  recBar.style.cssText='flex:1;display:flex;align-items:center;gap:8px;background:var(--pn2);border:1px solid var(--r);border-radius:12px;padding:6px 10px';
-  var recTxt=E('span','mu','🔴 Listening…');recTxt.style.cssText='flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--t)';
-  var stp=E('button','btn','⏹');stp.title='Stop and edit';
-  stp.style.cssText='margin:0;padding:6px 11px;border-color:var(--r);color:var(--r);font-weight:700';
-  recBar.appendChild(recTxt);recBar.appendChild(stp);
+  var liveBtn=E('button','btn','🎙️ Live');liveBtn.title='Live Voice Assistant';
+  liveBtn.style.cssText='margin:0;border-color:#4de1ff;color:#4de1ff;font-weight:600';
   var spc=E('div','');spc.style.flex='1';
   var b=E('button','btn p','↑');b.title='Send';
-  b.style.cssText='margin:0;width:42px;height:42px;border-radius:50%;padding:0;font-size:19px;display:flex;align-items:center;justify-content:center';
-  bar.appendChild(mic);bar.appendChild(clr);bar.appendChild(recBar);bar.appendChild(spc);bar.appendChild(b);
+  b.style.cssText='margin:0;width:42px;height:42px;flex-shrink:0;border-radius:50%;padding:0;font-size:19px;display:flex;align-items:center;justify-content:center';
+  bar.appendChild(mic);bar.appendChild(clr);bar.appendChild(liveBtn);bar.appendChild(spc);bar.appendChild(b);
   f.appendChild(i);f.appendChild(bar);M.appendChild(f);
 
-  var busy=false,listening=false,rec=null,baseTxt='';
+  // --- Dedicated Live Voice Assistant Overlay ---
+  var liveOverlay=E('div','');
+  liveOverlay.style.cssText='display:none;position:fixed;inset:0;background:rgba(10,14,26,0.96);z-index:9999;flex-direction:column;justify-content:space-between;padding:24px;box-sizing:border-box;color:#fff';
+  liveOverlay.innerHTML=
+    '<div style="display:flex;justify-content:space-between;align-items:center">'
+    +'<span style="font-weight:700;font-size:18px;color:#4de1ff">🎙️ Max Live Assistant</span>'
+    +'<button id="nxLiveClose" class="btn" style="margin:0;border-color:var(--r);color:var(--r)">✕ Close</button>'
+    +'</div>'
+    +'<div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:18px;overflow-y:auto;padding:16px 0">'
+    +'<div id="nxLiveOrb" style="width:96px;height:96px;border-radius:50%;background:radial-gradient(circle,#4de1ff,#1b3b6f);box-shadow:0 0 30px #4de1ff66;display:flex;align-items:center;justify-content:center;font-size:36px;transition:0.3s">🤖</div>'
+    +'<div id="nxLiveState" style="font-size:14px;color:#8fa3bf;font-weight:600">Tap Mic to start talking</div>'
+    +'<div id="nxLiveSub" style="font-size:18px;line-height:1.5;max-width:520px;min-height:60px;color:#e8f1ff;white-space:pre-wrap"></div>'
+    +'</div>'
+    +'<div style="display:flex;justify-content:center;gap:16px;padding-bottom:12px">'
+    +'<button id="nxLiveMic" class="btn p" style="margin:0;width:64px;height:64px;border-radius:50%;font-size:26px;display:flex;align-items:center;justify-content:center">🎤</button>'
+    +'</div>';
+  document.body.appendChild(liveOverlay);
+
+  var liveSub=liveOverlay.querySelector('#nxLiveSub');
+  var liveState=liveOverlay.querySelector('#nxLiveState');
+  var liveOrb=liveOverlay.querySelector('#nxLiveOrb');
+  var liveMicBtn=liveOverlay.querySelector('#nxLiveMic');
+  var liveCloseBtn=liveOverlay.querySelector('#nxLiveClose');
+
+  var busy=false,listening=false,liveActive=false,liveListening=false,rec=null,baseTxt='';
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  function showRec(on){
-    mic.hidden=on;clr.hidden=on;spc.hidden=on;recBar.hidden=!on;
-  }
+
+  // 1. Voice-to-Text for normal text box
   if(SR){
     rec=new SR();
     rec.continuous=true;
@@ -488,63 +508,140 @@ V.ai=function(){
       rec.lang=langMap[lg.value]||'en-IN';
       try{rec.start()}catch(e){}
     };
-    stp.onclick=function(){if(listening)rec.stop()};
-    rec.onstart=function(){listening=true;recTxt.textContent='🔴 Listening…';showRec(true)};
+    rec.onstart=function(){listening=true;mic.textContent='⏹';mic.style.borderColor='var(--r)';mic.style.color='var(--r)'};
     rec.onresult=function(e){
       var txt='';
       for(var k=0;k<e.results.length;k++)txt+=e.results[k][0].transcript;
-      var full=(baseTxt?baseTxt+' ':'')+txt;
-      i.value=full;
-      recTxt.textContent='🔴 '+(txt.trim()||'Listening…');
+      i.value=(baseTxt?baseTxt+' ':'')+txt;
     };
     rec.onerror=function(e){toast(e.error==='not-allowed'?'Mic permission denied':'Voice error: '+e.error)};
-    rec.onend=function(){listening=false;showRec(false);i.focus()};
+    rec.onend=function(){listening=false;mic.textContent='🎤';mic.style.borderColor='';mic.style.color='';i.focus()};
   }else{
     mic.onclick=function(){toast('Voice typing not supported in this browser')};
   }
 
-  function speakChunk(text,langCode){
-    if('speechSynthesis' in window){
-      var u=new SpeechSynthesisUtterance(text);
-      var langMap={en:'en-IN',ml:'ml-IN',ar:'ar-SA'};
-      u.lang=langMap[langCode]||'en-IN';
-      u.rate=1.0;
-      window.speechSynthesis.speak(u);
-    }
-  }
-
-  function streamAndSpeak(container,fullText,lang){
-    if('speechSynthesis' in window) window.speechSynthesis.cancel();
-    var cleanText=fullText.replace(/[*#`_]/g,'');
-    var sentences=cleanText.match(/[^.!?]+[.!?]+(\s|$)/g)||[cleanText];
-    var mdSentences=fullText.split(/(?<=[.!?])\s+/);
-    var idx=0;
-    function next(){
-      if(idx>=mdSentences.length) return;
-      var chunk=mdSentences[idx]+' ';
-      container.innerHTML+=window.NX_MD(chunk);
-      log.lastChild.scrollIntoView({block:'nearest'});
-      if('speechSynthesis' in window && idx<sentences.length){
-        speakChunk(sentences[idx].trim(),lang);
-      }
-      idx++;
-      setTimeout(next,900);
-    }
-    next();
-  }
-
+  // Normal Chat Send (Text reply ONLY - never reads aloud)
   function ask(q){
     if(listening&&rec)try{rec.stop()}catch(e){}
     q=(q||i.value).trim();if(!q||busy)return;busy=true;b.disabled=true;i.value='';add('me',q);
-    var w=add('ai','');
+    var w=add('ai','Thinking…');
     var ctl=new AbortController(),to=setTimeout(function(){ctl.abort()},25000);
-    fetch(window.NEXORA_AI,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q,lang:lg.value,level:lv2.value,history:hist.slice(-40),respectScore:respectScore}),signal:ctl.signal}).then(function(r){if(!r.ok)return r.json().catch(function(){return{}}).then(function(j){var e=new Error(r.status);e.det=String(j.error||'')+(j.detail?' - '+j.detail:'');throw e});return r.json()}).then(function(d){clearTimeout(to);var t=String(d.reply||'');streamAndSpeak(w,t,lg.value);hist.push({role:'user',text:q},{role:'model',text:t});if(hist.length>40)hist=hist.slice(-40);S('ai_hist',hist);if(typeof d.respectScore==='number'){respectScore=d.respectScore;S('ai_score',respectScore)}var k='ai_'+today(),n=J(k,0);if(n<10){S(k,n+1);award(2,'Asked the AI teacher','')}}).catch(function(e){if('speechSynthesis' in window) window.speechSynthesis.cancel();w.textContent=e.name==='AbortError'?'The teacher took too long. Please try again.':'Sorry, the AI teacher is not reachable right now. Please try again later.'+(e.det?' ['+e.message+' '+String(e.det).slice(0,160)+']':'')}).then(function(){setTimeout(function(){busy=false;b.disabled=false},2500)})
+    fetch(window.NEXORA_AI,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q,lang:lg.value,level:lv2.value,history:hist.slice(-40),respectScore:respectScore}),signal:ctl.signal}).then(function(r){if(!r.ok)return r.json().catch(function(){return{}}).then(function(j){var e=new Error(r.status);e.det=String(j.error||'')+(j.detail?' - '+j.detail:'');throw e});return r.json()}).then(function(d){clearTimeout(to);var t=String(d.reply||'');if(window.NX_MD)w.innerHTML=window.NX_MD(t);else w.textContent=t;hist.push({role:'user',text:q},{role:'model',text:t});if(hist.length>40)hist=hist.slice(-40);S('ai_hist',hist);if(typeof d.respectScore==='number'){respectScore=d.respectScore;S('ai_score',respectScore)}var k='ai_'+today(),n=J(k,0);if(n<10){S(k,n+1);award(2,'Asked the AI teacher','')}}).catch(function(e){w.textContent=e.name==='AbortError'?'The teacher took too long. Please try again.':'Sorry, the AI teacher is not reachable right now. Please try again later.'+(e.det?' ['+e.message+' '+String(e.det).slice(0,160)+']':'')}).then(function(){setTimeout(function(){busy=false;b.disabled=false},1500)})
   }
+
+  // 2. Live Voice Assistant Logic (Two-way voice + live subtitles)
+  var liveRec=SR?new SR():null;
+  if(liveRec){
+    liveRec.continuous=false;
+    liveRec.interimResults=true;
+    liveRec.onstart=function(){
+      liveListening=true;
+      liveState.textContent='🔴 Listening… Speak now';
+      liveOrb.style.transform='scale(1.1)';
+      liveMicBtn.textContent='⏹';
+      liveMicBtn.style.background='var(--r)';
+    };
+    liveRec.onresult=function(e){
+      var txt='';
+      for(var k=0;k<e.results.length;k++)txt+=e.results[k][0].transcript;
+      liveSub.textContent=txt;
+      if(e.results[e.results.length-1].isFinal && txt.trim()){
+        sendLiveQuery(txt.trim());
+      }
+    };
+    liveRec.onerror=function(e){
+      liveListening=false;
+      liveState.textContent='Tap Mic to speak ('+e.error+')';
+      liveOrb.style.transform='scale(1)';
+      liveMicBtn.textContent='🎤';
+      liveMicBtn.style.background='';
+    };
+    liveRec.onend=function(){
+      liveListening=false;
+      liveOrb.style.transform='scale(1)';
+      liveMicBtn.textContent='🎤';
+      liveMicBtn.style.background='';
+    };
+  }
+
+  function startLiveListen(){
+    if(!liveRec){toast('Voice not supported');return}
+    if('speechSynthesis' in window)window.speechSynthesis.cancel();
+    var langMap={en:'en-IN',ml:'ml-IN',ar:'ar-SA'};
+    liveRec.lang=langMap[lg.value]||'en-IN';
+    liveSub.textContent='';
+    try{liveRec.start()}catch(e){}
+  }
+
+  function speakLive(text){
+    if(!('speechSynthesis' in window)){
+      liveState.textContent='Tap Mic to reply';
+      return;
+    }
+    window.speechSynthesis.cancel();
+    var clean=text.replace(/[*#`_]/g,'');
+    var sentences=clean.match(/[^.!?]+[.!?]+(\s|$)/g)||[clean];
+    liveSub.textContent='';
+    liveState.textContent='🔊 Max is speaking…';
+    var idx=0;
+    function nextSentence(){
+      if(!liveActive || idx>=sentences.length){
+        if(liveActive) liveState.textContent='Tap Mic to reply';
+        return;
+      }
+      var part=sentences[idx].trim();
+      liveSub.textContent+=(liveSub.textContent?' ':'')+part;
+      var u=new SpeechSynthesisUtterance(part);
+      var langMap={en:'en-IN',ml:'ml-IN',ar:'ar-SA'};
+      u.lang=langMap[lg.value]||'en-IN';
+      u.onend=function(){idx++;nextSentence()};
+      u.onerror=function(){idx++;nextSentence()};
+      window.speechSynthesis.speak(u);
+    }
+    nextSentence();
+  }
+
+  function sendLiveQuery(q){
+    liveState.textContent='⏳ Thinking…';
+    add('me',q);
+    var w=add('ai','…');
+    fetch(window.NEXORA_AI,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q,lang:lg.value,level:lv2.value,history:hist.slice(-40),respectScore:respectScore})})
+    .then(function(r){return r.json()})
+    .then(function(d){
+      var t=String(d.reply||'');
+      if(window.NX_MD)w.innerHTML=window.NX_MD(t);else w.textContent=t;
+      hist.push({role:'user',text:q},{role:'model',text:t});
+      if(hist.length>40)hist=hist.slice(-40);
+      S('ai_hist',hist);
+      if(liveActive) speakLive(t);
+    })
+    .catch(function(){
+      w.textContent='Connection error.';
+      liveState.textContent='Error. Tap Mic to try again.';
+    });
+  }
+
+  liveBtn.onclick=function(){
+    if(listening&&rec)try{rec.stop()}catch(e){}
+    liveActive=true;
+    liveOverlay.style.display='flex';
+    startLiveListen();
+  };
+  liveMicBtn.onclick=function(){
+    if(liveListening&&liveRec){liveRec.stop();liveState.textContent='Paused'}
+    else startLiveListen();
+  };
+  liveCloseBtn.onclick=function(){
+    liveActive=false;
+    if(liveListening&&liveRec)try{liveRec.stop()}catch(e){}
+    if('speechSynthesis' in window)window.speechSynthesis.cancel();
+    liveOverlay.style.display='none';
+  };
+
   clr.onclick=function(){if('speechSynthesis' in window)window.speechSynthesis.cancel();hist=[];S('ai_hist',[]);log.innerHTML='';add('ai',respectScore<40?'Cleared. And no, I have not forgotten how you spoke earlier.':'Chat cleared! What would you like to learn next?')};
   b.onclick=function(){ask()};i.onkeydown=function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask()}};
   var ex=E('div','chips');['Explain photosynthesis simply','Help me solve 2x + 5 = 17','Give me 3 practice questions on fractions','What is the difference between weather and climate?'].forEach(function(t){var x=E('button','chip',t);x.onclick=function(){ask(t)};ex.appendChild(x)});M.appendChild(ex);
 };
-
 /* ---- 3D lab (own engine, works offline) ---- */
 function mk3d(box,o){
   var c=E('canvas');c.width=360;c.height=360;c.style.cursor='grab';box.appendChild(c);var x=c.getContext('2d'),cam={yaw:o.yaw||0,pitch:o.pitch||.5,zoom:o.zoom||1},drag=false,lx=0,ly=0,moved=0,raf,t=0,last=performance.now();
