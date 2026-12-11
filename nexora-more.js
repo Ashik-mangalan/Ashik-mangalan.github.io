@@ -906,3 +906,12 @@
   /* ---- finish: show the new items in the main menu and refresh ---- */
   go('menu');
 })();
+;(function () {
+  var _g = window.go; if (typeof _g !== 'function' || !window.NX_SLIDE) return;
+  window.go = function (t, nopush) {
+    var self = this, args = arguments, c; try { c = cur; } catch (e) {}
+    if (t === c) return _g.apply(self, args);
+    var d = (nopush || t === 'menu') ? 'back' : 'fwd', el; try { el = M; } catch (e) {}
+    window.NX_SLIDE(function () { _g.apply(self, args); }, d, el);
+  };
+})();
