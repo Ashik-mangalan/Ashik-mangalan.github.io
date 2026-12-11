@@ -96,4 +96,5 @@ function menu(){cards.forEach(function(c){c.hidden=true});$('tabs').hidden=true;
 $('bk').onclick=menu;menu();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('service-worker.js').catch(function(){});
 </script><script>(function(){function ok(t){return t&&t.closest&&t.closest("input,textarea,select,[contenteditable]")}document.addEventListener("contextmenu",function(e){if(!ok(e.target))e.preventDefault()});document.addEventListener("dragstart",function(e){if(!ok(e.target))e.preventDefault()})})();</script><script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href="index.html"]');if(a&&!e.defaultPrevented&&e.button===0){e.preventDefault();location.replace('index.html')}});</script>
+<script>try{history.pushState({g:1},'')}catch(e){}window.addEventListener('popstate',function(){location.replace('index.html')});</script>
 </body></html>

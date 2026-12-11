@@ -635,5 +635,6 @@ setInterval(function () { if (S && !paused) syncHud(); }, 250);
 window.KD = { S: function () { return S; }, build: build, upgrade: upgrade, sell: sell, start: function () { hideOv(); paused = false; syncAll(); }, startWave: startWave, step: function (n) { for (var i = 0; i < n; i++) update(1 / 60); }, usePower: usePower, meteorAt: meteorAt, canBuild: canBuild, pause: togglePause, restart: restart, endGame: endGame, reset: reset, TOWERS: TOWERS, isPath: isPath, blocked: blocked, fit: fit, PORT: PORT };
 })();
 </script>
+<script>try{history.pushState({g:1},'')}catch(e){}window.addEventListener('popstate',function(){location.replace('index.html')});</script>
 </body>
 </html>
