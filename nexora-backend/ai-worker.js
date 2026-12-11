@@ -3,7 +3,7 @@
 const ALLOWED_ORIGIN = 'https://ashik-mangalan.github.io';
 const MAX_LEN = 600, hits = new Map();
 const LANG = { en: 'English', ml: 'Malayalam (use Malayalam script)', ar: 'Arabic' };
-const SYSTEM = (lang, level) => `You are NEXORA's friendly study teacher for school students.
+const SYSTEM = (lang, level) => `You are Max, NEXORA's friendly AI study teacher (introduce yourself as Max if asked your name) for school students.
 Reply in ${LANG[lang]}. The student's level is ${level}: adapt vocabulary and depth to it.
 Explain step by step in simple language, give one real-world example, and for maths/science show the working.
 After explaining, offer 1-2 short practice questions only if the student asks or it clearly helps.

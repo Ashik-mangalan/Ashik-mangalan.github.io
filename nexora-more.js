@@ -781,7 +781,7 @@
   });
 
   /* ================= MENU ART + CODING ZONE ================= */
-  var PAL = { home: ['#0ea5e9', '#6366f1'], play: ['#7c3aed', '#ec4899'], lab: ['#1e1b4b', '#7c3aed'], codezone: ['#0f172a', '#2563eb'], explore: ['#0891b2', '#16a34a'], lang: ['#db2777', '#f59e0b'], studio: ['#f97316', '#e11d48'], plan: ['#0d9488', '#2563eb'], career: ['#4f46e5', '#0ea5e9'], ai: ['#6d28d9', '#06b6d4'], cards: ['#2563eb', '#9333ea'], ptable: ['#065f46', '#0e7490'], mathlab: ['#1d4ed8', '#0f766e'], exam: ['#b45309', '#be123c'], daily5: ['#ea580c', '#facc15'], certs: ['#a16207', '#7c2d12'], typing: ['#334155', '#0891b2'], kerala: ['#15803d', '#0369a1'], notes: ['#7c3aed', '#db2777'], statsx: ['#0f766e', '#1d4ed8'], codeguide: ['#1e3a8a', '#7c3aed'], reflib: ['#0f766e', '#1e40af'], codeplay: ['#111827', '#059669'] };
+  var PAL = { home: ['#0ea5e9', '#6366f1'], play: ['#7c3aed', '#ec4899'], lab: ['#1e1b4b', '#7c3aed'], codezone: ['#0f172a', '#2563eb'], explore: ['#0891b2', '#16a34a'], lang: ['#db2777', '#f59e0b'], studio: ['#f97316', '#e11d48'], plan: ['#0d9488', '#2563eb'], career: ['#4f46e5', '#0ea5e9'], ai: ['#6d28d9', '#06b6d4'], cards: ['#2563eb', '#9333ea'], ptable: ['#065f46', '#0e7490'], mathlab: ['#1d4ed8', '#0f766e'], exam: ['#b45309', '#be123c'], daily5: ['#ea580c', '#facc15'], certs: ['#a16207', '#7c2d12'], typing: ['#334155', '#0891b2'], kerala: ['#15803d', '#0369a1'], notes: ['#7c3aed', '#db2777'], statsx: ['#0f766e', '#1d4ed8'], codeguide: ['#1e3a8a', '#7c3aed'], reflib: ['#0f766e', '#1e40af'], codeplay: ['#111827', '#059669'], cloud: ['#0369a1', '#7c3aed'] };
   function motif(id) {
     var W = 'rgba(255,255,255,.92)', W2 = 'rgba(255,255,255,.45)', Y = '#fde047', P = '#f472b6', C = '#67e8f9', G = '#86efac', i, s = '';
     function r(x, y, w, h, f, rx) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (rx || 0) + '" fill="' + f + '"/>'; }
@@ -808,6 +808,7 @@
       case 'typing': for (i = 0; i < 3; i++) { for (var k = 0; k < 8 - (i === 2 ? 3 : 0); k++) s += r((i === 2 ? 64 : 42 + i * 6) + k * (i === 2 ? 14 : 15), 18 + i * 17, i === 2 ? 56 : 12, 12, i === 2 ? W : W2, 3); if (i === 2) break; } s += r(60, 62, 80, 12, W, 3); break;
       case 'kerala': s += c(150, 22, 11, Y) + pth('M20 68 Q40 60 60 68 T100 68 T140 68 T180 68', C, 3) + pth('M30 78 Q50 70 70 78 T110 78 T150 78 T190 78', 'rgba(255,255,255,.5)', 3) + pth('M92 66 Q96 46 90 26', '#92400e', 5) + pth('M90 26 Q72 18 62 28 M90 26 Q76 12 66 14 M90 26 Q100 10 112 14 M90 26 Q108 20 118 30', '#bbf7d0', 4); break;
       case 'notes': s += r(62, 10, 64, 72, W, 7) + r(62, 10, 10, 72, '#a78bfa', 7) + [0, 1, 2, 3].map(function (k) { return r(80, 24 + k * 14, 36, 3, '#cbd5e1', 2); }).join('') + pth('M134 70 L152 22', Y, 6) + pth('M134 70 L137 78 L142 72', P, 3); break;
+      case 'cloud': s += '<path d="M70 62 a16 16 0 0 1 4-31 a24 24 0 0 1 46 6 a13 13 0 0 1 -2 25 z" fill="#fff" opacity=".9"/>' + pth('M100 56 V40 M94 46 L100 40 L106 46', Y, 4); break;
       case 'statsx': s += c(100, 46, 28, 'none', 'rgba(255,255,255,.35)') + '<circle cx="100" cy="46" r="28" fill="none" stroke="' + Y + '" stroke-width="5" stroke-dasharray="110 70" stroke-linecap="round" transform="rotate(-90 100 46)"/>' + pth('M100 46 V30 M100 46 L112 52', W, 3) + r(94, 10, 12, 5, W, 2); break;
       case 'codeguide': s += r(52, 16, 44, 58, W, 5) + r(104, 16, 44, 58, 'rgba(255,255,255,.85)', 5) + t(74, 52, 20, '&lt;/&gt;', '#4338ca') + [0, 1, 2].map(function (k) { return r(112, 28 + k * 11, 28, 3, '#94a3b8', 2); }).join(''); break;
       case 'reflib': s += c(92, 40, 22, 'rgba(255,255,255,.18)', W) + pth('M109 56 L132 80', W, 6) + t(92, 48, 18, '{ }', Y); break;
@@ -893,6 +894,15 @@
     if (sess()) inn(); else out(); board();
   });
   (function () { var _a = window.award, t; if (typeof _a !== 'function') return; window.award = function () { var r = _a.apply(this, arguments); clearTimeout(t); t = setTimeout(function () { window.NX_CLOUD_SYNC(); }, 4000); return r; }; })();
+(function () {
+  var b = document.createElement('button'); b.id = 'maxfab'; b.textContent = '🤖 Ask Max'; b.setAttribute('aria-label', 'Ask Max, the AI teacher');
+  b.style.cssText = 'position:fixed;right:14px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:7;border:0;border-radius:24px;padding:11px 16px;font-weight:700;color:#fff;background:linear-gradient(135deg,#6d28d9,#06b6d4);box-shadow:0 6px 18px #0007;display:none';
+  document.body.appendChild(b);
+  function upd() { try { b.style.display = (window.cur === 'ai' || typeof go !== 'function') ? 'none' : 'block'; } catch (e) {} }
+  b.onclick = function () { go('ai'); };
+  var _g = window.go; if (typeof _g === 'function') { window.go = function () { var r = _g.apply(this, arguments); upd(); return r; }; }
+  setTimeout(upd, 300);
+})();
   /* ---- finish: show the new items in the main menu and refresh ---- */
   go('menu');
 })();

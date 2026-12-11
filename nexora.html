@@ -429,9 +429,9 @@ V.menu=function(){
   var im=E('img');im.src='nexora.jpg';im.alt='NEXORA: Learn Beyond Limits';im.style.cssText='display:block;width:100%;border-radius:16px;margin-bottom:12px';M.appendChild(im);
   var l=lv(P.xp),st=E('div','card');st.innerHTML='<div class="mu">'+(P.name?'Welcome back, '+P.name:'Welcome to NEXORA')+'</div><div class="grid3" style="margin-top:8px"><div class="st"><b>Lv '+l+'</b><span>Level</span></div><div class="st"><b>'+P.xp+'</b><span>XP</span></div><div class="st"><b>🔥 '+P.streak+'</b><span>Streak</span></div></div>';M.appendChild(st);
   M.appendChild(E('h2','','Main menu'));
-  var base=[['home','📊','My Progress','XP, level, streak, daily goal and badges'],['play','🎮','Learning Games','Quiz battles, math speed, memory, word games'],['lab','🔬','Science Lab','Solar system, atom, physics and circuits'],['explore','🌍','Explore','World map, timeline, civilisations, capitals'],['lang','🗣','Languages','Malayalam, Arabic and English'],['studio','🎨','Creation Studio','Draw, design posters and write'],['plan','📅','Study Planner','Tasks and focus timer'],['career','🧭','Career Explorer','Discover careers and take the interest quiz'],['ai','🤖','Study Helper','Quick explanations (demo mode)']];
+  var base=[['home','📊','My Progress','XP, level, streak, daily goal and badges'],['play','🎮','Learning Games','Quiz battles, math speed, memory, word games'],['lab','🔬','Science Lab','Solar system, atom, physics and circuits'],['explore','🌍','Explore','World map, timeline, civilisations, capitals'],['lang','🗣','Languages','Malayalam, Arabic and English'],['studio','🎨','Creation Studio','Draw, design posters and write'],['plan','📅','Study Planner','Tasks and focus timer'],['career','🧭','Career Explorer','Discover careers and take the interest quiz'],['ai','🤖','Max — AI Teacher','Ask Max anything about your lessons']];
   var all=base.concat(window.NX_ITEMS||[]),byId={},used={};all.forEach(function(k){byId[k[0]]=k});
-  var GR=[['💻 Coding',['codezone']],['🎓 Learn & practice',['play','cards','daily5','exam','typing','mathlab']],['🌍 Science & world',['lab','ptable','explore','kerala','lang']],['🛠 Create & plan',['studio','notes','plan','statsx','career','ai']],['📊 Progress',['home','certs','cloud']]];
+  var GR=[['🤖 Ask Max',['ai']],['💻 Coding',['codezone']],['🎓 Learn & practice',['play','cards','daily5','exam','typing','mathlab']],['🌍 Science & world',['lab','ptable','explore','kerala','lang']],['🛠 Create & plan',['studio','notes','plan','statsx','career']],['📊 Progress',['home','certs','cloud']]];
   var rest=all.filter(function(k){return !GR.some(function(g){return g[1].indexOf(k[0])>=0})});if(rest.length)GR.push(['More',rest.map(function(k){return k[0]})]);
   GR.forEach(function(gr){var ids=gr[1].filter(function(i){return byId[i]});if(!ids.length)return;var hd=E('h3','',gr[0]);hd.style.margin='16px 0 8px';M.appendChild(hd);
     var g=E('div',ids.length===1?'':'mg');g.style.cssText='display:grid;grid-template-columns:'+(ids.length===1?'1fr':'1fr 1fr')+';gap:10px';
@@ -443,12 +443,12 @@ V.menu=function(){
 var _aiDemo=V.ai;
 V.ai=function(){
   if(!window.NEXORA_AI)return _aiDemo();
-  var c=E('div','card');c.innerHTML='<h2>🤖 AI Teacher <span class="demo" style="background:var(--g);color:#032">AI connected</span></h2><p class="mu">Ask anything about your lessons. AI can make mistakes, so check important answers with your teacher or book. Do not share personal details.</p>';M.appendChild(c);
+  var c=E('div','card');c.innerHTML='<h2>🤖 Max — your AI Teacher <span class="demo" style="background:var(--g);color:#032">AI connected</span></h2><p class="mu">Ask anything about your lessons. AI can make mistakes, so check important answers with your teacher or book. Do not share personal details.</p>';M.appendChild(c);
   var lg=E('select'),lv2=E('select');[['en','English'],['ml','മലയാളം'],['ar','العربية']].forEach(function(o){var x=E('option','',o[1]);x.value=o[0];lg.appendChild(x)});[['beginner','Beginner'],['intermediate','Intermediate'],['advanced','Advanced']].forEach(function(o){var x=E('option','',o[1]);x.value=o[0];lv2.appendChild(x)});lg.value=J('ail','en');lv2.value=J('aiv','beginner');lg.onchange=function(){S('ail',lg.value)};lv2.onchange=function(){S('aiv',lv2.value)};
   var r=E('div','grid');r.appendChild(lg);r.appendChild(lv2);c.appendChild(r);
   var log=E('div','card');log.style.minHeight='120px';M.appendChild(log);var hist=[];
   function add(who,t){var d=E('div','');d.style.cssText='margin:8px 0;padding:10px;border-radius:12px;white-space:pre-wrap;'+(who==='me'?'background:var(--pn2);margin-left:24px':'background:#4de1ff14;margin-right:24px');d.textContent=t;log.appendChild(d);d.scrollIntoView({block:'nearest'});return d}
-  add('ai','Hi! What would you like to learn today?');
+  add('ai','Hi, I am Max 👋 What would you like to learn today?');
   var f=E('div','card');var i=E('input');i.placeholder='Type your question…';i.maxLength=600;var b=E('button','btn p','Ask');var busy=false;f.appendChild(i);f.appendChild(b);M.appendChild(f);
   function ask(q){q=(q||i.value).trim();if(!q||busy)return;busy=true;b.disabled=true;i.value='';add('me',q);var w=add('ai','Thinking…');
     var ctl=new AbortController(),to=setTimeout(function(){ctl.abort()},25000);
