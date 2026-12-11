@@ -37,7 +37,7 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:20px 16px 30
 <p id="qrmsg" class="sub" style="margin:14px 0 0"></p>
 <div style="margin:16px 0;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn primary" id="dl" type="button">Save picture</button><button class="btn" id="cp" type="button">Copy link</button></div>
 <label for="qt" class="sub" style="display:block;margin:8px 0 6px;text-align:left">Link or text for the code (up to 84 characters)</label>
-<input id="qt" maxlength="84" value="https://ashik-mangalan.github.io/" style="width:100%;padding:12px 14px;border-radius:10px;border:1px solid #00eaff44;background:var(--bg);color:var(--text);font:inherit">
+<input id="qt" maxlength="84" value="https://ashik-mangalan.github.io/manux/" style="width:100%;padding:12px 14px;border-radius:10px;border:1px solid #00eaff44;background:var(--bg);color:var(--text);font:inherit">
 </div></main>
 <script>
 /* Minimal QR Code encoder: byte mode, error correction M, versions 1-5 (up to 84 bytes). */
@@ -100,7 +100,7 @@ var QR = (function () {
 (function(){
   var box=document.getElementById('qrbox'),msg=document.getElementById('qrmsg'),inp=document.getElementById('qt'),cur=null;
   function draw(){
-    var t=inp.value.trim()||'https://ashik-mangalan.github.io/',q=QR.make(t);
+    var t=inp.value.trim()||'https://ashik-mangalan.github.io/manux/',q=QR.make(t);
     if(!q){msg.textContent='Too long. Please use 84 characters or fewer.';return}
     cur=q;msg.textContent='';var n=q.size,s=Math.floor(280/(n+8)),px=(n+8)*s,x,y,r='';
     for(y=0;y<n;y++)for(x=0;x<n;x++)if(q.get(x,y))r+='<rect x="'+(x+4)*s+'" y="'+(y+4)*s+'" width="'+s+'" height="'+s+'"/>';
