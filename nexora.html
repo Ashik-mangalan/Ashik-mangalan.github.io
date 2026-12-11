@@ -453,27 +453,52 @@ V.ai=function(){
   var hist=J('ai_hist',[]),respectScore=J('ai_score',50);
   function add(who,t,isMd){var d=E('div','');d.style.cssText='margin:8px 0;padding:10px;border-radius:12px;white-space:pre-wrap;'+(who==='me'?'background:var(--pn2);margin-left:24px':'background:#4de1ff14;margin-right:24px');if(isMd&&window.NX_MD)d.innerHTML=window.NX_MD(t);else d.textContent=t;log.appendChild(d);d.scrollIntoView({block:'nearest'});return d}
   if(hist.length){hist.slice(-20).forEach(function(m){add(m.role==='user'?'me':'ai',m.text,m.role!=='user')})}else{add('ai','Hi, I am Max 👋 What would you like to learn today?')}
-  var f=E('div','card');var i=E('input');i.placeholder='Type or tap 🎤 to speak…';i.maxLength=600;var b=E('button','btn p','Ask');var mic=E('button','btn','🎤');var clr=E('button','btn','Clear');var busy=false;f.appendChild(i);f.appendChild(b);f.appendChild(mic);f.appendChild(clr);M.appendChild(f);
 
+  var f=E('div','card');
+  var i=E('textarea');i.rows=2;i.placeholder='Type or tap 🎤 to speak…';i.maxLength=600;
+  i.style.cssText='min-height:46px;resize:none;font-family:inherit;font-size:15px;margin-bottom:8px';
+  var bar=E('div','');bar.style.cssText='display:flex;align-items:center;gap:8px';
+  var mic=E('button','btn','🎤');mic.style.margin='0';
+  var clr=E('button','btn','Clear');clr.style.margin='0';
+  var recBar=E('div','');recBar.hidden=true;
+  recBar.style.cssText='flex:1;display:flex;align-items:center;gap:8px;background:var(--pn2);border:1px solid var(--r);border-radius:12px;padding:6px 10px';
+  var recTxt=E('span','mu','🔴 Listening…');recTxt.style.cssText='flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--t)';
+  var stp=E('button','btn','⏹');stp.title='Stop and edit';
+  stp.style.cssText='margin:0;padding:6px 11px;border-color:var(--r);color:var(--r);font-weight:700';
+  recBar.appendChild(recTxt);recBar.appendChild(stp);
+  var spc=E('div','');spc.style.flex='1';
+  var b=E('button','btn p','↑');b.title='Send';
+  b.style.cssText='margin:0;width:42px;height:42px;border-radius:50%;padding:0;font-size:19px;display:flex;align-items:center;justify-content:center';
+  bar.appendChild(mic);bar.appendChild(clr);bar.appendChild(recBar);bar.appendChild(spc);bar.appendChild(b);
+  f.appendChild(i);f.appendChild(bar);M.appendChild(f);
+
+  var busy=false,listening=false,rec=null,baseTxt='';
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  function showRec(on){
+    mic.hidden=on;clr.hidden=on;spc.hidden=on;recBar.hidden=!on;
+  }
   if(SR){
-    var rec=new SR(),listening=false;
+    rec=new SR();
+    rec.continuous=true;
     rec.interimResults=true;
     mic.onclick=function(){
       if(listening){rec.stop();return}
+      baseTxt=i.value.trim();
       var langMap={en:'en-IN',ml:'ml-IN',ar:'ar-SA'};
       rec.lang=langMap[lg.value]||'en-IN';
       try{rec.start()}catch(e){}
     };
-    rec.onstart=function(){listening=true;mic.textContent='🔴';mic.style.borderColor='var(--r)';i.placeholder='Listening… speak now'};
+    stp.onclick=function(){if(listening)rec.stop()};
+    rec.onstart=function(){listening=true;recTxt.textContent='🔴 Listening…';showRec(true)};
     rec.onresult=function(e){
       var txt='';
       for(var k=0;k<e.results.length;k++)txt+=e.results[k][0].transcript;
-      i.value=txt;
-      if(e.results[e.results.length-1].isFinal){rec.stop();setTimeout(function(){if(i.value.trim())ask()},300)}
+      var full=(baseTxt?baseTxt+' ':'')+txt;
+      i.value=full;
+      recTxt.textContent='🔴 '+(txt.trim()||'Listening…');
     };
     rec.onerror=function(e){toast(e.error==='not-allowed'?'Mic permission denied':'Voice error: '+e.error)};
-    rec.onend=function(){listening=false;mic.textContent='🎤';mic.style.borderColor='var(--c)';i.placeholder='Type or tap 🎤 to speak…'};
+    rec.onend=function(){listening=false;showRec(false);i.focus()};
   }else{
     mic.onclick=function(){toast('Voice typing not supported in this browser')};
   }
@@ -490,11 +515,14 @@ V.ai=function(){
     }
   }
 
-  function ask(q){q=(q||i.value).trim();if(!q||busy)return;busy=true;b.disabled=true;i.value='';add('me',q);var w=add('ai','Thinking…');
+  function ask(q){
+    if(listening&&rec)try{rec.stop()}catch(e){}
+    q=(q||i.value).trim();if(!q||busy)return;busy=true;b.disabled=true;i.value='';add('me',q);var w=add('ai','Thinking…');
     var ctl=new AbortController(),to=setTimeout(function(){ctl.abort()},25000);
-    fetch(window.NEXORA_AI,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q,lang:lg.value,level:lv2.value,history:hist.slice(-40),respectScore:respectScore}),signal:ctl.signal}).then(function(r){if(!r.ok)return r.json().catch(function(){return{}}).then(function(j){var e=new Error(r.status);e.det=String(j.error||'')+(j.detail?' - '+j.detail:'');throw e});return r.json()}).then(function(d){clearTimeout(to);var t=String(d.reply||'');w.innerHTML=window.NX_MD(t);speak(t,lg.value);hist.push({role:'user',text:q},{role:'model',text:t});if(hist.length>40)hist=hist.slice(-40);S('ai_hist',hist);if(typeof d.respectScore==='number'){respectScore=d.respectScore;S('ai_score',respectScore)}var k='ai_'+today(),n=J(k,0);if(n<10){S(k,n+1);award(2,'Asked the AI teacher','')}}).catch(function(e){w.textContent=e.name==='AbortError'?'The teacher took too long. Please try again.':'Sorry, the AI teacher is not reachable right now. Please try again later.'+(e.det?' ['+e.message+' '+String(e.det).slice(0,160)+']':'')}).then(function(){setTimeout(function(){busy=false;b.disabled=false},2500)})}
+    fetch(window.NEXORA_AI,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q,lang:lg.value,level:lv2.value,history:hist.slice(-40),respectScore:respectScore}),signal:ctl.signal}).then(function(r){if(!r.ok)return r.json().catch(function(){return{}}).then(function(j){var e=new Error(r.status);e.det=String(j.error||'')+(j.detail?' - '+j.detail:'');throw e});return r.json()}).then(function(d){clearTimeout(to);var t=String(d.reply||'');w.innerHTML=window.NX_MD(t);speak(t,lg.value);hist.push({role:'user',text:q},{role:'model',text:t});if(hist.length>40)hist=hist.slice(-40);S('ai_hist',hist);if(typeof d.respectScore==='number'){respectScore=d.respectScore;S('ai_score',respectScore)}var k='ai_'+today(),n=J(k,0);if(n<10){S(k,n+1);award(2,'Asked the AI teacher','')}}).catch(function(e){w.textContent=e.name==='AbortError'?'The teacher took too long. Please try again.':'Sorry, the AI teacher is not reachable right now. Please try again later.'+(e.det?' ['+e.message+' '+String(e.det).slice(0,160)+']':'')}).then(function(){setTimeout(function(){busy=false;b.disabled=false},2500)})
+  }
   clr.onclick=function(){if('speechSynthesis' in window)window.speechSynthesis.cancel();hist=[];S('ai_hist',[]);log.innerHTML='';add('ai',respectScore<40?'Cleared. And no, I have not forgotten how you spoke earlier.':'Chat cleared! What would you like to learn next?')};
-  b.onclick=function(){ask()};i.onkeydown=function(e){if(e.key==='Enter')ask()};
+  b.onclick=function(){ask()};i.onkeydown=function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask()}};
   var ex=E('div','chips');['Explain photosynthesis simply','Help me solve 2x + 5 = 17','Give me 3 practice questions on fractions','What is the difference between weather and climate?'].forEach(function(t){var x=E('button','chip',t);x.onclick=function(){ask(t)};ex.appendChild(x)});M.appendChild(ex);
 };
 
