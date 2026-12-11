@@ -1,18 +1,18 @@
 /* Global slide transitions (native-app feel). Cross-document View Transitions + in-page NEXORA screens. */
 @view-transition{navigation:auto}
 ::view-transition{background:#05060f}
-::view-transition-group(root){animation-duration:.38s;animation-timing-function:cubic-bezier(.22,.8,.24,1)}
-::view-transition-old(root),::view-transition-new(root){animation-duration:.38s;animation-timing-function:cubic-bezier(.22,.8,.24,1);animation-fill-mode:both;mix-blend-mode:normal}
+::view-transition-group(root){animation-duration:.3s;animation-timing-function:cubic-bezier(.2,.75,.25,1)}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.3s;animation-timing-function:cubic-bezier(.2,.75,.25,1);animation-fill-mode:both;mix-blend-mode:normal}
 /* forward: old slides out LEFT, new slides in from RIGHT */
 html:active-view-transition-type(slide-fwd)::view-transition-old(root){animation-name:sl-out-left;z-index:1}
 html:active-view-transition-type(slide-fwd)::view-transition-new(root){animation-name:sl-in-right;z-index:2}
 /* back: old slides out RIGHT, previous slides in from LEFT */
 html:active-view-transition-type(slide-back)::view-transition-old(root){animation-name:sl-out-right;z-index:2}
 html:active-view-transition-type(slide-back)::view-transition-new(root){animation-name:sl-in-left;z-index:1}
-@keyframes sl-out-left{to{transform:translate3d(-32%,0,0);opacity:.55}}
-@keyframes sl-in-right{from{transform:translate3d(100%,0,0);box-shadow:-12px 0 30px #0008}}
-@keyframes sl-out-right{to{transform:translate3d(100%,0,0);box-shadow:-12px 0 30px #0008}}
-@keyframes sl-in-left{from{transform:translate3d(-32%,0,0);opacity:.55}}
+@keyframes sl-out-left{to{transform:translate3d(-22%,0,0)}}
+@keyframes sl-in-right{from{transform:translate3d(100%,0,0)}}
+@keyframes sl-out-right{to{transform:translate3d(100%,0,0)}}
+@keyframes sl-in-left{from{transform:translate3d(-22%,0,0)}}
 /* in-page (NEXORA tool screens): only the content area slides, header and tab bar stay put */
 html:active-view-transition-type(nx-fwd)::view-transition-old(root),html:active-view-transition-type(nx-fwd)::view-transition-new(root),
 html:active-view-transition-type(nx-back)::view-transition-old(root),html:active-view-transition-type(nx-back)::view-transition-new(root){animation:none}
@@ -21,7 +21,8 @@ html:active-view-transition-type(nx-fwd)::view-transition-new(nx-main){animation
 html:active-view-transition-type(nx-back)::view-transition-old(nx-main){animation-name:sl-out-right;z-index:2}
 html:active-view-transition-type(nx-back)::view-transition-new(nx-main){animation-name:sl-in-left;z-index:1}
 ::view-transition-group(nx-main){animation:none}
-::view-transition-old(nx-main),::view-transition-new(nx-main){animation-duration:.38s;animation-timing-function:cubic-bezier(.22,.8,.24,1);animation-fill-mode:both;mix-blend-mode:normal;width:100%;height:100%;object-fit:none;object-position:top left}
+::view-transition-old(nx-main),::view-transition-new(nx-main){animation-duration:.3s;animation-timing-function:cubic-bezier(.2,.75,.25,1);animation-fill-mode:both;mix-blend-mode:normal;width:100%;height:100%;object-fit:none;object-position:top left}
 @media (prefers-reduced-motion:reduce){
  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation-duration:.01ms!important;animation-name:none!important}
 }
+html{will-change:auto}
