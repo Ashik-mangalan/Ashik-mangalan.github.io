@@ -503,11 +503,9 @@ V.ai=function(){
     mic.onclick=function(){toast('Voice typing not supported in this browser')};
   }
 
-  function speak(text,langCode){
+  function speakChunk(text,langCode){
     if('speechSynthesis' in window){
-      window.speechSynthesis.cancel();
-      var cleanText=text.replace(/[*#`_]/g,'');
-      var u=new SpeechSynthesisUtterance(cleanText);
+      var u=new SpeechSynthesisUtterance(text);
       var langMap={en:'en-IN',ml:'ml-IN',ar:'ar-SA'};
       u.lang=langMap[langCode]||'en-IN';
       u.rate=1.0;
@@ -515,11 +513,32 @@ V.ai=function(){
     }
   }
 
+  function streamAndSpeak(container,fullText,lang){
+    if('speechSynthesis' in window) window.speechSynthesis.cancel();
+    var cleanText=fullText.replace(/[*#`_]/g,'');
+    var sentences=cleanText.match(/[^.!?]+[.!?]+(\s|$)/g)||[cleanText];
+    var mdSentences=fullText.split(/(?<=[.!?])\s+/);
+    var idx=0;
+    function next(){
+      if(idx>=mdSentences.length) return;
+      var chunk=mdSentences[idx]+' ';
+      container.innerHTML+=window.NX_MD(chunk);
+      log.lastChild.scrollIntoView({block:'nearest'});
+      if('speechSynthesis' in window && idx<sentences.length){
+        speakChunk(sentences[idx].trim(),lang);
+      }
+      idx++;
+      setTimeout(next,900);
+    }
+    next();
+  }
+
   function ask(q){
     if(listening&&rec)try{rec.stop()}catch(e){}
-    q=(q||i.value).trim();if(!q||busy)return;busy=true;b.disabled=true;i.value='';add('me',q);var w=add('ai','Thinking…');
+    q=(q||i.value).trim();if(!q||busy)return;busy=true;b.disabled=true;i.value='';add('me',q);
+    var w=add('ai','');
     var ctl=new AbortController(),to=setTimeout(function(){ctl.abort()},25000);
-    fetch(window.NEXORA_AI,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q,lang:lg.value,level:lv2.value,history:hist.slice(-40),respectScore:respectScore}),signal:ctl.signal}).then(function(r){if(!r.ok)return r.json().catch(function(){return{}}).then(function(j){var e=new Error(r.status);e.det=String(j.error||'')+(j.detail?' - '+j.detail:'');throw e});return r.json()}).then(function(d){clearTimeout(to);var t=String(d.reply||'');w.innerHTML=window.NX_MD(t);speak(t,lg.value);hist.push({role:'user',text:q},{role:'model',text:t});if(hist.length>40)hist=hist.slice(-40);S('ai_hist',hist);if(typeof d.respectScore==='number'){respectScore=d.respectScore;S('ai_score',respectScore)}var k='ai_'+today(),n=J(k,0);if(n<10){S(k,n+1);award(2,'Asked the AI teacher','')}}).catch(function(e){w.textContent=e.name==='AbortError'?'The teacher took too long. Please try again.':'Sorry, the AI teacher is not reachable right now. Please try again later.'+(e.det?' ['+e.message+' '+String(e.det).slice(0,160)+']':'')}).then(function(){setTimeout(function(){busy=false;b.disabled=false},2500)})
+    fetch(window.NEXORA_AI,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q,lang:lg.value,level:lv2.value,history:hist.slice(-40),respectScore:respectScore}),signal:ctl.signal}).then(function(r){if(!r.ok)return r.json().catch(function(){return{}}).then(function(j){var e=new Error(r.status);e.det=String(j.error||'')+(j.detail?' - '+j.detail:'');throw e});return r.json()}).then(function(d){clearTimeout(to);var t=String(d.reply||'');streamAndSpeak(w,t,lg.value);hist.push({role:'user',text:q},{role:'model',text:t});if(hist.length>40)hist=hist.slice(-40);S('ai_hist',hist);if(typeof d.respectScore==='number'){respectScore=d.respectScore;S('ai_score',respectScore)}var k='ai_'+today(),n=J(k,0);if(n<10){S(k,n+1);award(2,'Asked the AI teacher','')}}).catch(function(e){if('speechSynthesis' in window) window.speechSynthesis.cancel();w.textContent=e.name==='AbortError'?'The teacher took too long. Please try again.':'Sorry, the AI teacher is not reachable right now. Please try again later.'+(e.det?' ['+e.message+' '+String(e.det).slice(0,160)+']':'')}).then(function(){setTimeout(function(){busy=false;b.disabled=false},2500)})
   }
   clr.onclick=function(){if('speechSynthesis' in window)window.speechSynthesis.cancel();hist=[];S('ai_hist',[]);log.innerHTML='';add('ai',respectScore<40?'Cleared. And no, I have not forgotten how you spoke earlier.':'Chat cleared! What would you like to learn next?')};
   b.onclick=function(){ask()};i.onkeydown=function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask()}};
