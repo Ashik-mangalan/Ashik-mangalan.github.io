@@ -376,6 +376,6 @@ var n=[].slice.call(document.querySelectorAll('[data-art]'));n.forEach(function(
 <script>(function(){var __ex=0,__et;function __warn(){var d=document.getElementById('exitToast');if(!d){d=document.createElement('div');d.id='exitToast';d.style.cssText='position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#000d;color:#fff;padding:10px 18px;border-radius:22px;font:600 14px system-ui;z-index:99999;transition:opacity .3s;pointer-events:none';document.body.appendChild(d)}d.textContent='Press back again to exit';d.style.opacity=1;clearTimeout(__et);__et=setTimeout(function(){d.style.opacity=0;__ex=0},2000)}
 function __exitGuard(){if(__ex){__ex=0;try{window.close()}catch(e){}history.back();return}__ex=1;try{history.pushState({g:1},'')}catch(e){}__warn()}
 try{history.pushState({g:1},'')}catch(e){}
-window.addEventListener('popstate',function(){var sd=document.getElementById('side');if(sd&&sd.classList.contains('on')){document.getElementById('scrim').click();try{history.pushState({g:1},'')}catch(e){}return}__exitGuard()})})();</script>
+window.addEventListener('popstate',function(){var sd=document.getElementById('side');if(sd&&sd.classList.contains('on')){document.getElementById('scrim').click();try{history.pushState({g:1},'')}catch(e){}return}if(window.scrollY>window.innerHeight*0.5){try{history.pushState({g:1},'')}catch(e){}window.scrollTo({top:0,behavior:'smooth'});return}__exitGuard()})})();</script>
 </body>
 </html>
