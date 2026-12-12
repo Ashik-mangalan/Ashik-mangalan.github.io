@@ -10693,38 +10693,48 @@ musLabel(); sndLabel(); renderHub();
 
   rec.onstart = function () { isRunning = true; handledInTurn = false; };
 
+  var heardT = null;
+  var WAKE = /\b(?:hey|hi|ok|okay|hay|he|ae|hello)[\s,]*(?:pal|paul|pall|pawl|poll|pol|bal|ball|bell|pull|paw|pao|power|powell|bol)\b|ഹേ\s*പാ[ൾൽള]|ഹായ്\s*പാ[ൾൽള]|\bheypal\b/i;
+  var CMD = /^(?:please\s+)?(?:go to|open|show me|show|take me to|navigate to|switch to|go)\s+\S/i;
+  function canAct(txt, isFinal) { return isFinal || !!palLookup(txt, true); }
+
   rec.onresult = function (e) {
     if (handledInTurn) return;
     var transcript = '';
     for (var i = 0; i < e.results.length; i++) transcript += e.results[i][0].transcript;
     var lower = transcript.toLowerCase().trim();
     var isFinal = e.results[e.results.length - 1].isFinal;
-    var wakeRegex = /\b(hey|hi|ok|okay)\s+(pal|paul)\b/i;
+    if (!lower) return;
 
-    if (wakeRegex.test(lower)) {
-      var afterWake = lower.replace(/^.*?\b(hey|hi|ok|okay)\s+(pal|paul)\b[,\s]*/i, '').trim();
+    if (!awake) {
+      siriBar.style.display = 'flex'; siriLabel.textContent = 'HEARD'; siriText.textContent = transcript;
+      clearTimeout(heardT);
+      heardT = setTimeout(function () { if (!awake) siriBar.style.display = 'none'; }, 2200);
+    }
+
+    var wm = lower.match(WAKE);
+    if (wm || awake || CMD.test(lower)) {
+      var afterWake = wm ? lower.slice(wm.index + wm[0].length).replace(/^[,\s]+/, '').trim() : lower;
       if (!awake) {
         awake = true;
-        clearTimeout(awakeTimer);
+        clearTimeout(awakeTimer); clearTimeout(heardT);
         siriBar.style.display = 'flex';
         siriLabel.textContent = 'LISTENING…';
-        awakeTimer = setTimeout(function () { awake = false; siriBar.style.display = 'none'; }, 5000);
       }
+      clearTimeout(awakeTimer);
+      awakeTimer = setTimeout(function () { awake = false; siriBar.style.display = 'none'; }, 5000);
       siriText.textContent = afterWake || 'Go ahead…';
 
-      if (afterWake) {
+      if (afterWake && canAct(afterWake, isFinal)) {
         var hit = tryNavigateNow(afterWake);
         if (hit) { finishTurn(hit); return; }
       }
-    } else if (awake) {
-      siriText.textContent = transcript;
-      var hit2 = tryNavigateNow(lower);
-      if (hit2) { finishTurn(hit2); return; }
     }
 
     if (isFinal && awake && !handledInTurn) {
       siriLabel.textContent = 'NOT FOUND';
-      setTimeout(function () { awake = false; siriBar.style.display = 'none'; }, 800);
+      siriText.textContent = lower;
+      setTimeout(function () { awake = false; siriBar.style.display = 'none'; }, 1800);
     }
   };
 
