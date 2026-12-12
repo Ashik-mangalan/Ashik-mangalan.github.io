@@ -203,10 +203,11 @@ html[data-mode=light] .sn a.nx{color:#10182f}
   if(LS.get('manux_installed')==='1'){installBtn.hidden=true;installBtn.style.display='none';}
   if(navigator.getInstalledRelatedApps){navigator.getInstalledRelatedApps().then(function(a){if(a&&a.length){LS.set('manux_installed','1');installBtn.hidden=true;installBtn.style.display='none';window.__bipShow=null;}}).catch(function(){});}
   window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredPrompt=e;LS.set('manux_installed','0');installBtn.hidden=false;installBtn.style.display='';});
-  window.addEventListener('appinstalled',function(){LS.set('manux_installed','1');installBtn.hidden=true;installBtn.style.display='none';deferredPrompt=null;});
+  window.addEventListener('appinstalled',function(){LS.set('manux_installed','1');installBtn.hidden=true;installBtn.style.display='none';deferredPrompt=null;ptoast(ml()?'✅ Manux ഇൻസ്റ്റാൾ ആയി! ഹോം സ്ക്രീനിലോ app list-ലോ ഉണ്ട്.':'✅ Manux installed! Find it on your home screen or app list.',9000);});
   if(LS.get('manux_installed')!=='1')installBtn.hidden=false;
   var inApp=/FBAN|FBAV|Instagram|WhatsApp|Line\/|Snapchat|Telegram|MiuiBrowser|; wv\)|GSA\//i.test(navigator.userAgent);
   function ml(){return document.documentElement.lang==='ml';}
+  function ptoast(t,ms){var d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:100000;max-width:86vw;background:#0c1e2a;color:#e9f6f3;border:1px solid #0f9d8a;border-radius:14px;padding:12px 16px;font:15px/1.5 system-ui,sans-serif;text-align:center;box-shadow:0 8px 30px #000a';document.body.appendChild(d);setTimeout(function(){d.remove()},ms||4000);}
   function tip(t){
     var ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:20px';
     var bx=document.createElement('div');bx.style.cssText='background:#0c1e2a;color:#e9f6f3;border:1px solid #0f9d8a;border-radius:18px;padding:20px;max-width:340px;width:100%;text-align:center;font:16px/1.55 system-ui,sans-serif';
@@ -216,7 +217,12 @@ html[data-mode=light] .sn a.nx{color:#10182f}
   installBtn.addEventListener('click',function(){
     if(deferredPrompt){
       deferredPrompt.prompt();
-      deferredPrompt.userChoice.then(function(){deferredPrompt=null;});
+      var dp=deferredPrompt;
+      dp.userChoice.then(function(r){
+        deferredPrompt=null;
+        if(r&&r.outcome==='accepted'){installBtn.disabled=true;installBtn.dataset.old=installBtn.textContent;installBtn.textContent=ml()?'⏳ ഇൻസ്റ്റാൾ ചെയ്യുന്നു…':'⏳ Installing…';ptoast(ml()?'ഇൻസ്റ്റാൾ തുടങ്ങി… കുറച്ച് സെക്കൻഡ് കഴിഞ്ഞ് ഹോം സ്ക്രീനിലോ app list-ലോ "Manux" നോക്കൂ.':'Installing… in a few seconds look for "Manux" on your home screen or app list.',9000);setTimeout(function(){if(installBtn.disabled){installBtn.disabled=false;installBtn.textContent=installBtn.dataset.old||installBtn.textContent;}},20000);}
+        else{ptoast(ml()?'ഇൻസ്റ്റാൾ റദ്ദാക്കി.':'Install cancelled.',2500);}
+      });
     }else if(isIOS){
       tip(ml()?'Share ബട്ടൺ അമർത്തി <b>Add to Home Screen</b> തിരഞ്ഞെടുക്കുക.':'Tap the Share button, then choose <b>Add to Home Screen</b>.');
     }else if(inApp){
