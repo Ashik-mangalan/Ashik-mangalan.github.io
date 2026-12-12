@@ -83,6 +83,8 @@
   var VS_STAR = 'attribute vec3 aP;attribute vec2 aS;uniform mat4 uVP;uniform float uPx,uTime;varying float vB;varying vec3 vC;void main(){gl_Position=uVP*vec4(aP,1.);float tw=.75+.25*sin(uTime*(1.+aS.y*3.)+aS.y*40.);vB=tw;vC=mix(vec3(.7,.8,1.),vec3(1.,.9,.7),fract(aS.y*7.3));gl_PointSize=aS.x*uPx;}';
   var FS_STAR = PREC + 'varying float vB;varying vec3 vC;void main(){float d=length(gl_PointCoord-.5)*2.;if(d>1.)discard;float a=pow(1.-d,1.6);gl_FragColor=vec4(vC*a*vB,1.);}';
 
+  var VS_BELT = 'attribute vec3 aP;attribute vec2 aS;uniform mat4 uVP;uniform float uT,uRot,uSc,uMax;varying float vB;void main(){float r=length(aP.xz);float a=uRot*uT*9./pow(max(r,1.),1.5);float c=cos(a),s=sin(a);vec3 p=vec3(aP.x*c-aP.z*s,aP.y,aP.x*s+aP.z*c);gl_Position=uVP*vec4(p,1.);vB=aS.y;gl_PointSize=clamp(aS.x*uSc/max(gl_Position.w,.1),1.2,uMax);}';
+  var FS_BELT = PREC + 'varying float vB;uniform vec3 uCol;uniform float uA;void main(){float d=length(gl_PointCoord-.5)*2.;if(d>1.)discard;float a=smoothstep(1.,.45,d);gl_FragColor=vec4(uCol*(.32+.4*vB),a*uA);}';
   /* ---------- engine ---------- */
   function Engine(stage) {
     var cv = document.createElement('canvas');
@@ -98,7 +100,7 @@
     this.quad = this.buf(new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]));
     this.ring = this.mkRing(200);
     this.prog('pl', VS_PL, FS_PL); this.prog('earth', VS_PL, FS_EARTH); this.prog('ring', VS_RING, FS_RING); this.prog('spr', VS_SPR, FS_SPR);
-    this.prog('flat', VS_FLAT, FS_FLAT); this.prog('face', VS_FACE, FS_FACE); this.prog('bg', VS_BG, FS_BG); this.prog('star', VS_STAR, FS_STAR);
+    this.prog('flat', VS_FLAT, FS_FLAT); this.prog('face', VS_FACE, FS_FACE); this.prog('bg', VS_BG, FS_BG); this.prog('star', VS_STAR, FS_STAR); this.prog('belt', VS_BELT, FS_BELT);
     this.ok = true;
     cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); self.lost = true });
     return this;
@@ -257,64 +259,141 @@
     eng.U('uC1', c1); eng.U('uC2', c2); eng.U('uC3', c3); eng.U('uAtm', at); eng.U('uAtmK', d.atmK || 0); eng.U('uBands', d.bands || 10); eng.U('uWarp', d.warp || 2); eng.U('uSpot', sp); eng.U('uSpotCol', sc); eng.U('uAmb', d.type === 1 ? 1 : .5);
   }
 
+  /* extra bodies: moons, dwarf planets, comet, belts, Oort cloud (indices 9+) */
+  var X0 = PD.length;
+  [
+    { n: 'Moon', grp: 'Moons', kind: 'moon', par: 3, d: 3.1, r: .46, w: .9, c1: [.5, .48, .46], col: '#d6d3d1', desc: 'Earth\'s only natural satellite. It is slowly moving away from us, about 3.8 cm every year.', facts: [['Diameter', '3,474 km'], ['Orbits Earth in', '27.3 days'], ['Distance', '384,400 km']] },
+    { n: 'Io', grp: 'Moons', kind: 'moon', par: 5, d: 6.3, r: .34, w: 2.6, c1: [.95, .82, .35], c2: [.8, .45, .2], col: '#fde047', desc: 'The most volcanic world in the Solar System, with 400+ active volcanoes.', facts: [['Diameter', '3,643 km'], ['Orbits Jupiter in', '1.8 days'], ['Surface', 'Sulphur and lava']] },
+    { n: 'Europa', grp: 'Moons', kind: 'moon', par: 5, d: 8.4, r: .3, w: 1.9, c1: [.85, .8, .72], c2: [.6, .4, .3], col: '#e7e5e4', desc: 'An icy shell hides a salty ocean with more water than all of Earth\'s oceans.', facts: [['Diameter', '3,122 km'], ['Orbits Jupiter in', '3.6 days'], ['Surface', 'Smooth ice']] },
+    { n: 'Ganymede', grp: 'Moons', kind: 'moon', par: 5, d: 10.8, r: .5, w: 1.3, c1: [.55, .5, .45], c2: [.35, .32, .3], col: '#a8a29e', desc: 'The largest moon in the Solar System. It is bigger than the planet Mercury.', facts: [['Diameter', '5,268 km'], ['Orbits Jupiter in', '7.2 days'], ['Special', 'Has its own magnetic field']] },
+    { n: 'Callisto', grp: 'Moons', kind: 'moon', par: 5, d: 13.6, r: .46, w: .95, c1: [.36, .31, .28], c2: [.25, .22, .2], col: '#78716c', desc: 'One of the most heavily cratered surfaces known: very old and unchanged.', facts: [['Diameter', '4,821 km'], ['Orbits Jupiter in', '16.7 days'], ['Surface', 'Dark, ancient craters']] },
+    { n: 'Titan', grp: 'Moons', kind: 'moon', par: 6, d: 7.6, r: .52, w: 1.1, c1: [.9, .62, .28], c2: [.8, .5, .2], atm: [1, .62, .22], atmK: 1.1, col: '#fb923c', desc: 'Saturn\'s largest moon. It has a thick orange atmosphere and lakes of liquid methane.', facts: [['Diameter', '5,150 km'], ['Orbits Saturn in', '16 days'], ['Special', 'Thicker air than Earth']] },
+    { n: 'Triton', grp: 'Moons', kind: 'moon', par: 8, d: 5.2, r: .38, w: -1.4, c1: [.82, .84, .86], c2: [.7, .6, .6], col: '#cbd5e1', desc: 'Neptune\'s big moon orbits backwards. Geysers of nitrogen erupt from its icy surface.', facts: [['Diameter', '2,707 km'], ['Orbits Neptune in', '5.9 days'], ['Temperature', '≈ −235 °C']] },
+    { n: 'Ceres', grp: 'Dwarf planets', kind: 'dwarf', a: 31.5, inc: .1, r: .5, w: 1, c1: [.42, .41, .4], c2: [.3, .3, .3], col: '#a8a29e', desc: 'The largest object in the asteroid belt. A dwarf planet with bright salt spots.', facts: [['Diameter', '940 km'], ['Year', '4.6 Earth years'], ['Location', 'Asteroid belt']] },
+    { n: 'Pluto', grp: 'Dwarf planets', kind: 'dwarf', a: 80, inc: .3, r: .62, w: 1, c1: [.78, .62, .5], c2: [.5, .35, .28], col: '#fdba74', desc: 'A dwarf planet in the Kuiper Belt with a big heart-shaped ice plain and 5 moons.', facts: [['Diameter', '2,377 km'], ['Year', '248 Earth years'], ['Temperature', '≈ −230 °C']] },
+    { n: 'Haumea', grp: 'Dwarf planets', kind: 'dwarf', a: 88, inc: .5, r: .5, w: 1, c1: [.9, .9, .93], c2: [.7, .6, .6], col: '#e2e8f0', desc: 'A dwarf planet shaped like an egg because it spins in under 4 hours.', facts: [['Size', '≈ 1,600 km long'], ['Year', '284 Earth years'], ['Day', '3.9 hours']] },
+    { n: 'Makemake', grp: 'Dwarf planets', kind: 'dwarf', a: 95, inc: .22, r: .5, w: 1, c1: [.72, .46, .32], c2: [.55, .3, .2], col: '#f97316', desc: 'A bright reddish dwarf planet covered in frozen methane.', facts: [['Diameter', '≈ 1,430 km'], ['Year', '305 Earth years'], ['Surface', 'Frozen methane']] },
+    { n: 'Eris', grp: 'Dwarf planets', kind: 'dwarf', a: 108, inc: .75, r: .64, w: 1, c1: [.86, .88, .92], c2: [.7, .72, .8], col: '#cbd5e1', desc: 'As massive as Pluto. Its discovery in 2005 led scientists to create the "dwarf planet" class.', facts: [['Diameter', '2,326 km'], ['Year', '558 Earth years'], ['Discovered', '2005']] },
+    { n: 'Halley\'s Comet', grp: 'Comets & belts', kind: 'comet', a: 60, e: .88, inc: .28, r: .3, fd: 11, col: '#7dd3fc', desc: 'The most famous comet. Its tail always points away from the Sun and grows as it gets close. It returns every ~76 years (next in 2061).', facts: [['Nucleus', '≈ 15 km long'], ['Returns every', '≈ 76 years'], ['Tail', 'Up to 100 million km']] },
+    { n: 'Asteroid Belt', grp: 'Comets & belts', kind: 'belt', bp: [31.5, 0, 0], fd: 16, r: 1, col: '#d6a574', desc: 'Millions of rocky leftovers from the birth of the Solar System, between Mars and Jupiter. All together they weigh less than our Moon.', facts: [['Location', 'Between Mars and Jupiter'], ['Largest', 'Ceres (940 km)'], ['Total mass', '< 4% of the Moon']] },
+    { n: 'Kuiper Belt', grp: 'Comets & belts', kind: 'belt', bp: [86, 0, 0], fd: 44, r: 1, col: '#9bd4f5', desc: 'A huge ring of icy bodies beyond Neptune. Pluto lives here, and many short-period comets come from it.', facts: [['Location', 'Beyond Neptune'], ['Contains', 'Pluto, Haumea, Makemake'], ['Made of', 'Ice and rock']] },
+    { n: 'Oort Cloud', grp: 'Comets & belts', kind: 'oort', bp: [0, 0, 0], fd: 400, r: 1, col: '#93c5fd', desc: 'A giant sphere of icy objects far past the planets, up to 100,000 times Earth\'s distance from the Sun. Long-period comets come from here. Nobody has seen it directly.', facts: [['Distance', '≈ 2,000 – 100,000 AU'], ['Shape', 'Giant sphere'], ['Source of', 'Long-period comets']] }
+  ].forEach(function (d) { PD.push(d) });
+  function hexA(h, a) { var n = parseInt(h.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255, a] }
+  function rnd(a, b) { return a + Math.random() * (b - a) }
+  function mkBelt(eng, n, r0, r1, th, sz0, sz1, shell) {
+    var v = [], i; for (i = 0; i < n; i++) {
+      var a = Math.random() * 6.2832, r = rnd(r0, r1), y = (Math.random() + Math.random() - 1) * th, x = Math.cos(a) * r, z = Math.sin(a) * r;
+      if (shell) { var u = rnd(-1, 1), t = Math.random() * 6.2832, q = Math.sqrt(1 - u * u); x = Math.cos(t) * q * r; y = u * r; z = Math.sin(t) * q * r }
+      v.push(x, y, z, rnd(sz0, sz1), Math.random())
+    } return { b: eng.buf(new Float32Array(v)), n: n }
+  }
+  function drawBelt(eng, B, T, rot, col, alpha, sc, mx) {
+    var gl = eng.gl; if (!eng.progs.belt || alpha <= 0) return; eng.use('belt'); eng.U('uVP', eng.VP); eng.U('uT', T); eng.U('uRot', rot); eng.U('uSc', (eng.h / 2) / Math.tan(eng.fov / 2) * sc); eng.U('uMax', mx * eng.dpr); eng.U('uCol', col); eng.U('uA', alpha);
+    eng.attr('aP', 3, B.b, 20, 0); eng.attr('aS', 2, B.b, 20, 12); gl.drawArrays(gl.POINTS, 0, B.n);
+  }
+  function kepler(M, e) { var E = M; for (var i = 0; i < 6; i++) E = E - (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E)); return E }
+  function cometPos(d, ang) { var E = kepler(ang, d.e), b = d.a * Math.sqrt(1 - d.e * d.e), x = d.a * (Math.cos(E) - d.e), z = b * Math.sin(E), c = Math.cos(d.inc), s = Math.sin(d.inc); return [x * c, x * s, z] }
+
   LAB.s3 = function (box) {
     var ui0 = null, eng;
     try {
-      box.innerHTML = '<div class="card"><p class="mu">3D Solar System — drag to rotate, pinch / scroll to zoom, tap a planet to fly to it. Sizes and distances are not to scale.</p></div>';
+      box.innerHTML = '<div class="card"><p class="mu">3D Solar System — drag to rotate, pinch / scroll to zoom, tap any object to fly to it. Planets, moons, dwarf planets, a comet, the asteroid and Kuiper belts and the Oort cloud. Sizes and distances are not to scale.</p></div>';
       ui0 = stageUI(box); eng = new Engine(ui0.st);
       if (!eng || !eng.ok || !eng.progs.pl || !eng.progs.earth) throw 0;
     } catch (e) { box.innerHTML = ''; return OLD.s3(box) }
-    var info = E('div', 'card'), cam = { yaw: .6, pitch: .5, dist: 95, tx: 0, ty: 0, tz: 0, min: 6, max: 260 }, sel = -1, T = 0, ts = 1, paused = false, labels = true, angs = [], i, lbl = [], mo = 0;
-    for (i = 0; i < PD.length; i++) angs.push(i * 1.37);
-    PD.forEach(function (d, k) { var l = E('div', ''); l.style.cssText = 'position:absolute;transform:translate(-50%,0);white-space:nowrap;text-shadow:0 1px 4px #000;opacity:.85'; l.textContent = d.n; ui0.lab.appendChild(l); lbl.push(l) });
-    var pos = PD.map(function () { return [0, 0, 0] }), moon = [0, 0, 0];
-    function ppos(k) { var d = PD[k]; return k === 0 ? [0, 0, 0] : [Math.cos(angs[k]) * d.a, 0, Math.sin(angs[k]) * d.a] }
-    function select(k) {
-      sel = k; if (k < 0) { info.innerHTML = '<h3>Tap a planet</h3><p class="mu">Or choose one from the list above.</p>'; return }
-      var d = PD[k], desc = (typeof PL !== 'undefined' && PL[k]) ? PL[k][5] : '';
-      info.innerHTML = '<h3 style="color:' + d.col + '">' + d.n + '</h3><p>' + desc + '</p>' + d.facts.map(function (f) { return '<div class="row"><span>' + f[0] + '</span><b>' + f[1] + '</b></div>' }).join('');
-      cam.min = Math.max(d.r * 1.6, 2);
+    var info = E('div', 'card'), cam = { yaw: .6, pitch: .5, dist: 95, tx: 0, ty: 0, tz: 0, min: 6, max: 460 }, sel = -1, T = 0, ts = 1, paused = false, labels = true, angs = [], k, lbl = [], cEls = [];
+    for (k = 0; k < PD.length; k++) angs.push(k * 1.37);
+    var pos = PD.map(function () { return [0, 0, 0] });
+    PD.forEach(function (d, i) { var l = E('div', ''); l.style.cssText = 'position:absolute;transform:translate(-50%,0);white-space:nowrap;text-shadow:0 1px 4px #000;opacity:.85'; l.textContent = d.n; ui0.lab.appendChild(l); lbl.push(l) });
+    var belts = { ast: mkBelt(eng, 9000, 29, 34.5, .7, .05, .16, false), kui: mkBelt(eng, 7000, 76, 100, 3.2, .12, .34, false), oort: mkBelt(eng, 4500, 215, 255, 0, 1, 2.4, true) };
+    function isBelt(i) { return i >= 0 && !!PD[i].kind && (PD[i].kind === 'belt' || PD[i].kind === 'oort') }
+    function ppos(i) {
+      var d = PD[i];
+      if (i === 0) return [0, 0, 0];
+      if (!d.kind) return [Math.cos(angs[i]) * d.a, 0, Math.sin(angs[i]) * d.a];
+      if (d.kind === 'moon') { var P = pos[d.par] || [0, 0, 0]; return [P[0] + Math.cos(angs[i]) * d.d, Math.sin(angs[i]) * d.d * .06, P[2] + Math.sin(angs[i]) * d.d] }
+      if (d.kind === 'dwarf') { var x = Math.cos(angs[i]) * d.a, z = Math.sin(angs[i]) * d.a; return [x * Math.cos(d.inc), x * Math.sin(d.inc), z] }
+      if (d.kind === 'comet') return cometPos(d, angs[i]);
+      var b = d.bp, c = Math.cos(.9), s = Math.sin(.9); return d.kind === 'belt' ? [b[0] * c, 0, b[0] * s] : [0, 0, 0];
     }
-    var ch = E('div', 'chips'); PD.forEach(function (d, k) { var b = chip(ch, d.n, function () { select(k); [].forEach.call(ch.children, function (x, j) { x.classList.toggle('on', j === k) }) }); b.style.borderColor = d.col + '88' }); box.appendChild(ch);
+    function speed(i) { var d = PD[i]; if (!d.kind) return 9 / Math.pow(d.a, 1.5); if (d.kind === 'moon') return d.w * .9; if (d.kind === 'dwarf') return 9 / Math.pow(d.a, 1.5); if (d.kind === 'comet') return 9 / Math.pow(d.a, 1.5) * 3; return 0 }
+    function vis(i) {
+      if (sel < 0) return true; if (isBelt(sel)) return true;
+      return i === sel || PD[i].par === sel || PD[sel].par === i || (i === 0 && sel === 0);
+    }
+    function onChip(i) { cEls.forEach(function (b, j) { if (b) b.classList.toggle('on', j === i) }) }
+    function select(i) {
+      sel = i; onChip(i); if (i < 0) { info.innerHTML = '<h3>Tap any object</h3><p class="mu">Or choose from the lists above.</p>'; return }
+      var d = PD[i], desc = d.desc || ((typeof PL !== 'undefined' && PL[i]) ? PL[i][5] : '');
+      info.innerHTML = '<h3 style="color:' + d.col + '">' + d.n + '</h3><p>' + desc + '</p>' + d.facts.map(function (f) { return '<div class="row"><span>' + f[0] + '</span><b>' + f[1] + '</b></div>' }).join('');
+      cam.min = isBelt(i) ? 5 : Math.max(d.r * 1.6, 1.2); cam.fly = -1;
+    }
+    var groups = ['Planets', 'Moons', 'Dwarf planets', 'Comets & belts'];
+    groups.forEach(function (g) {
+      var wrap = E('div', 'chips'), lab = E('span', 'mu', g + ':'); lab.style.cssText = 'font-size:12px;align-self:center;margin-right:2px;opacity:.7'; wrap.appendChild(lab);
+      PD.forEach(function (d, i) { var gg = d.grp || 'Planets'; if (gg !== g) return; var b = chip(wrap, d.n, function () { select(i) }); b.style.borderColor = d.col + '88'; cEls[i] = b }); box.appendChild(wrap)
+    });
     var ct = E('div', 'chips');
-    var bp = chip(ct, '⏸ Pause', function (b) { paused = !paused; b.textContent = paused ? '▶ Play' : '⏸ Pause' });
+    chip(ct, '⏸ Pause', function (b) { paused = !paused; b.textContent = paused ? '▶ Play' : '⏸ Pause' });
     [['0.5×', .5], ['1×', 1], ['5×', 5], ['20×', 20]].forEach(function (s) { var b = chip(ct, s[0], function (b2) { ts = s[1]; [].forEach.call(ct.querySelectorAll('.sp'), function (x) { x.classList.remove('on') }); b2.classList.add('on') }); b.classList.add('sp'); if (s[1] === 1) b.classList.add('on') });
     chip(ct, '🏷 Labels', function () { labels = !labels });
-    chip(ct, '⟲ Reset view', function () { select(-1); cam.dist = 95; cam.pitch = .5; cam.yaw = .6; cam.min = 6; [].forEach.call(ch.children, function (x) { x.classList.remove('on') }) });
+    chip(ct, '⟲ Reset view', function () { select(-1); cam.dist = 95; cam.pitch = .5; cam.yaw = .6; cam.min = 6 });
     box.appendChild(ct); box.appendChild(info); select(-1);
-    var pend = 0;
     gestures(eng.cv, cam, { tap: function (mx, my) {
-      var best = -1, bd = 1e9, k; for (k = 0; k < PD.length; k++) { if (sel >= 0 && k !== sel) continue; var s = eng.project(pos[k]); if (!s) continue; var rpx = PD[k].r / s[2] * (eng.cv.clientHeight / 2) / Math.tan(eng.fov / 2) * (PD[k].ring ? 2 : 1), d = Math.hypot(s[0] - mx, s[1] - my) - Math.max(rpx, 14); if (d < bd) { bd = d; best = k } }
-      if (bd < 10) { select(best); [].forEach.call(ch.children, function (x, j) { x.classList.toggle('on', j === best) }) } }, dbl: function () { } });
+      var best = -1, bd = 1e9, i; for (i = 0; i < PD.length; i++) { if (isBelt(i) || !vis(i)) continue; var s = eng.project(pos[i]); if (!s) continue; var rpx = PD[i].r / s[2] * (eng.cv.clientHeight / 2) / Math.tan(eng.fov / 2) * (PD[i].ring ? 2 : 1), dd = Math.hypot(s[0] - mx, s[1] - my) - Math.max(rpx, 14); if (dd < bd) { bd = dd; best = i } }
+      if (bd < 10) select(best) } });
     setTimeout(function () { eng.initBg(0); ui0.ld.style.opacity = 0; setTimeout(function () { ui0.ld.style.display = 'none' }, 450) }, 30);
-    var earthPos = [0, 0, 0];
+    var cometTrail = 0, orbitLine = null;
+    (function () { var v = [], d = PD[X0 + 12], i; for (i = 0; i <= 240; i++) { var p = cometPos(d, i / 240 * 6.2832); v.push(p[0], p[1], p[2]) } orbitLine = { b: eng.buf(new Float32Array(v)), n: 241 } })();
+    var ID = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], ID2 = new Float32Array(ID);
     runLoop(eng, ui0, function (dt, t) {
-      var gl = eng.gl, k, d;
-      if (!paused) { for (k = 1; k < PD.length; k++) if (k !== sel) angs[k] += dt * ts * 9 / Math.pow(PD[k].a, 1.5); mo += dt * ts * .9; T += dt * ts }
-      for (k = 0; k < PD.length; k++) pos[k] = ppos(k);
-      earthPos = pos[3]; moon = [earthPos[0] + Math.cos(mo) * 3.1, Math.sin(mo) * .28, earthPos[2] + Math.sin(mo) * 3.1];
-      if (sel >= 0) { var tp = sel === 0 ? [0, 0, 0] : pos[sel]; cam.tx += (tp[0] - cam.tx) * .1; cam.ty += (tp[1] - cam.ty) * .1; cam.tz += (tp[2] - cam.tz) * .1; var want = Math.max(PD[sel].r * (PD[sel].ring ? 7.2 : 3.8), 5); if (cam.fly !== sel) { cam.fly = sel; cam.flying = true } if (cam.flying) { cam.dist += (want - cam.dist) * .08; if (sel > 0) { var wy = Math.atan2(-tp[0], -tp[2]) + .55, dy = wy - cam.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); cam.yaw += dy * .06; cam.pitch += (.28 - cam.pitch) * .05 } if (Math.abs(cam.dist - want) < .3) cam.flying = false } }
-      else { cam.tx *= .9; cam.ty *= .9; cam.tz *= .9; cam.fly = -1 }
+      var gl = eng.gl, d, i, e;
+      if (!paused) { for (i = 1; i < PD.length; i++) if (i !== sel && PD[i].kind !== 'belt' && PD[i].kind !== 'oort') angs[i] += dt * ts * speed(i); T += dt * ts }
+      for (i = 0; i < PD.length; i++) pos[i] = ppos(i);
+      if (sel >= 0) {
+        var tp = pos[sel]; cam.tx += (tp[0] - cam.tx) * .1; cam.ty += (tp[1] - cam.ty) * .1; cam.tz += (tp[2] - cam.tz) * .1;
+        var sd = PD[sel], want = sd.fd || Math.max(sd.r * (sd.ring ? 7.2 : 3.8), sd.kind === 'moon' ? 2.6 : 5); if (cam.fly !== sel) { cam.fly = sel; cam.flying = true }
+        if (cam.flying) { cam.dist += (want - cam.dist) * .08; if (sel > 0 && !isBelt(sel)) { var sp0 = sd.kind === 'moon' ? pos[sd.par] : tp, wy = Math.atan2(-sp0[0], -sp0[2]) + .55, dy = wy - cam.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); cam.yaw += dy * .06; cam.pitch += (.28 - cam.pitch) * .05 } if (Math.abs(cam.dist - want) < .3 * Math.max(1, want / 20)) cam.flying = false }
+      } else { cam.tx *= .9; cam.ty *= .9; cam.tz *= .9; cam.fly = -1 }
       eng.camera(cam); eng.resize();
       gl.clearColor(.01, .012, .03, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       eng.drawBg(t);
+      var showAll = sel < 0 || isBelt(sel);
+      /* Oort cloud (only visible when zoomed out) */
+      var oa = clamp((cam.dist - 110) / 130, 0, 1) * (sel < 0 || sel === X0 + 15 ? 1 : .3); eng.mode('alpha'); drawBelt(eng, belts.oort, T, 0, [.7, .85, 1], oa, 1, 4);
       /* orbits */
-      eng.mode('alpha'); if (sel < 0) for (k = 1; k < PD.length; k++) { d = PD[k]; var rgb = d.col, a = k === sel ? .6 : .2; eng.drawCircle(model([0, 0, 0], d.a, 0, 0), hexA(rgb, a)) }
+      if (showAll) { for (i = 1; i < 9; i++) { d = PD[i]; eng.drawCircle(model([0, 0, 0], d.a, 0, 0), hexA(d.col, i === sel ? .6 : .2)) }
+        for (i = X0 + 7; i < X0 + 11 + 1; i++) { d = PD[i]; if (d.kind === 'dwarf') eng.drawCircle(model([0, 0, 0], d.a, 0, d.inc), hexA(d.col, .16)) }
+        eng.use('flat'); eng.U('uVP', eng.VP); eng.U('uM', ID2); eng.U('uCol', [.5, .8, 1, .22]); eng.attr('aP', 3, orbitLine.b); gl.drawArrays(gl.LINE_STRIP, 0, orbitLine.n) }
+      /* belts */
+      if (showAll) { drawBelt(eng, belts.ast, T, 1, [.78, .65, .5], 1, 1, 4); drawBelt(eng, belts.kui, T, 1, [.7, .85, 1], .8, 1, 4.5) }
       /* bodies */
-      eng.mode('opaque'); var e = eng.eye, oct = clamp(5 + Math.log(95 / Math.max(cam.dist, 6)) * 1.6, 5, 8);
+      eng.mode('opaque'); e = eng.eye; var oct = clamp(5 + Math.log(95 / Math.max(cam.dist, 3)) * 1.6, 5, 8);
       eng.use('pl'); eng.U('uVP', eng.VP); eng.U('uCam', e[0], e[1], e[2]); eng.U('uSun', 0, 0, 0);
-      /* sun */
-      if (sel < 0 || sel === 0) { eng.U('uType', 7); eng.U('uTime', t); eng.drawSphere('pl', model([0, 0, 0], PD[0].r, t * .05, 0)) }
-      for (k = 1; k < PD.length; k++) { d = PD[k]; if (d.type === 9 || (sel >= 0 && k !== sel)) continue; setPlanetU(eng, d, t, oct); eng.drawSphere('pl', model(pos[k], d.r, t * d.spin * .3, d.tilt)) }
-      if (sel < 0 || sel === 3) { setPlanetU(eng, { type: 0, c1: [.5, .48, .46], c2: [.3, .29, .28] }, t, oct); eng.drawSphere('pl', model(moon, .46, mo, 0)) }
-      if (sel < 0 || sel === 3) { eng.use('earth'); eng.U('uVP', eng.VP); eng.U('uCam', e[0], e[1], e[2]); eng.U('uSun', 0, 0, 0); eng.U('uTime', t); eng.U('uOct', clamp(oct - 1, 4, 7)); eng.drawSphere('earth', model(pos[3], PD[3].r, t * .27, PD[3].tilt)) }
-      /* saturn rings */
-      if (sel < 0 || sel === 6) { eng.mode('alpha'); var s6 = PD[6]; gl.disable(gl.CULL_FACE); eng.use('ring'); eng.U('uVP', eng.VP); eng.U('uSun', 0, 0, 0); eng.U('uPC', pos[6][0], pos[6][1], pos[6][2]); eng.U('uPR', s6.r); eng.U('uCam', e[0], e[1], e[2]);
-      eng.U('uM', model(pos[6], s6.r, 0, s6.tilt)); eng.attr('aP', 3, eng.ring.vb); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, eng.ring.ib); gl.drawElements(gl.TRIANGLES, eng.ring.n, gl.UNSIGNED_SHORT, 0) }
-      /* sun glow */
-      if (sel < 0 || sel === 0) { eng.mode('add'); eng.drawSprite([0, 0, 0], 26, [1, .62, .15, .55], 2.2, .0, t); eng.drawSprite([0, 0, 0], 11, [1, .85, .5, .75], 1.6, 0, t); eng.drawSprite([0, 0, 0], 60, [1, .4, .08, .09], 1.2, .6, t) }
+      if (showAll || sel === 0) { eng.U('uType', 7); eng.U('uTime', t); eng.drawSphere('pl', model([0, 0, 0], PD[0].r, t * .05, 0)) }
+      for (i = 1; i < PD.length; i++) { d = PD[i]; if (d.type === 9 || !vis(i) || d.kind === 'belt' || d.kind === 'oort') continue;
+        if (d.kind === 'comet') { setPlanetU(eng, { type: 0, c1: [.25, .24, .24], c2: [.15, .15, .15] }, t, oct); eng.drawSphere('pl', model(pos[i], d.r, t, 0)); continue }
+        if (d.kind) { setPlanetU(eng, { type: 0, c1: d.c1, c2: d.c2 || d.c1, atm: d.atm, atmK: d.atmK }, t, oct); eng.drawSphere('pl', model(pos[i], d.r, t * .4, 0)); continue }
+        setPlanetU(eng, d, t, oct); eng.drawSphere('pl', model(pos[i], d.r, t * d.spin * .3, d.tilt)) }
+      if (vis(3)) { eng.use('earth'); eng.U('uVP', eng.VP); eng.U('uCam', e[0], e[1], e[2]); eng.U('uSun', 0, 0, 0); eng.U('uTime', t); eng.U('uOct', clamp(oct - 1, 4, 7)); eng.drawSphere('earth', model(pos[3], PD[3].r, t * .27, PD[3].tilt)) }
+      if (vis(6)) { eng.mode('alpha'); var s6 = PD[6]; gl.disable(gl.CULL_FACE); eng.use('ring'); eng.U('uVP', eng.VP); eng.U('uSun', 0, 0, 0); eng.U('uPC', pos[6][0], pos[6][1], pos[6][2]); eng.U('uPR', s6.r); eng.U('uCam', e[0], e[1], e[2]);
+        eng.U('uM', model(pos[6], s6.r, 0, s6.tilt)); eng.attr('aP', 3, eng.ring.vb); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, eng.ring.ib); gl.drawElements(gl.TRIANGLES, eng.ring.n, gl.UNSIGNED_SHORT, 0) }
+      /* glows + comet tail */
+      eng.mode('add');
+      if (showAll || sel === 0) { eng.drawSprite([0, 0, 0], 26, [1, .62, .15, .55], 2.2, 0, t); eng.drawSprite([0, 0, 0], 11, [1, .85, .5, .75], 1.6, 0, t); eng.drawSprite([0, 0, 0], 60, [1, .4, .08, .09], 1.2, .6, t) }
+      if (vis(X0 + 12)) { var cp = pos[X0 + 12], cd = Math.hypot(cp[0], cp[1], cp[2]), dir = [cp[0] / cd, cp[1] / cd, cp[2] / cd], act = clamp(34 / cd, .15, 2.2), L = 16 * act, j;
+        for (j = 0; j < 34; j++) { var f = j / 34, q = [cp[0] + dir[0] * L * f, cp[1] + dir[1] * L * f, cp[2] + dir[2] * L * f], w = (1 - f) * (1 - f);
+          eng.drawSprite(q, .35 + f * 1.9 * Math.min(act, 1.4), [.45, .75, 1, .2 * w * Math.min(act, 1.2)], 1.3, 0, t);
+          var q2 = [cp[0] + dir[0] * L * f * .9 + (-dir[2]) * L * f * f * .35, cp[1] + dir[1] * L * f, cp[2] + dir[2] * L * f * .9 + dir[0] * L * f * f * .35];
+          eng.drawSprite(q2, .3 + f * 1.4 * Math.min(act, 1.4), [1, .92, .72, .13 * w * Math.min(act, 1.2)], 1.3, 0, t) }
+        eng.drawSprite(cp, 1.5 + act * .6, [.8, .92, 1, .7], 2.2, 0, t) }
       /* labels */
-      for (k = 0; k < PD.length; k++) { var sp = eng.project(pos[k]); var l = lbl[k]; if (!sp || (sel >= 0 && k !== sel) || !labels && k !== sel) { l.style.display = 'none'; continue } var rpx = PD[k].r / sp[2] * (eng.cv.clientHeight / 2) / Math.tan(eng.fov / 2); l.style.display = ''; l.style.left = sp[0] + 'px'; l.style.top = (sp[1] + Math.max(rpx, 4) * (PD[k].ring ? 2 : 1) + 4) + 'px'; l.style.opacity = k === sel ? 1 : .8; l.style.color = k === sel ? PD[k].col : '#fff'; l.style.fontSize = k === sel ? '13px' : '11px' }
+      for (i = 0; i < PD.length; i++) { var l = lbl[i], sp = eng.project(pos[i]), d2 = PD[i], isMoonLike = d2.kind === 'moon';
+        var far = cam.dist > 140, show = sp && labels && (sel < 0 || isBelt(sel) ? (!isMoonLike && d2.kind !== 'oort' && !(far && d2.kind)) : vis(i)) || (sp && i === sel);
+        if (d2.kind === 'oort' || (d2.kind === 'belt' && sel !== i && sel >= 0)) show = sp && i === sel;
+        if (!show) { l.style.display = 'none'; continue }
+        var rpx = PD[i].r / sp[2] * (eng.cv.clientHeight / 2) / Math.tan(eng.fov / 2); l.style.display = ''; l.style.left = sp[0] + 'px'; l.style.top = (sp[1] + Math.max(rpx, 4) * (PD[i].ring ? 2 : 1) + 4) + 'px'; l.style.opacity = i === sel ? 1 : .8; l.style.color = i === sel ? PD[i].col : '#fff'; l.style.fontSize = i === sel ? '13px' : '11px' }
     });
   };
   function hexA(h, a) { var n = parseInt(h.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255, a] }
