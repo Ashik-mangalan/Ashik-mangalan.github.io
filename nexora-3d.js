@@ -284,37 +284,37 @@
     box.appendChild(ct); box.appendChild(info); select(-1);
     var pend = 0;
     gestures(eng.cv, cam, { tap: function (mx, my) {
-      var best = -1, bd = 1e9, k; for (k = 0; k < PD.length; k++) { var s = eng.project(pos[k]); if (!s) continue; var rpx = PD[k].r / s[2] * (eng.cv.clientHeight / 2) / Math.tan(eng.fov / 2) * (PD[k].ring ? 2 : 1), d = Math.hypot(s[0] - mx, s[1] - my) - Math.max(rpx, 14); if (d < bd) { bd = d; best = k } }
+      var best = -1, bd = 1e9, k; for (k = 0; k < PD.length; k++) { if (sel >= 0 && k !== sel) continue; var s = eng.project(pos[k]); if (!s) continue; var rpx = PD[k].r / s[2] * (eng.cv.clientHeight / 2) / Math.tan(eng.fov / 2) * (PD[k].ring ? 2 : 1), d = Math.hypot(s[0] - mx, s[1] - my) - Math.max(rpx, 14); if (d < bd) { bd = d; best = k } }
       if (bd < 10) { select(best); [].forEach.call(ch.children, function (x, j) { x.classList.toggle('on', j === best) }) } }, dbl: function () { } });
     setTimeout(function () { eng.initBg(0); ui0.ld.style.opacity = 0; setTimeout(function () { ui0.ld.style.display = 'none' }, 450) }, 30);
     var earthPos = [0, 0, 0];
     runLoop(eng, ui0, function (dt, t) {
       var gl = eng.gl, k, d;
-      if (!paused) { for (k = 1; k < PD.length; k++) angs[k] += dt * ts * 9 / Math.pow(PD[k].a, 1.5); mo += dt * ts * .9; T += dt * ts }
+      if (!paused) { for (k = 1; k < PD.length; k++) if (k !== sel) angs[k] += dt * ts * 9 / Math.pow(PD[k].a, 1.5); mo += dt * ts * .9; T += dt * ts }
       for (k = 0; k < PD.length; k++) pos[k] = ppos(k);
       earthPos = pos[3]; moon = [earthPos[0] + Math.cos(mo) * 3.1, Math.sin(mo) * .28, earthPos[2] + Math.sin(mo) * 3.1];
-      if (sel >= 0) { var tp = sel === 0 ? [0, 0, 0] : pos[sel]; cam.tx += (tp[0] - cam.tx) * .1; cam.ty += (tp[1] - cam.ty) * .1; cam.tz += (tp[2] - cam.tz) * .1; var want = Math.max(PD[sel].r * (PD[sel].ring ? 5.2 : 3.6), 5); if (cam.fly !== sel) { cam.fly = sel; cam.flying = true } if (cam.flying) { cam.dist += (want - cam.dist) * .08; if (sel > 0) { var wy = Math.atan2(-tp[0], -tp[2]) + .55, dy = wy - cam.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); cam.yaw += dy * .06; cam.pitch += (.28 - cam.pitch) * .05 } if (Math.abs(cam.dist - want) < .3) cam.flying = false } }
+      if (sel >= 0) { var tp = sel === 0 ? [0, 0, 0] : pos[sel]; cam.tx += (tp[0] - cam.tx) * .1; cam.ty += (tp[1] - cam.ty) * .1; cam.tz += (tp[2] - cam.tz) * .1; var want = Math.max(PD[sel].r * (PD[sel].ring ? 7.2 : 3.8), 5); if (cam.fly !== sel) { cam.fly = sel; cam.flying = true } if (cam.flying) { cam.dist += (want - cam.dist) * .08; if (sel > 0) { var wy = Math.atan2(-tp[0], -tp[2]) + .55, dy = wy - cam.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); cam.yaw += dy * .06; cam.pitch += (.28 - cam.pitch) * .05 } if (Math.abs(cam.dist - want) < .3) cam.flying = false } }
       else { cam.tx *= .9; cam.ty *= .9; cam.tz *= .9; cam.fly = -1 }
       eng.camera(cam); eng.resize();
       gl.clearColor(.01, .012, .03, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       eng.drawBg(t);
       /* orbits */
-      eng.mode('alpha'); for (k = 1; k < PD.length; k++) { d = PD[k]; var rgb = d.col, a = k === sel ? .6 : .2; eng.drawCircle(model([0, 0, 0], d.a, 0, 0), hexA(rgb, a)) }
+      eng.mode('alpha'); if (sel < 0) for (k = 1; k < PD.length; k++) { d = PD[k]; var rgb = d.col, a = k === sel ? .6 : .2; eng.drawCircle(model([0, 0, 0], d.a, 0, 0), hexA(rgb, a)) }
       /* bodies */
       eng.mode('opaque'); var e = eng.eye, oct = clamp(5 + Math.log(95 / Math.max(cam.dist, 6)) * 1.6, 5, 8);
       eng.use('pl'); eng.U('uVP', eng.VP); eng.U('uCam', e[0], e[1], e[2]); eng.U('uSun', 0, 0, 0);
       /* sun */
-      eng.U('uType', 7); eng.U('uTime', t); eng.drawSphere('pl', model([0, 0, 0], PD[0].r, t * .05, 0));
-      for (k = 1; k < PD.length; k++) { d = PD[k]; if (d.type === 9) continue; setPlanetU(eng, d, t, oct); eng.drawSphere('pl', model(pos[k], d.r, t * d.spin * .3, d.tilt)) }
-      setPlanetU(eng, { type: 0, c1: [.5, .48, .46], c2: [.3, .29, .28] }, t, oct); eng.drawSphere('pl', model(moon, .46, mo, 0));
-      eng.use('earth'); eng.U('uVP', eng.VP); eng.U('uCam', e[0], e[1], e[2]); eng.U('uSun', 0, 0, 0); eng.U('uTime', t); eng.U('uOct', clamp(oct - 1, 4, 7)); eng.drawSphere('earth', model(pos[3], PD[3].r, t * .27, PD[3].tilt));
+      if (sel < 0 || sel === 0) { eng.U('uType', 7); eng.U('uTime', t); eng.drawSphere('pl', model([0, 0, 0], PD[0].r, t * .05, 0)) }
+      for (k = 1; k < PD.length; k++) { d = PD[k]; if (d.type === 9 || (sel >= 0 && k !== sel)) continue; setPlanetU(eng, d, t, oct); eng.drawSphere('pl', model(pos[k], d.r, t * d.spin * .3, d.tilt)) }
+      if (sel < 0 || sel === 3) { setPlanetU(eng, { type: 0, c1: [.5, .48, .46], c2: [.3, .29, .28] }, t, oct); eng.drawSphere('pl', model(moon, .46, mo, 0)) }
+      if (sel < 0 || sel === 3) { eng.use('earth'); eng.U('uVP', eng.VP); eng.U('uCam', e[0], e[1], e[2]); eng.U('uSun', 0, 0, 0); eng.U('uTime', t); eng.U('uOct', clamp(oct - 1, 4, 7)); eng.drawSphere('earth', model(pos[3], PD[3].r, t * .27, PD[3].tilt)) }
       /* saturn rings */
-      eng.mode('alpha'); var s6 = PD[6]; gl.disable(gl.CULL_FACE); eng.use('ring'); eng.U('uVP', eng.VP); eng.U('uSun', 0, 0, 0); eng.U('uPC', pos[6][0], pos[6][1], pos[6][2]); eng.U('uPR', s6.r); eng.U('uCam', e[0], e[1], e[2]);
-      eng.U('uM', model(pos[6], s6.r, 0, s6.tilt)); eng.attr('aP', 3, eng.ring.vb); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, eng.ring.ib); gl.drawElements(gl.TRIANGLES, eng.ring.n, gl.UNSIGNED_SHORT, 0);
+      if (sel < 0 || sel === 6) { eng.mode('alpha'); var s6 = PD[6]; gl.disable(gl.CULL_FACE); eng.use('ring'); eng.U('uVP', eng.VP); eng.U('uSun', 0, 0, 0); eng.U('uPC', pos[6][0], pos[6][1], pos[6][2]); eng.U('uPR', s6.r); eng.U('uCam', e[0], e[1], e[2]);
+      eng.U('uM', model(pos[6], s6.r, 0, s6.tilt)); eng.attr('aP', 3, eng.ring.vb); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, eng.ring.ib); gl.drawElements(gl.TRIANGLES, eng.ring.n, gl.UNSIGNED_SHORT, 0) }
       /* sun glow */
-      eng.mode('add'); eng.drawSprite([0, 0, 0], 26, [1, .62, .15, .55], 2.2, .0, t); eng.drawSprite([0, 0, 0], 11, [1, .85, .5, .75], 1.6, 0, t); eng.drawSprite([0, 0, 0], 60, [1, .4, .08, .09], 1.2, .6, t);
+      if (sel < 0 || sel === 0) { eng.mode('add'); eng.drawSprite([0, 0, 0], 26, [1, .62, .15, .55], 2.2, .0, t); eng.drawSprite([0, 0, 0], 11, [1, .85, .5, .75], 1.6, 0, t); eng.drawSprite([0, 0, 0], 60, [1, .4, .08, .09], 1.2, .6, t) }
       /* labels */
-      for (k = 0; k < PD.length; k++) { var sp = eng.project(pos[k]); var l = lbl[k]; if (!sp || !labels && k !== sel) { l.style.display = 'none'; continue } var rpx = PD[k].r / sp[2] * (eng.cv.clientHeight / 2) / Math.tan(eng.fov / 2); l.style.display = ''; l.style.left = sp[0] + 'px'; l.style.top = (sp[1] + Math.max(rpx, 4) * (PD[k].ring ? 2 : 1) + 4) + 'px'; l.style.opacity = k === sel ? 1 : .8; l.style.color = k === sel ? PD[k].col : '#fff'; l.style.fontSize = k === sel ? '13px' : '11px' }
+      for (k = 0; k < PD.length; k++) { var sp = eng.project(pos[k]); var l = lbl[k]; if (!sp || (sel >= 0 && k !== sel) || !labels && k !== sel) { l.style.display = 'none'; continue } var rpx = PD[k].r / sp[2] * (eng.cv.clientHeight / 2) / Math.tan(eng.fov / 2); l.style.display = ''; l.style.left = sp[0] + 'px'; l.style.top = (sp[1] + Math.max(rpx, 4) * (PD[k].ring ? 2 : 1) + 4) + 'px'; l.style.opacity = k === sel ? 1 : .8; l.style.color = k === sel ? PD[k].col : '#fff'; l.style.fontSize = k === sel ? '13px' : '11px' }
     });
   };
   function hexA(h, a) { var n = parseInt(h.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255, a] }
