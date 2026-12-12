@@ -378,5 +378,225 @@ function __exitGuard(){if(__ex){__ex=0;try{window.close()}catch(e){}history.back
 try{history.pushState({g:1},'')}catch(e){}
 window.addEventListener('popstate',function(){var sd=document.getElementById('side');if(sd&&sd.classList.contains('on')){document.getElementById('scrim').click();try{history.pushState({g:1},'')}catch(e){}return}if(window.scrollY>window.innerHeight*0.5){try{history.pushState({g:1},'')}catch(e){}window.scrollTo({top:0,behavior:'smooth'});return}__exitGuard()})})();</script>
 <script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a||e.defaultPrevented)return;var h=a.getAttribute('href');if(h.length<2&&h!=='#')return;e.preventDefault();var t=h==='#'?null:document.getElementById(h.slice(1));if(t)t.scrollIntoView({behavior:'smooth'});else window.scrollTo({top:0,behavior:'smooth'})});</script>
+<script>
+;(function () {
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return;
+
+  var siriBtn = document.createElement('button');
+  siriBtn.id = 'palfab';
+  siriBtn.type = 'button';
+  siriBtn.title = 'Toggle "Hey Pal" Instant Voice Navigator';
+  siriBtn.setAttribute('aria-label', 'Toggle Hey Pal Voice Navigator');
+  siriBtn.style.cssText = 'position:fixed;right:14px;bottom:calc(24px + env(safe-area-inset-bottom));z-index:9990;width:48px;height:48px;border-radius:50%;border:1px solid rgba(125,211,252,0.45);background:radial-gradient(circle at 30% 30%,#1e293b,#0f172a 70%);box-shadow:0 6px 20px rgba(0,0,0,0.45);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:20px;color:#94a3b8;transition:all .15s ease';
+  siriBtn.innerHTML = '✦';
+  document.body.appendChild(siriBtn);
+
+  var siriBar = document.createElement('div');
+  siriBar.style.cssText = 'display:none;position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9995;width:min(92vw,420px);padding:12px 16px;border-radius:28px;background:rgba(10,15,30,0.94);backdrop-filter:blur(14px);border:1px solid rgba(125,211,252,0.35);box-shadow:0 12px 40px rgba(0,0,0,0.6);color:#f8fafc;align-items:center;gap:12px;box-sizing:border-box';
+  siriBar.innerHTML =
+    '<div style="width:32px;height:32px;border-radius:50%;flex-shrink:0;background:radial-gradient(circle at 30% 30%,#fff,#38bdf8,#a855f7);box-shadow:0 0 14px #38bdf8;animation:nxPulse .9s infinite alternate"></div>' +
+    '<div style="flex:1;min-width:0">' +
+      '<div id="nxSiriLabel" style="font-size:10px;color:#7dd3fc;font-weight:700;letter-spacing:.5px">PAL READY</div>' +
+      '<div id="nxSiriText" style="font-size:14px;color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Say "Hey Pal" + section…</div>' +
+    '</div>' +
+    '<button id="nxSiriClose" type="button" style="background:none;border:none;color:#94a3b8;font-size:18px;cursor:pointer;padding:4px 8px">✕</button>';
+  document.body.appendChild(siriBar);
+
+  var st = document.createElement('style');
+  st.textContent = '@keyframes nxPulse{from{transform:scale(.92)}to{transform:scale(1.08)}}.nx-siri-flash{outline:2px solid #38bdf8 !important;box-shadow:0 0 20px rgba(56,189,248,0.6) !important}';
+  document.head.appendChild(st);
+
+  var siriText = siriBar.querySelector('#nxSiriText');
+  var siriLabel = siriBar.querySelector('#nxSiriLabel');
+  var siriClose = siriBar.querySelector('#nxSiriClose');
+
+  var wakeEnabled = false, awake = false, isRunning = false, handledInTurn = false, awakeTimer = null;
+
+  function setOrbVisual(on) {
+    siriBtn.style.background = on
+      ? 'radial-gradient(circle at 30% 30%,#e0f2fe,#38bdf8 45%,#a855f7 85%)'
+      : 'radial-gradient(circle at 30% 30%,#1e293b,#0f172a 70%)';
+    siriBtn.style.boxShadow = on ? '0 6px 24px rgba(56,189,248,0.55)' : '0 6px 20px rgba(0,0,0,0.45)';
+    siriBtn.style.color = on ? '#fff' : '#94a3b8';
+  }
+
+  function instantJump(el) {
+    if (!el) return;
+    el.scrollIntoView({ behavior: 'auto', block: 'center' });
+    el.classList.add('nx-siri-flash');
+    setTimeout(function () { el.classList.remove('nx-siri-flash'); }, 900);
+  }
+
+  function tryNavigateNow(raw) {
+    var cmd = raw.toLowerCase().trim();
+    var target = cmd
+      .replace(/^(hey\s+|hi\s+|ok\s+|okay\s+)?(pal|paul)[,\s]*/i, '')
+      .replace(/^(please\s+)?(go to|open|show me|show|navigate to|take me to|scroll to|find|click|switch to|go)\s+/i, '')
+      .replace(/\s+(section|sub\s*section|subsection|page|tab|screen)$/i, '')
+      .trim();
+
+    if (target.length < 2) return false;
+
+    if (target === 'top' || target === 'up') { window.scrollTo(0, 0); return 'Top'; }
+    if (target === 'bottom' || target === 'down') { window.scrollTo(0, document.body.scrollHeight); return 'Bottom'; }
+    if (target === 'back') { window.history.back(); return 'Back'; }
+
+    var pageRoutes = {
+      'home': 'index.html',
+      'nexora': 'nexora.html',
+      'eduverse': 'eduverse.html',
+      'games': 'games.html',
+      'kingdom defense': 'kingdom-defense.html',
+      'tools': 'tools.html',
+      'updates': 'updates.html'
+    };
+
+    for (var pageKey in pageRoutes) {
+      if (target === pageKey || target.indexOf(pageKey) !== -1) {
+        var dest = pageRoutes[pageKey];
+        if (!window.location.pathname.endsWith(dest)) {
+          window.location.href = dest;
+          return pageKey;
+        }
+      }
+    }
+
+    var candidates = document.querySelectorAll('button, a, [role="button"], .card, section, h1, h2, h3, h4, [id], [data-section]');
+    var exactEl = null, partialEl = null;
+
+    for (var i = 0; i < candidates.length; i++) {
+      var el = candidates[i];
+      if (siriBar.contains(el) || el === siriBtn || el.offsetParent === null) continue;
+      var text = (el.getAttribute('aria-label') || el.dataset.section || el.id || el.textContent || '').toLowerCase().trim();
+      if (!text || text.length > 70) continue;
+
+      if (text === target) { exactEl = el; break; }
+      if (!partialEl && target.length >= 3 && text.indexOf(target) !== -1) partialEl = el;
+    }
+
+    var match = exactEl || partialEl;
+    if (match) {
+      if (match.tagName === 'BUTTON' || match.tagName === 'A' || match.onclick || match.getAttribute('role') === 'button') {
+        match.click();
+      } else {
+        instantJump(match);
+      }
+      return (match.getAttribute('aria-label') || match.textContent || target).trim().slice(0, 30);
+    }
+
+    return false;
+  }
+
+  var rec = new SR();
+  rec.continuous = false;
+  rec.interimResults = true;
+
+  function startPalListener() {
+    if (!wakeEnabled || isRunning) return;
+    rec.lang = (typeof J === 'function' && J('ail', 'en') === 'ml') ? 'ml-IN' : 'en-IN';
+    try { rec.start(); } catch (err) {}
+  }
+
+  function finishTurn(label) {
+    handledInTurn = true;
+    awake = false;
+    clearTimeout(awakeTimer);
+    siriBar.style.display = 'flex';
+    siriLabel.textContent = 'DONE';
+    siriText.textContent = label;
+    try { rec.abort(); } catch (err) {}
+    setTimeout(function () {
+      if (!awake) siriBar.style.display = 'none';
+    }, 650);
+  }
+
+  rec.onstart = function () { isRunning = true; handledInTurn = false; };
+
+  rec.onresult = function (e) {
+    if (handledInTurn) return;
+    var transcript = '';
+    for (var i = 0; i < e.results.length; i++) transcript += e.results[i][0].transcript;
+    var lower = transcript.toLowerCase().trim();
+    var isFinal = e.results[e.results.length - 1].isFinal;
+    var wakeRegex = /\b(hey|hi|ok|okay)\s+(pal|paul)\b/i;
+
+    if (wakeRegex.test(lower)) {
+      var afterWake = lower.replace(/^.*?\b(hey|hi|ok|okay)\s+(pal|paul)\b[,\s]*/i, '').trim();
+      if (!awake) {
+        awake = true;
+        clearTimeout(awakeTimer);
+        siriBar.style.display = 'flex';
+        siriLabel.textContent = 'LISTENING…';
+        awakeTimer = setTimeout(function () { awake = false; siriBar.style.display = 'none'; }, 5000);
+      }
+      siriText.textContent = afterWake || 'Go ahead…';
+
+      if (afterWake) {
+        var hit = tryNavigateNow(afterWake);
+        if (hit) { finishTurn(hit); return; }
+      }
+    } else if (awake) {
+      siriText.textContent = transcript;
+      var hit2 = tryNavigateNow(lower);
+      if (hit2) { finishTurn(hit2); return; }
+    }
+
+    if (isFinal && awake && !handledInTurn) {
+      siriLabel.textContent = 'NOT FOUND';
+      setTimeout(function () { awake = false; siriBar.style.display = 'none'; }, 800);
+    }
+  };
+
+  rec.onerror = function (e) {
+    isRunning = false;
+    if (e.error === 'not-allowed') { wakeEnabled = false; setOrbVisual(false); return; }
+    if (wakeEnabled) setTimeout(startPalListener, 50);
+  };
+
+  rec.onend = function () {
+    isRunning = false;
+    if (wakeEnabled) setTimeout(startPalListener, 30);
+  };
+
+  function enablePalMode(showBanner) {
+    if (wakeEnabled) return;
+    wakeEnabled = true;
+    sessionStorage.setItem('nx_pal_on', '1');
+    setOrbVisual(true);
+    if (showBanner) {
+      siriBar.style.display = 'flex';
+      siriLabel.textContent = 'PAL ACTIVE';
+      siriText.textContent = 'Say "Hey Pal" + section…';
+      setTimeout(function () { if (!awake) siriBar.style.display = 'none'; }, 1000);
+    }
+    startPalListener();
+  }
+
+  function disablePalMode() {
+    wakeEnabled = false;
+    awake = false;
+    sessionStorage.setItem('nx_pal_on', '0');
+    clearTimeout(awakeTimer);
+    setOrbVisual(false);
+    try { rec.abort(); } catch (err) {}
+    siriBar.style.display = 'none';
+  }
+
+  siriBtn.onclick = function (e) { e.stopPropagation(); if (wakeEnabled) disablePalMode(); else enablePalMode(true); };
+  siriClose.onclick = function (e) { e.stopPropagation(); awake = false; clearTimeout(awakeTimer); siriBar.style.display = 'none'; };
+
+  if (sessionStorage.getItem('nx_pal_on') !== '0') {
+    var autoArm = function () {
+      document.removeEventListener('pointerdown', autoArm, true);
+      document.removeEventListener('keydown', autoArm, true);
+      enablePalMode(false);
+    };
+    document.addEventListener('pointerdown', autoArm, true);
+    document.addEventListener('keydown', autoArm, true);
+    try { enablePalMode(false); } catch (err) {}
+  }
+})();
+</script>
 </body>
 </html>
