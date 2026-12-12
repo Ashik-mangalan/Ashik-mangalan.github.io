@@ -539,4 +539,63 @@ window.addEventListener('popstate',function(){var sd=document.getElementById('si
     } else if (awake) {
       siriText.textContent = transcript;
       var hit2 = tryNavigateNow(lower);
-      if (hit2) { finishTurn(hit2); return
+      if (hit2) { finishTurn(hit2); return; }
+    }
+
+    if (isFinal && awake && !handledInTurn) {
+      siriLabel.textContent = 'NOT FOUND';
+      setTimeout(function () { awake = false; siriBar.style.display = 'none'; }, 800);
+    }
+  };
+
+  rec.onerror = function (e) {
+    isRunning = false;
+    if (e.error === 'not-allowed') { wakeEnabled = false; setOrbVisual(false); return; }
+    if (wakeEnabled) setTimeout(startPalListener, 50);
+  };
+
+  rec.onend = function () {
+    isRunning = false;
+    if (wakeEnabled) setTimeout(startPalListener, 30);
+  };
+
+  function enablePalMode(showBanner) {
+    if (wakeEnabled) return;
+    wakeEnabled = true;
+    sessionStorage.setItem('nx_pal_on', '1');
+    setOrbVisual(true);
+    if (showBanner) {
+      siriBar.style.display = 'flex';
+      siriLabel.textContent = 'PAL ACTIVE';
+      siriText.textContent = 'Say "Hey Pal" + section…';
+      setTimeout(function () { if (!awake) siriBar.style.display = 'none'; }, 1000);
+    }
+    startPalListener();
+  }
+
+  function disablePalMode() {
+    wakeEnabled = false;
+    awake = false;
+    sessionStorage.setItem('nx_pal_on', '0');
+    clearTimeout(awakeTimer);
+    setOrbVisual(false);
+    try { rec.abort(); } catch (err) {}
+    siriBar.style.display = 'none';
+  }
+
+  siriBtn.onclick = function (e) { e.stopPropagation(); if (wakeEnabled) disablePalMode(); else enablePalMode(true); };
+  siriClose.onclick = function (e) { e.stopPropagation(); awake = false; clearTimeout(awakeTimer); siriBar.style.display = 'none'; };
+
+  if (sessionStorage.getItem('nx_pal_on') !== '0') {
+    var autoArm = function () {
+      document.removeEventListener('pointerdown', autoArm, true);
+      document.removeEventListener('keydown', autoArm, true);
+      enablePalMode(false);
+    };
+    document.addEventListener('pointerdown', autoArm, true);
+    document.addEventListener('keydown', autoArm, true);
+    try { enablePalMode(false); } catch (err) {}
+  }
+})();
+</script>
+</body></html>
