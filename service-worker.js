@@ -1,6 +1,6 @@
 // Anvix offline support: pages, games and icons are saved on first visit and work without internet.
-const CACHE = 'manux-v150';
-const FILES = ['./', './index.html', './games.html', './manifest.json', './icon-192.png?v=7', './icon-512.png?v=7', './me.jpg','./updates.html','./kingdom-defense.html','./qr.html','./tools.html','./nexora.html','./nexora.jpg','./404.html','./nexora-config.js','./nexora-more.js','./nexora-ref.js','./og-image.jpg','./slide.css','./slide.js','./max-orb.webp'];
+const CACHE = 'manux-v151';
+const FILES = ['./', './index.html', './games.html', './manifest.json', './icon-192.png?v=7', './icon-512.png?v=7', './me.jpg','./updates.html','./kingdom-defense.html','./qr.html','./tools.html','./nexora.html','./nexora.jpg','./404.html','./nexora-config.js','./nexora-more.js','./nexora-ref.js','./og-image.jpg','./slide.css','./slide.js','./max-orb.webp','./nexora-3d.js'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
