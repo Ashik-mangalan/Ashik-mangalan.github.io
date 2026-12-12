@@ -349,7 +349,7 @@
     var ID = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], ID2 = new Float32Array(ID);
     runLoop(eng, ui0, function (dt, t) {
       var gl = eng.gl, d, i, e;
-      if (!paused) { for (i = 1; i < PD.length; i++) if (i !== sel && PD[i].kind !== 'belt' && PD[i].kind !== 'oort') angs[i] += dt * ts * speed(i); T += dt * ts }
+      if (!paused) { for (i = 1; i < PD.length; i++) { var kd = PD[i].kind; if (kd === 'belt' || kd === 'oort') continue; if (sel >= 0) { if (kd !== 'moon' || i === sel || PD[i].par !== sel) continue } angs[i] += dt * ts * speed(i) } if (sel < 0) T += dt * ts }
       for (i = 0; i < PD.length; i++) pos[i] = ppos(i);
       if (sel >= 0) {
         var tp = pos[sel]; cam.tx += (tp[0] - cam.tx) * .1; cam.ty += (tp[1] - cam.ty) * .1; cam.tz += (tp[2] - cam.tz) * .1;
