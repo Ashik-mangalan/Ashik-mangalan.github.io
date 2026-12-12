@@ -2,7 +2,7 @@
   "name": "Manux – Ashik Mangalan",
   "short_name": "Manux",
   "description": "Personal website of Ashik Mangalan with 69 free games.",
-  "id": "./index.html",
+  "id": "/?app=manux",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
