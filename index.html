@@ -576,7 +576,7 @@ window.addEventListener('popstate',function(){var sd=document.getElementById('si
         siriLabel.textContent = 'LISTENING…';
       }
       clearTimeout(awakeTimer);
-      awakeTimer = setTimeout(function () { awake = false; siriBar.style.display = 'none'; }, 5000);
+      awakeTimer = setTimeout(function () { awake = false; siriBar.style.display = 'none'; }, 10000);
       siriText.textContent = afterWake || 'Go ahead…';
 
       if (afterWake && canAct(afterWake, isFinal)) {
@@ -585,7 +585,7 @@ window.addEventListener('popstate',function(){var sd=document.getElementById('si
       }
     }
 
-    if (isFinal && awake && !handledInTurn) {
+    if (isFinal && awake && !handledInTurn && afterWake) {
       siriLabel.textContent = 'NOT FOUND';
       siriText.textContent = lower;
       setTimeout(function () { awake = false; siriBar.style.display = 'none'; }, 1800);
