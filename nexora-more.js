@@ -776,7 +776,7 @@
     function go2() { window.NXREF_UI(box); }
     if (window.NXREF_UI) return go2();
     box.appendChild(E('p', 'mu', 'Loading…'));
-    var s = document.createElement('script'); s.src = 'nexora-ref.js?v=1'; s.onload = function () { box.innerHTML = ''; go2(); };
+    var s = document.createElement('script'); s.src = 'nexora-ref.js?v=2'; s.onload = function () { box.innerHTML = ''; go2(); };
     s.onerror = function () { box.innerHTML = '<div class="card"><p>Could not load the reference. It needs an internet connection the first time.</p></div>'; }; document.head.appendChild(s);
   });
 
