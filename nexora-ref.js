@@ -12,7 +12,7 @@
     if (state[t] === 'ok' || state[t] === 'err') return cb && cb();
     if (state[t] === 'loading') { listeners.push([t, cb]); return; }
     state[t] = 'loading'; listeners.push([t, cb]);
-    var s = document.createElement('script'); s.src = 'ref/' + t + '.js?v=' + (window.NXREF_V || 4);
+    var s = document.createElement('script'); s.src = 'ref/' + t + '.js?v=' + (window.NXREF_V || 5);
     function done(ok) { state[t] = ok ? 'ok' : 'err'; if (ok && D[t]) D[t].forEach(function (x) { x.__t = t; }); listeners = listeners.filter(function (l) { if (l[0] === t) { l[1] && l[1](); return false; } return true; }); }
     s.onload = function () { done(true); }; s.onerror = function () { done(false); }; document.head.appendChild(s);
   }
