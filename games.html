@@ -10681,7 +10681,9 @@ musLabel(); sndLabel(); renderHub();
       inp.addEventListener('input', function () { q = inp.value.trim().toLowerCase(); var p = inp.selectionStart; renderHub(); var n = $('hq').firstChild; n.focus(); try { n.setSelectionRange(p, p); } catch (e) { } });
       var fb = document.createElement('button'); fb.className = 'btn small'; fb.type = 'button'; fb.id = 'hfv';
       fb.addEventListener('click', function () { favOnly = !favOnly; renderHub(); });
-      box.appendChild(inp); box.appendChild(fb); tb.parentNode.insertBefore(box, tb);
+      var rb = document.createElement('button'); rb.className = 'btn small'; rb.type = 'button'; rb.id = 'hrnd'; rb.textContent = '🎲'; rb.setAttribute('aria-label', 'Random game');
+      rb.addEventListener('click', function () { var g = GAMES[Math.floor(Math.random() * GAMES.length)]; Snd.fx('tap'); openGame(g); });
+      box.appendChild(inp); box.appendChild(fb); box.appendChild(rb); tb.parentNode.insertBefore(box, tb);
     }
     $('hfv').textContent = favOnly ? '★ Favs' : '☆ Favs'; if (favOnly) $('hfv').style.background = '#ffd23f33';
     else $('hfv').style.background = '';
