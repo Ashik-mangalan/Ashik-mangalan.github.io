@@ -10436,6 +10436,87 @@ NEWGAMES.push({
 })();
 
 
+/* ng_f.js : Kerala Rush - 3 lane endless runner */
+(function () {
+  function gf_rush(stage, ui) {
+    var W = 320, H = 520, HZ = 150, PY = 440, LW = 92, cv = mkCv(stage, W, H), c = cv.getContext('2d');
+    cv.style.touchAction = 'none';
+    var S, best = store('gf_rush') || 0, coinsAll = store('gf_rush_c') || 0, sx = 0, sy = 0, down = false;
+    function proj(dist) { return 1 / (1 + dist * .085); }
+    function reset() { S = { mode: 'ready', lane: 1, vl: 1, jy: 0, jv: 0, slide: 0, dist: 0, spd: 11, coins: 0, obs: [], pk: [], nextAt: 30, t: 0, dead: 0, trees: [], shake: 0 }; for (var i = 0; i < 8; i++) S.trees.push({ d: i * 9, side: i % 2 ? 1 : -1, e: i % 3 }); lab(); }
+    function lab() { ui.score(Math.floor(S.dist) + ' m · 🪙 ' + S.coins + ' · Best ' + best); }
+    function spawn() {
+      var d = S.nextAt, r = Math.random(), lane = Math.floor(Math.random() * 3);
+      if (r < .3) S.obs.push({ d: d, lane: lane, k: 'block', e: Math.random() < .5 ? '🛺' : '🚌' });
+      else if (r < .55) S.obs.push({ d: d, lane: lane, k: 'low', e: '🚧' });
+      else if (r < .75) S.obs.push({ d: d, lane: lane, k: 'high', e: '🪧' });
+      else if (r < .88) { for (var l = 0; l < 3; l++) if (l !== lane) S.obs.push({ d: d, lane: l, k: 'block', e: '🛺' }); }
+      for (var i = 0; i < 5; i++) if (Math.random() < .8) S.pk.push({ d: d - 6 + i * 2.2 + 8, lane: (lane + 1 + Math.floor(Math.random() * 2)) % 3, got: false });
+      S.nextAt += 14 + Math.random() * 10 - Math.min(5, S.dist / 400);
+    }
+    function act(a) {
+      if (S.mode === 'over') { if (S.dead > .5) { reset(); } return; }
+      if (S.mode === 'ready') { S.mode = 'play'; }
+      if (a === 'L' && S.lane > 0) { S.lane--; Snd.fx('move'); }
+      else if (a === 'R' && S.lane < 2) { S.lane++; Snd.fx('move'); }
+      else if (a === 'U' && S.jy === 0) { S.jv = 9.5; S.slide = 0; Snd.fx('hop'); }
+      else if (a === 'D') { S.slide = .6; if (S.jy > 0) S.jv = -14; Snd.fx('tick'); }
+    }
+    cv.addEventListener('pointerdown', function (e) { e.preventDefault(); sx = e.clientX; sy = e.clientY; down = true; });
+    cv.addEventListener('pointerup', function (e) {
+      if (!down) return; down = false; var dx = e.clientX - sx, dy = e.clientY - sy;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) { act(S.mode === 'over' ? 'x' : 'U'); return; }
+      act(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'R' : 'L') : (dy > 0 ? 'D' : 'U'));
+    });
+    var kd = function (e) { var m = { ArrowUp: 'U', ArrowDown: 'D', ArrowLeft: 'L', ArrowRight: 'R', ' ': 'U' }[e.key]; if (m) { e.preventDefault(); act(m); } };
+    document.addEventListener('keydown', kd);
+    function die() {
+      S.mode = 'over'; S.dead = 0; S.shake = .4; Snd.fx('bad'); var sc = Math.floor(S.dist) + S.coins * 10;
+      S.final = sc; S.newBest = sc > best; if (sc > best) { best = sc; put('gf_rush', best); } coinsAll += S.coins; put('gf_rush_c', coinsAll); if (sc > 0) lbAdd('gf_rush', sc); lab();
+    }
+    function laneX(l, s) { return W / 2 + (l - 1) * LW * s; }
+    function drawObj(e, lane, dist, size, up) { var s = proj(dist); if (s < .12) return; c.font = Math.floor(size * s) + 'px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; var y = HZ + (PY - HZ) * s - (up || 0) * s * 26; c.fillText(e, laneX(lane, s), y); }
+    var stop = loopFn(function (dt) {
+      if (dt > .05) dt = .05; S.t += dt;
+      if (S.mode === 'play') {
+        S.spd = Math.min(26, 11 + S.dist / 90); var mv = S.spd * dt; S.dist += mv; S.vl += (S.lane - S.vl) * Math.min(1, dt * 14);
+        if (S.jy > 0 || S.jv > 0) { S.jy += S.jv * dt; S.jv -= 30 * dt; if (S.jy <= 0) { S.jy = 0; S.jv = 0; } }
+        if (S.slide > 0) S.slide -= dt;
+        S.obs.forEach(function (o) { o.d -= mv; }); S.pk.forEach(function (p) { p.d -= mv; }); S.nextAt -= mv; S.trees.forEach(function (t) { t.d -= mv * .8; if (t.d < -2) t.d += 72; });
+        if (S.nextAt < 70 && S.obs.length < 14) spawn();
+        S.obs = S.obs.filter(function (o) { return o.d > -3; }); S.pk = S.pk.filter(function (p) { return p.d > -3 && !p.got; });
+        S.pk.forEach(function (p) { if (!p.got && p.lane === S.lane && p.d < 1 && p.d > -1.4 && S.jy < 2.4) { p.got = true; S.coins++; Snd.fx('coin'); lab(); } });
+        S.obs.forEach(function (o) {
+          if (o.lane !== S.lane || o.d > .9 || o.d < -.9 || S.mode !== 'play') return;
+          if (o.k === 'block' || (o.k === 'low' && S.jy < 1.6) || (o.k === 'high' && S.slide <= 0 && S.jy < 6)) die();
+        });
+        if (Math.floor(S.dist) % 10 === 0) lab();
+      } else if (S.mode === 'over') { S.dead += dt; if (S.shake > 0) S.shake -= dt; }
+      c.save(); if (S.shake > 0) c.translate((Math.random() - .5) * 8, (Math.random() - .5) * 8);
+      var g = c.createLinearGradient(0, 0, 0, HZ); g.addColorStop(0, '#ff9a5a'); g.addColorStop(1, '#ffd9a0'); c.fillStyle = g; c.fillRect(0, 0, W, HZ);
+      c.fillStyle = '#fff3'; c.beginPath(); c.arc(W * .75, HZ - 40, 28, 0, 6.3); c.fill();
+      c.fillStyle = '#2f7d4a'; c.fillRect(0, HZ, W, H - HZ);
+      c.fillStyle = '#3a3f4f'; c.beginPath(); c.moveTo(W / 2 - 14, HZ); c.lineTo(W / 2 + 14, HZ); c.lineTo(W / 2 + LW * 1.55 * 1.7, PY + 60); c.lineTo(W / 2 - LW * 1.55 * 1.7, PY + 60); c.fill();
+      c.fillStyle = '#e8e8e8';
+      for (var k = 0; k < 14; k++) { var d = ((k * 6 - S.dist) % 84 + 84) % 84; var s = proj(d), s2 = proj(d + 2.5); [-.5, .5].forEach(function (o) { c.beginPath(); c.moveTo(W / 2 + o * LW * 2 * s - 1.5 * s, HZ + (PY - HZ) * s); c.lineTo(W / 2 + o * LW * 2 * s2 + 1.5 * s2, HZ + (PY - HZ) * s2); c.lineTo(W / 2 + o * LW * 2 * s2 - 1.5 * s2, HZ + (PY - HZ) * s2); c.lineTo(W / 2 + o * LW * 2 * s - 1.5 * s, HZ + (PY - HZ) * s); c.fill(); }); }
+      var items = [];
+      S.trees.forEach(function (t) { if (t.d > 0) items.push({ d: t.d, f: function () { var s = proj(t.d); c.font = Math.floor(70 * s) + 'px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'bottom'; c.fillText(['🌴', '🥥', '🏠'][t.e], W / 2 + t.side * (W * .6) * s * 1.35, HZ + (PY - HZ) * s + 4); } }); });
+      S.obs.forEach(function (o) { if (o.d > 0) items.push({ d: o.d, f: function () { drawObj(o.e, o.lane, o.d, o.k === 'block' ? 66 : 54, o.k === 'high' ? 1.5 : 0); } }); });
+      S.pk.forEach(function (p) { if (p.d > 0) items.push({ d: p.d, f: function () { drawObj('🪙', p.lane, p.d, 30, 0); } }); });
+      items.sort(function (a, b) { return b.d - a.d; }); items.forEach(function (i) { i.f(); });
+      var px = laneX(S.vl, 1), py = PY - S.jy * 26; c.fillStyle = '#0005'; c.beginPath(); c.ellipse(px, PY + 18, 22 - S.jy * 2, 7, 0, 0, 6.3); c.fill();
+      c.font = (S.slide > 0 ? 40 : 56) + 'px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(S.mode === 'over' ? '😵' : (S.slide > 0 ? '🛷' : '🏃'), px, py + (S.slide > 0 ? 12 : 0) + Math.sin(S.t * 18) * (S.jy === 0 && S.mode === 'play' ? 2 : 0));
+      if (S.mode === 'ready') { c.fillStyle = '#000a'; c.fillRect(20, 190, W - 40, 100); c.fillStyle = '#fff'; c.font = '700 18px sans-serif'; c.fillText('Swipe ← → to change lane', W / 2, 218); c.fillText('↑ jump 🚧  ↓ slide 🪧', W / 2, 246); c.fillStyle = '#ffd93d'; c.fillText('Tap to start', W / 2, 274); }
+      if (S.mode === 'over') { c.fillStyle = '#000b'; c.fillRect(20, 170, W - 40, 150); c.fillStyle = '#fff'; c.font = '800 24px sans-serif'; c.fillText('Crash!', W / 2, 202); c.font = '600 18px sans-serif'; c.fillText('Score ' + S.final + (S.newBest ? ' · NEW BEST!' : ''), W / 2, 238); c.fillStyle = '#ffd93d'; c.fillText('🪙 ' + S.coins + ' collected · total ' + coinsAll, W / 2, 268); c.fillStyle = '#9ff'; c.fillText('Tap to run again', W / 2, 298); }
+      c.fillStyle = '#fff'; c.font = '800 20px sans-serif'; c.textAlign = 'left'; c.fillText(Math.floor(S.dist) + ' m', 12, 24); c.textAlign = 'right'; c.fillText('🪙 ' + S.coins, W - 12, 24);
+      c.restore();
+    });
+    reset(); return function () { stop(); document.removeEventListener('keydown', kd); };
+  }
+  NEWGAMES.push({ name: 'Kerala Rush', icon: '🏃', ac: '#ff9f43', desc: 'Endless run past autos and buses', cat: 'Arcade', mood: 'play', ml: ['കേരള റഷ്', 'ഓട്ടോയും ബസും ഒഴിഞ്ഞ് ഓടിക്കൊണ്ടേയിരിക്കൂ'], lb: ['gf_rush', '🏃 Kerala Rush', '', 0], start: gf_rush, best: function () { return K.bestText('gf_rush'); } });
+})();
+
+
 var GAMES = [
   { name: 'Ludo', icon: '🎲', ac: '#ff4d6d', desc: '2 or 4 players', start: ludo, best: function () { return 'Wins: ' + wins('ludo'); } },
   { name: 'Chess', icon: '♟️', ac: '#a855f7', desc: 'Beat the computer', start: chess, best: function () { return 'Wins: ' + wins('chess'); } },
