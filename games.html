@@ -10517,6 +10517,153 @@ NEWGAMES.push({
 })();
 
 
+/* ng_x.js : THE 1% ESCAPE - handcrafted puzzle escape game (single-player) */
+(function () {
+  var SK = 'ashix_gx_esc';
+  function load() { try { var o = JSON.parse(localStorage.getItem(SK) || 'null'); if (o && o.stars) return o; } catch (e) { } return { stars: [0, 0, 0, 0, 0], unlocked: 1, endings: [] }; }
+  function save(o) { try { localStorage.setItem(SK, JSON.stringify(o)); } catch (e) { } }
+  var ENDINGS = { time: ['⏳ Out of time', 'The lights died and the doors sealed. Nobody ever found you.'], energy: ['😵 Exhausted', 'Your mind ran dry before the last lock clicked.'], greed: ['💎 The Greedy Escape', 'You got out rich, but you left the others behind. The vault was never really yours.'], free: ['🔓 The 1%', 'You freed everyone. Only one in a hundred walks out together. That is the true ending.'], ash: ['🔥 Ashes', 'You burned the vault. Nothing remains: no proof, no prize, no prison.'], perfect: ['🌟 Flawless Mind', 'Three stars in every room, and you still chose the others. Perfect.'] };
+  var LV = [
+    { n: 'The Study', icon: '🕰', time: 120, bg: ['#2a1a10', '#4a2c18'], intro: 'You wake in a locked study. A clock ticks. Find the way out.',
+      hints: ['Something hangs on the wall. Look behind it.', 'The clock has stopped. Read the time as four digits.', 'The safe code is 0347.'],
+      spots: [
+        { id: 'pic', e: '🖼', l: 'Painting', x: 22, y: 24, on: function (A) { A.say('Behind the frame is a note: "Time stopped. Hours then minutes open the safe."'); A.flag('note'); } },
+        { id: 'clk', e: '🕰', l: 'Clock', x: 76, y: 22, on: function (A) { A.say('The clock froze at 3:47.'); } },
+        { id: 'shelf', e: '📚', l: 'Shelf', x: 50, y: 30, on: function (A) { A.say('Old books. One title: "No Way Out". Nothing useful.'); } },
+        { id: 'safe', e: '🔐', l: 'Safe', x: 16, y: 70, on: function (A) { if (A.has('🗝 Brass key')) return A.say('The safe is empty now.'); A.pad({ t: 'Safe code', k: 'num', len: 4, ans: '0347', ok: function () { A.give('🗝 Brass key'); A.say('Click! Inside: a brass key.'); } }); } },
+        { id: 'dr', e: '🗄', l: 'Drawer', x: 50, y: 72, on: function (A) { if (A.has('💳 Exit card')) return A.say('Empty.'); if (A.has('🗝 Brass key')) { A.use('🗝 Brass key'); A.give('💳 Exit card'); A.say('The key fits. Inside: an exit card.'); } else A.say('Locked. It needs a key.'); } },
+        { id: 'door', e: '🚪', l: 'Door', x: 85, y: 58, on: function (A) { if (A.has('💳 Exit card')) { A.say('The card reader glows green.'); A.win(); } else A.say('A card reader blinks red.'); } }] },
+    { n: 'Server Room', icon: '🖥', time: 110, bg: ['#06202c', '#0c3a4d'], intro: 'Cold air. Machines hum. The door needs a badge and a power sequence.',
+      hints: ['A sticky note has scrambled letters. Shift each letter back by 3.', 'KDOO becomes HALL.', 'The monitor shows the light order: red, blue, green.'],
+      spots: [
+        { id: 'note', e: '📝', l: 'Sticky note', x: 22, y: 70, on: function (A) { A.say('The note says "KDOO". Underneath: "back 3".'); } },
+        { id: 'mon', e: '🖥', l: 'Monitor', x: 22, y: 26, on: function (A) { A.say('The monitor flashes: 🔴 then 🔵 then 🟢. Over and over.'); } },
+        { id: 'term', e: '⌨', l: 'Terminal', x: 55, y: 28, on: function (A) { if (A.has('🪪 Badge')) return A.say('Badge already printed.'); A.pad({ t: 'Password', k: 'text', ans: 'hall', ok: function () { A.give('🪪 Badge'); A.say('Access granted. A badge is printed.'); } }); } },
+        { id: 'panel', e: '🎛', l: 'Power panel', x: 55, y: 72, on: function (A) { if (A.isFlag('power')) return A.say('Power is on.'); A.pad({ t: 'Power sequence', k: 'seq', n: 3, opts: ['🔴', '🔵', '🟢', '🟡'], ans: '🔴🔵🟢', ok: function () { A.flag('power'); A.say('The racks light up. Power restored.'); } }); } },
+        { id: 'door', e: '🚪', l: 'Door', x: 86, y: 58, on: function (A) { if (A.has('🪪 Badge') && A.isFlag('power')) { A.say('The lock disengages.'); A.win(); } else A.say('It needs power and a badge.'); } }] },
+    { n: 'The Library', icon: '📚', time: 110, bg: ['#1c1426', '#2f2044'], intro: 'Silence. Dust. One riddle and one order will free you.',
+      hints: ['The scroll says oldest to newest. Compare the years.', 'Order by year: 1788, 1850, 1912, 1999. Letters D, B, A, C.', 'The riddle answer is a musical instrument.'],
+      spots: [
+        { id: 'scr', e: '📜', l: 'Scroll', x: 78, y: 24, on: function (A) { A.say('"Arrange the books from oldest to newest."'); } },
+        { id: 'sh', e: '📚', l: 'Bookcase', x: 22, y: 32, on: function (A) { if (A.has('🗝 Iron key')) return A.say('The compartment is empty.'); A.pad({ t: 'Books (oldest to newest)', k: 'seq', n: 4, opts: ['A 1912', 'B 1850', 'C 1999', 'D 1788'], ans: 'D 1788B 1850A 1912C 1999', ok: function () { A.give('🗝 Iron key'); A.say('A compartment slides open. An iron key.'); } }); } },
+        { id: 'pi', e: '🎹', l: 'Old piano', x: 28, y: 72, on: function (A) { if (A.isFlag('riddle')) return A.say('The piano is silent now.'); A.pad({ t: 'What has keys but opens no lock?', k: 'text', ans: 'piano', ok: function () { A.flag('riddle'); A.say('The lid lifts and a hidden latch unlocks.'); } }); } },
+        { id: 'can', e: '🕯', l: 'Candle', x: 56, y: 70, on: function (A) { A.say('It burns low. The room feels colder.'); } },
+        { id: 'door', e: '🚪', l: 'Door', x: 86, y: 58, on: function (A) { if (A.has('🗝 Iron key') && A.isFlag('riddle')) { A.say('Two locks open.'); A.win(); } else A.say('Two locks: one needs a key, one is a puzzle latch.'); } }] },
+    { n: 'The Lab', icon: '🧪', time: 100, bg: ['#0f2a1a', '#1b4d30'], intro: 'Chemicals and wires. Solve the maths, then wake the power.',
+      hints: ['The wall equation is 7 × 6 − 5.', 'Lamp rule: A on, B off, C on. C needs A on first.', 'Turn A on, then C on. Leave B off.'],
+      spots: [
+        { id: 'eq', e: '🧮', l: 'Wall maths', x: 50, y: 22, on: function (A) { A.say('Scribbled on the wall: 7 × 6 − 5 = ?'); } },
+        { id: 'rule', e: '📋', l: 'Clipboard', x: 82, y: 28, on: function (A) { A.say('"Lamp lights with A on, B off, C on. C is wired through A. Never switch C before A."'); } },
+        { id: 'kp', e: '🔢', l: 'Keypad', x: 18, y: 66, on: function (A) { if (A.isFlag('code')) return A.say('Keypad accepted.'); A.pad({ t: 'Keypad', k: 'num', len: 2, ans: '37', ok: function () { A.flag('code'); A.say('The keypad beeps green.'); } }); } },
+        { id: 'sw', e: '💡', l: 'Switch panel', x: 52, y: 70, on: function (A) { if (A.isFlag('lamp')) return A.say('The lamp is lit.'); A.pad({ t: 'Switches', k: 'toggle', keys: ['A', 'B', 'C'], target: { A: 1, B: 0, C: 1 }, rule: function (key, st) { return !(key === 'C' && !st.A); }, ok: function () { A.flag('lamp'); A.say('The lamp blazes. The floor hatch hisses open.'); } }); } },
+        { id: 'door', e: '🚪', l: 'Hatch door', x: 86, y: 60, on: function (A) { if (A.isFlag('code') && A.isFlag('lamp')) { A.say('You climb out.'); A.win(); } else A.say('Sealed. It needs the keypad code and the lamp lit.'); } }] },
+    { n: 'The 1% Vault', icon: '💎', time: 120, bg: ['#1a1a2e', '#3a2a55'], intro: 'The final vault. Three locks. Every answer is one you already earned.',
+      hints: ['The plaque speaks of three rooms: the first, the second, the third.', 'Study time 347, Server password HALL, Library answer PIANO.', 'Enter 347, then HALL, then PIANO. After that the chest opens.'],
+      spots: [
+        { id: 'pl', e: '📜', l: 'Plaque', x: 50, y: 18, on: function (A) { A.say('"Three answers you already earned: the frozen time, the badge word, the riddle."'); } },
+        { id: 'l1', e: '🔢', l: 'Lock 1', x: 16, y: 56, on: function (A) { if (A.isFlag('l1')) return A.say('Lock 1 open.'); A.pad({ t: 'Lock 1: the frozen time', k: 'num', len: 3, ans: '347', ok: function () { A.flag('l1'); A.say('Lock 1 opens.'); } }); } },
+        { id: 'l2', e: '🔤', l: 'Lock 2', x: 50, y: 56, on: function (A) { if (A.isFlag('l2')) return A.say('Lock 2 open.'); A.pad({ t: 'Lock 2: the badge word', k: 'text', ans: 'hall', ok: function () { A.flag('l2'); A.say('Lock 2 opens.'); } }); } },
+        { id: 'l3', e: '🎹', l: 'Lock 3', x: 84, y: 56, on: function (A) { if (A.isFlag('l3')) return A.say('Lock 3 open.'); A.pad({ t: 'Lock 3: the riddle answer', k: 'text', ans: 'piano', ok: function () { A.flag('l3'); A.say('Lock 3 opens.'); } }); } },
+        { id: 'ch', e: '💎', l: 'Chest', x: 50, y: 82, on: function (A) { if (!(A.isFlag('l1') && A.isFlag('l2') && A.isFlag('l3'))) return A.say('Three locks hold the chest shut.'); A.choice('The vault is open. Other prisoners wait behind a second door. What do you do?', [['💎 Take the treasure and leave', 'greed'], ['🔓 Free everyone', 'free'], ['🔥 Burn the vault', 'ash']]); } }] }
+  ];
+
+  function gx_escape(stage, ui) {
+    if (!document.getElementById('gxcss')) { var st = document.createElement('style'); st.id = 'gxcss'; st.textContent = '.gx{max-width:440px;margin:0 auto;background:#0b1020;padding:12px;border-radius:18px;position:relative;font-family:system-ui,sans-serif;color:#e8ecff}.gx h3{margin:6px 0;font-size:1.05rem}.gx .row{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:6px 0}.gx .bar{height:8px;border-radius:6px;background:#ffffff1c;overflow:hidden;flex:1}.gx .bar i{display:block;height:100%;transition:width .25s}.gx .scene{position:relative;height:300px;border-radius:16px;border:1px solid #ffffff22;overflow:hidden;box-shadow:inset 0 0 60px #0008}.gx .hs{position:absolute;transform:translate(-50%,-50%);background:#ffffff10;border:1px solid #ffffff30;border-radius:14px;padding:6px 8px;font-size:2rem;line-height:1;color:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:56px;touch-action:manipulation;transition:transform .12s,background .12s}.gx .hs:hover,.gx .hs:active{background:#00eaff22;transform:translate(-50%,-50%) scale(1.06)}.gx .hs small{font-size:.62rem;opacity:.85;font-weight:600}.gx .msg{min-height:54px;margin:8px 0;padding:10px 12px;border-radius:12px;background:#ffffff0d;border-left:3px solid #00eaff;font-size:.95rem;line-height:1.4}.gx .inv{display:flex;gap:6px;flex-wrap:wrap;min-height:30px;font-size:.85rem}.gx .inv span{background:#00eaff1f;border:1px solid #00eaff55;border-radius:999px;padding:3px 10px}.gx .bt{padding:9px 14px;border-radius:12px;border:1px solid #00eaff66;background:#00eaff14;color:inherit;font:600 .9rem system-ui;cursor:pointer}.gx .bt:disabled{opacity:.4}.gx .modal{position:absolute;inset:0;background:#050814ee;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px;text-align:center;z-index:5}.gx .disp{font:700 1.8rem monospace;letter-spacing:.3rem;min-height:2.2rem;color:#00eaff}.gx .keys{display:grid;grid-template-columns:repeat(3,64px);gap:8px}.gx .keys button,.gx .opts button{padding:12px 8px;border-radius:12px;border:1px solid #ffffff33;background:#ffffff12;color:inherit;font:700 1.1rem system-ui;cursor:pointer}.gx .opts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.gx input{padding:12px;border-radius:12px;border:1px solid #00eaff66;background:#0008;color:#fff;font:700 1.1rem system-ui;text-align:center;width:80%}.gx .lv{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.gx .lv button{padding:14px 10px;border-radius:14px;border:1px solid #ffffff2a;background:linear-gradient(160deg,#ffffff10,#ffffff05);color:inherit;text-align:left;cursor:pointer;font:600 .95rem system-ui}.gx .lv button[disabled]{opacity:.35}.gx .lv b{display:block;font-size:1.6rem}'; document.head.appendChild(st); }
+    var root = h('div', 'gx'); stage.appendChild(root);
+    var P = load(), L = null, T = null, tmr = null, alive = true;
+    function pr() { var s = 0; P.stars.forEach(function (x) { s += x; }); ui.score('⭐ ' + s + '/15 · Endings ' + P.endings.length + '/6'); }
+    function sound(n) { try { Snd.fx(n); } catch (e) { } }
+    function clear() { if (tmr) { clearInterval(tmr); tmr = null; } root.innerHTML = ''; }
+    function addEnding(k) { if (P.endings.indexOf(k) < 0) { P.endings.push(k); save(P); } }
+
+    function menu() {
+      clear(); L = null; pr();
+      root.appendChild(h('h3', '', 'THE 1% ESCAPE'));
+      root.appendChild(h('div', 'msg', 'Single-player. Five rooms, a time limit and limited energy. Every look at something new costs 1 ⚡. Wrong codes cost 1 ⚡. Hints cost 2 ⚡.'));
+      var g = h('div', 'lv'); root.appendChild(g);
+      LV.forEach(function (lv, i) {
+        var b = h('button', ''); b.type = 'button'; b.disabled = i >= P.unlocked;
+        b.innerHTML = '<b>' + (i >= P.unlocked ? '🔒' : lv.icon) + '</b>' + (i + 1) + '. ' + lv.n + '<br><span style="opacity:.8">' + (P.stars[i] ? '⭐'.repeat(P.stars[i]) : (i < P.unlocked ? 'Not solved' : 'Locked')) + '</span>';
+        b.addEventListener('click', function () { start(i); }); g.appendChild(b);
+      });
+      var e = h('div', 'msg', 'Endings found: ' + (P.endings.length ? P.endings.map(function (k) { return ENDINGS[k][0]; }).join(' · ') : 'none yet'));
+      root.appendChild(e);
+      var r = h('div', 'row'); r.appendChild(button('Reset progress', function () { if (confirm('Erase all progress?')) { P = { stars: [0, 0, 0, 0, 0], unlocked: 1, endings: [] }; save(P); menu(); } }, 'bt')); root.appendChild(r);
+    }
+
+    function start(i) {
+      clear(); var d = LV[i];
+      L = { i: i, inv: [], flags: {}, seen: {}, time: d.time, energy: 12, hint: 0, paused: false, over: false };
+      root.appendChild(h('h3', '', (i + 1) + '. ' + d.n));
+      var top = h('div', 'row'); root.appendChild(top);
+      var tb = h('div', 'bar'); tb.innerHTML = '<i style="background:#ff9f43;width:100%"></i>'; var eb = h('div', 'bar'); eb.innerHTML = '<i style="background:#35e07a;width:100%"></i>';
+      var tl = h('span', '', ''), el = h('span', '', ''); top.appendChild(tl); top.appendChild(tb); top.appendChild(el); top.appendChild(eb);
+      var sc = h('div', 'scene'); sc.style.background = 'linear-gradient(160deg,' + d.bg[0] + ',' + d.bg[1] + ')'; root.appendChild(sc);
+      var msg = h('div', 'msg', d.intro); root.appendChild(msg);
+      var inv = h('div', 'inv'); root.appendChild(inv);
+      var ctr = h('div', 'row'); root.appendChild(ctr);
+      var pb = button('⏸ Pause', function () { L.paused = !L.paused; pb.textContent = L.paused ? '▶ Resume' : '⏸ Pause'; veil(); }, 'bt');
+      ctr.appendChild(pb); ctr.appendChild(button('💡 Hint (−2 ⚡)', hint, 'bt')); ctr.appendChild(button('⟲ Restart', function () { start(i); }, 'bt')); ctr.appendChild(button('☰ Menu', menu, 'bt'));
+      var pv = null; function veil() { if (L.paused) { pv = h('div', 'modal', 'Paused'); sc.appendChild(pv); } else if (pv) { pv.remove(); pv = null; } }
+      function upd() { tl.textContent = '⏱ ' + Math.ceil(L.time); el.textContent = '⚡ ' + L.energy; tb.firstChild.style.width = (L.time / d.time * 100) + '%'; eb.firstChild.style.width = (L.energy / 12 * 100) + '%'; inv.innerHTML = ''; L.inv.forEach(function (x) { inv.appendChild(h('span', '', x)); }); if (!L.inv.length) inv.appendChild(h('span', '', 'Inventory empty')); }
+      function say(t) { msg.textContent = t; }
+      function spend(n) { L.energy = Math.max(0, L.energy - n); upd(); if (L.energy <= 0 && !L.over) fail('energy'); }
+      function modal(build) { var m = h('div', 'modal'); sc.appendChild(m); build(m, function () { m.remove(); }); return m; }
+      var A = {
+        say: say, flag: function (k) { L.flags[k] = 1; }, isFlag: function (k) { return !!L.flags[k]; },
+        has: function (x) { return L.inv.indexOf(x) > -1; }, give: function (x) { if (L.inv.indexOf(x) < 0) L.inv.push(x); sound('coin'); upd(); },
+        use: function (x) { L.inv = L.inv.filter(function (y) { return y !== x; }); upd(); },
+        win: function () { win(); },
+        choice: function (q, opts) { modal(function (m, close) { m.appendChild(h('div', '', q)); var o = h('div', 'opts'); m.appendChild(o); opts.forEach(function (op) { o.appendChild(button(op[0], function () { close(); ending(op[1]); }, 'bt')); }); }); },
+        pad: function (c) {
+          modal(function (m, close) {
+            m.appendChild(h('div', '', c.t)); var cancel = button('✕ Close', close, 'bt');
+            function wrong() { sound('bad'); spend(1); if (!L.over) say('Wrong. The mechanism rejects it. −1 ⚡'); close(); }
+            function good() { sound('win'); close(); c.ok(); }
+            if (c.k === 'num') { var disp = h('div', 'disp', ''), v = ''; m.appendChild(disp); var ks = h('div', 'keys'); m.appendChild(ks); '123456789⌫0✔'.split('').forEach(function (ch) { ks.appendChild(button(ch, function () { sound('tap'); if (ch === '⌫') v = v.slice(0, -1); else if (ch === '✔') { if (v === c.ans) good(); else wrong(); return; } else if (v.length < c.len) v += ch; disp.textContent = v; if (v.length === c.len && ch !== '⌫') { if (v === c.ans) good(); else wrong(); } }, '')); }); }
+            else if (c.k === 'text') { var inp = document.createElement('input'); inp.type = 'text'; inp.autocomplete = 'off'; inp.autocapitalize = 'off'; inp.placeholder = 'Type answer'; m.appendChild(inp); var go = function () { if (inp.value.trim().toLowerCase() === c.ans) good(); else wrong(); }; m.appendChild(button('Submit', go, 'bt')); inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); }); setTimeout(function () { try { inp.focus(); } catch (e) { } }, 50); }
+            else if (c.k === 'seq') { var disp2 = h('div', 'disp', ''), got = []; disp2.style.fontSize = '1.2rem'; disp2.style.letterSpacing = '.1rem'; m.appendChild(disp2); var o = h('div', 'opts'); m.appendChild(o); c.opts.forEach(function (x) { o.appendChild(button(x, function () { sound('tap'); got.push(x); disp2.textContent = got.join(' › '); if (got.length === c.n) { if (got.join('') === c.ans) good(); else wrong(); } }, '')); }); }
+            else if (c.k === 'toggle') { var st2 = {}; c.keys.forEach(function (k) { st2[k] = 0; }); var o2 = h('div', 'opts'); m.appendChild(o2); var chk = function () { if (c.keys.every(function (k) { return st2[k] === c.target[k]; })) good(); }; c.keys.forEach(function (k) { var b = button('', function () { if (c.rule && !c.rule(k, st2) && !st2[k]) { sound('bad'); spend(2); say('Zap! Wrong order. −2 ⚡'); close(); return; } st2[k] = st2[k] ? 0 : 1; sound('click'); b.textContent = k + ': ' + (st2[k] ? 'ON' : 'OFF'); b.style.background = st2[k] ? '#00eaff44' : ''; chk(); }, ''); b.textContent = k + ': OFF'; o2.appendChild(b); }); }
+            m.appendChild(cancel);
+          });
+        }
+      };
+      d.spots.forEach(function (s) {
+        var b = h('button', 'hs'); b.type = 'button'; b.style.left = s.x + '%'; b.style.top = s.y + '%'; b.innerHTML = s.e + '<small>' + s.l + '</small>'; b.setAttribute('aria-label', s.l);
+        b.addEventListener('click', function () {
+          if (L.paused || L.over) return; sound('tap');
+          if (!L.seen[s.id]) { L.seen[s.id] = 1; spend(1); if (L.over) return; }
+          s.on(A);
+        }); sc.appendChild(b);
+      });
+      function hint() { if (L.paused || L.over) return; if (L.energy <= 2) { say('Not enough energy for a hint.'); return; } var t = d.hints[Math.min(L.hint, d.hints.length - 1)]; L.hint++; spend(2); if (!L.over) say('💡 ' + t); }
+      function win() {
+        if (L.over) return; L.over = true; if (tmr) clearInterval(tmr);
+        var r = (L.time / d.time + L.energy / 12) / 2, stars = r >= .6 ? 3 : r >= .35 ? 2 : 1; sound('win'); confetti();
+        P.stars[i] = Math.max(P.stars[i], stars); if (i < 4) P.unlocked = Math.max(P.unlocked, i + 2); save(P); pr();
+        if (i === 4) { say('The vault chest is open...'); return; }
+        bump('escape1');
+        modal(function (m) { m.appendChild(h('h3', '', '🎉 Room ' + (i + 1) + ' escaped!')); m.appendChild(h('div', '', '⭐'.repeat(stars) + ' · ' + Math.ceil(L.time) + 's left · ' + L.energy + ' ⚡ left')); m.appendChild(button('Next room ▶', function () { start(i + 1); }, 'bt')); m.appendChild(button('Menu', menu, 'bt')); });
+      }
+      function fail(why) {
+        if (L.over) return; L.over = true; if (tmr) clearInterval(tmr); sound('bad'); addEnding(why); pr();
+        modal(function (m) { m.appendChild(h('h3', '', ENDINGS[why][0])); m.appendChild(h('div', '', ENDINGS[why][1])); m.appendChild(button('Try again', function () { start(i); }, 'bt')); m.appendChild(button('Menu', menu, 'bt')); });
+      }
+      function ending(k) {
+        L.over = true; if (tmr) clearInterval(tmr); var s = 0; P.stars.forEach(function (x) { s += x; });
+        if (k === 'free' && s >= 14) k = 'perfect'; addEnding(k); if (k === 'perfect') addEnding('free'); bump('escape1'); bump('escape1'); sound('win'); confetti(); pr();
+        modal(function (m) { m.appendChild(h('h3', '', ENDINGS[k][0])); m.appendChild(h('div', '', ENDINGS[k][1])); m.appendChild(h('div', '', 'Endings: ' + P.endings.length + ' of 6')); m.appendChild(button('Menu', menu, 'bt')); });
+      }
+      tmr = setInterval(function () { if (!alive || L.paused || L.over) return; L.time -= .25; if (L.time <= 0) { L.time = 0; upd(); fail('time'); return; } upd(); }, 250);
+      upd();
+    }
+    pr(); menu();
+    return function () { alive = false; if (tmr) clearInterval(tmr); };
+  }
+  NEWGAMES.push({ name: 'The 1% Escape', icon: '🗝', ac: '#00eaff', desc: 'Five rooms. Find clues, crack codes, escape before time runs out', cat: 'Puzzle', mood: 'play', ml: ['ദി 1% എസ്കേപ്പ്', 'അഞ്ച് മുറികൾ. സൂചനകൾ കണ്ടെത്തി കോഡ് പൊളിച്ച് സമയം തീരും മുമ്പ് പുറത്തുകടക്കൂ'], start: gx_escape, best: function () { var o = load(), s = 0; o.stars.forEach(function (x) { s += x; }); return '⭐ ' + s + '/15 · ' + o.endings.length + '/6 endings'; } });
+})();
+
+
 var GAMES = [
   { name: 'Ludo', icon: '🎲', ac: '#ff4d6d', desc: '2 or 4 players', start: ludo, best: function () { return 'Wins: ' + wins('ludo'); } },
   { name: 'Chess', icon: '♟️', ac: '#a855f7', desc: 'Beat the computer', start: chess, best: function () { return 'Wins: ' + wins('chess'); } },
