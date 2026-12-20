@@ -10826,6 +10826,157 @@ NEWGAMES.push({
 })();
 
 
+/* ng_z.js : CASE ZERO - detective investigation game (single-player, 3 original cases) */
+(function () {
+  var ZK = 'ashix_gz_case', ZS = 'ashix_gz_cur';
+  var CASES = [
+    { id: 'ferry', t: 'The Last Ferry Ticket', ic: '⛴', diff: 'Easy', budget: 16,
+      intro: 'Mr. Varghese, owner of the Alleppey ferry line, was found dead in his boathouse at 10:30 pm. It rained all evening. Four people had reasons to visit him. Find who did.',
+      spots: [
+        { id: 's1', ic: '🧾', n: 'Office ledger', tx: 'The ledger has a torn page. The remaining stubs show 4 lakh rupees moved out since March, every entry in the same neat handwriting: the bookkeeper’s.', ev: 'ledger' },
+        { id: 's2', ic: '📱', n: 'Victim’s phone', tx: 'An unsent draft on his phone: "Meera, we must talk about March tonight. Come to the boathouse."', ev: 'draft' },
+        { id: 's3', ic: '🎫', n: 'Jetty gate log', tx: 'The staff gate log records card swipes. At 9:32 pm, card #07 was used. That card belongs to Meera.', ev: 'gate' },
+        { id: 's4', ic: '☂', n: 'Boathouse floor', tx: 'A wet pink umbrella lies in the corner, a monogram "M" stitched on the handle.', ev: 'umb' },
+        { id: 's5', ic: '🍵', n: 'Tea shop', tx: 'The tea-shop owner shows a bill: Anil paid at 9:15 pm and stayed until 10:00, laughing with the regulars.', ev: 'bill' },
+        { id: 's6', ic: '⚓', n: 'Engine room', tx: 'Captain Joseph’s engine log shows his boat was at sea from 8:30 until 10:10 pm. The fuel readings agree.', ev: 'engine' }],
+      ev: { ledger: ['🧾', 'Torn ledger', '4 lakh missing since March, all in the bookkeeper’s hand.'], draft: ['📱', 'Unsent message', 'Varghese wanted to confront Meera about “March” that night.'], gate: ['🎫', 'Gate log', 'Meera’s card was swiped at 9:32 pm.'], umb: ['☂', 'Pink umbrella', 'Marked “M”, left in the boathouse.'], bill: ['🍵', 'Tea-shop bill', 'Anil was at the tea shop 9:15–10:00 pm.'], engine: ['⚓', 'Engine log', 'Joseph was at sea 8:30–10:10 pm.'], lie: ['🤥', 'Meera’s lie', 'She claimed she left at 8 pm and never returned.'], debt: ['💸', 'Anil’s debts', 'Anil owed money to his uncle (but he was seen elsewhere).'], sulu: ['👀', 'Sulu’s sighting', 'Sulu saw a woman in a pink raincoat by the boathouse around 9:40 pm.'] },
+      sus: [
+        { id: 'meera', ic: '👩‍💼', n: 'Meera', r: 'Bookkeeper', qa: [{ q: 'Where were you last night?', a: '"I left at 8 pm and went straight home. I never came back."', ev: 'lie' }, { q: 'Tell me about the ledger.', a: '"Mistakes happen in accounts. I am sure there is a simple explanation."' }, { q: 'The gate log says otherwise.', a: '"…Cards get copied. That means nothing."', req: 'gate' }] },
+        { id: 'anil', ic: '🧑', n: 'Anil', r: 'Nephew', qa: [{ q: 'Did you argue with your uncle?', a: '"Yes. I owe him money. We shouted that afternoon. But I did not kill him."', ev: 'debt' }, { q: 'Where were you at 9:30?', a: '"At the tea shop. Ask anyone."' }] },
+        { id: 'joseph', ic: '🧔', n: 'Captain Joseph', r: 'Rival ferry captain', qa: [{ q: 'You hated Varghese.', a: '"We competed. Competition is not murder."' }, { q: 'Where was your boat?', a: '"On the backwaters until after ten. Check my engine log."' }] },
+        { id: 'sulu', ic: '🧹', n: 'Sulu', r: 'Cleaner', qa: [{ q: 'What did you see?', a: '"I came at 10:30 and found him. Before that, around 9:40, I saw a woman in a pink raincoat near the boathouse. I did not see her face."', ev: 'sulu' }] }],
+      ded: [{ a: 'ledger', b: 'draft', tx: 'Varghese found out about the missing money and wanted to confront the bookkeeper. Motive: she had everything to lose.' }, { a: 'gate', b: 'lie', tx: 'Meera swore she left at 8 pm, yet her card passed the gate at 9:32. She lied.' }, { a: 'umb', b: 'sulu', tx: 'The pink umbrella and the woman in pink match. Someone with Meera’s monogram was at the boathouse.' }],
+      culprit: 'meera', motives: ['Hiding embezzlement', 'Inheritance', 'Business rivalry', 'Revenge for a fired relative'], motive: 0, keys: ['ledger', 'draft', 'gate', 'umb', 'lie', 'sulu'],
+      end: { solved: 'Meera confessed when you laid out the ledger, the message, the gate log and her umbrella. Justice is done.', weak: 'The judge says the accusation lacks enough proof. Gather and present stronger evidence.', wrong: 'The wrong person was arrested. The real culprit walks free and the trail goes cold.' } },
+    { id: 'hotel', t: 'Blackout at Hotel Marina', ic: '🏨', diff: 'Medium', budget: 16,
+      intro: 'During a power cut at Hotel Marina, manager Mr. Kurian was struck down in the generator room. The blackout was no accident: someone switched off the main breaker on purpose.',
+      spots: [
+        { id: 'a1', ic: '🔌', n: 'Main breaker', tx: 'The breaker lever was pulled by hand. It feels slick and smells of coconut oil.', ev: 'lever' },
+        { id: 'a2', ic: '📄', n: 'Manager’s desk', tx: 'An invoice says 80 kg of prawns were bought. Kurian circled it and wrote: "NOTHING ARRIVED. Ask the kitchen."', ev: 'invoice' },
+        { id: 'a3', ic: '🧺', n: 'Laundry chute', tx: 'Stuffed at the bottom is a chef’s apron, soaked in oil, with a dark stain on the sleeve.', ev: 'apron' },
+        { id: 'a4', ic: '🎥', n: 'Lobby CCTV', tx: 'The tape shows Rekha at reception, never leaving her desk from 8:45 to 9:45 pm.', ev: 'cctv' },
+        { id: 'a5', ic: '🛗', n: 'Lift log', tx: 'The lift log shows Mr. Thomas stuck between floors from 9:02 until 9:40 when the power cut began.', ev: 'lift' },
+        { id: 'a6', ic: '🚬', n: 'Back stairs', tx: 'Cigarette stubs. Basheer’s usual smoking spot gives a clear view of the generator room door.', ev: null }],
+      ev: { lever: ['🔌', 'Oily lever', 'Breaker lever greased with coconut oil.'], invoice: ['📄', 'Prawn invoice', '80 kg billed, none delivered. Kurian suspected the kitchen.'], apron: ['🧥', 'Oily apron', 'A chef’s apron with oil and a dark stain.'], cctv: ['🎥', 'Lobby tape', 'Rekha was at reception the whole time.'], lift: ['🛗', 'Lift log', 'Thomas was stuck in the lift 9:02–9:40.'], basheer: ['👀', 'Basheer’s sighting', 'Basheer saw a man in a white kitchen jacket head into the generator room at about 9:00.'], fraud: ['🧮', 'Dev’s side deal', 'Dev pocketed the money for fake seafood orders.'] },
+      sus: [
+        { id: 'dev', ic: '👨‍🍳', n: 'Dev', r: 'Head chef', qa: [{ q: 'Did you order the prawns?', a: '"Yes, a delivery issue. It is being sorted."' }, { q: 'Where were you at 9?', a: '"In the kitchen. Alone. We had no orders because of the cut."' }, { q: 'Explain the apron.', a: '"…It is the laundry’s mistake. Anyone can take an apron."', req: 'apron', ev: 'fraud' }] },
+        { id: 'rekha', ic: '👩', n: 'Rekha', r: 'Receptionist', qa: [{ q: 'Did you see Kurian?', a: '"He went downstairs around 8:50, angry. I stayed at my desk, the lobby was packed."' }] },
+        { id: 'thomas', ic: '🧑‍💼', n: 'Mr. Thomas', r: 'Guest', qa: [{ q: 'You argued with the manager?', a: '"About my bill, yes. Then I got stuck in that lift. Check the log."' }] },
+        { id: 'basheer', ic: '🔧', n: 'Basheer', r: 'Electrician', qa: [{ q: 'You were near the generator room.', a: '"I was on my smoke break. I saw a man in a white kitchen jacket go in around nine. Did not think much of it."', ev: 'basheer' }] }],
+      ded: [{ a: 'invoice', b: 'fraud', tx: 'The prawn invoice was fake. Dev invented orders to steal, and Kurian found out.' }, { a: 'lever', b: 'apron', tx: 'Oil on the lever and oil on the apron. The person who cut the power wore that apron.' }, { a: 'basheer', b: 'apron', tx: 'A white kitchen jacket headed for the generator room, and the chef’s apron was dumped later. The kitchen is involved.' }],
+      culprit: 'dev', motives: ['Hiding a food-supply fraud', 'Jealousy over a promotion', 'A guest dispute', 'Sabotage for a rival hotel'], motive: 0, keys: ['invoice', 'lever', 'apron', 'basheer', 'fraud'],
+      end: { solved: 'Dev broke down: Kurian had found the fake invoices, so he cut the power and attacked him in the dark. Case closed.', weak: 'The accusation is right in spirit but the court needs more proof than that.', wrong: 'You accused an innocent person. The chef quietly left town that night.' } },
+    { id: 'mask', ic: '🎭', t: 'The Vanishing Mask', diff: 'Hard', budget: 16,
+      intro: 'On Onam night the golden Kathakali mask vanished from the Chempakam Museum. The case was opened with a key. No glass was broken. The guard says he fell asleep. Who took it?',
+      spots: [
+        { id: 'm1', ic: '🗝', n: 'Display case', tx: 'No scratches. It was opened with a real key. A trace of green wax sits in the lock.', ev: 'wax' },
+        { id: 'm2', ic: '📒', n: 'Visitor log', tx: 'Dr. Iyer signed out at 7:40 pm. No other visitors stayed past 8.', ev: 'log' },
+        { id: 'm3', ic: '🎥', n: 'Gate camera', tx: 'At 8:30 a man in a grey shawl enters the staff gate. The face is turned away, but his limp is noticeable.', ev: 'cam' },
+        { id: 'm4', ic: '🛏', n: 'Guest house room', tx: 'Dr. Iyer’s notebook holds a letter from a private collector offering 2 crore for "the mask, no questions asked", and a tin of green modelling wax.', ev: 'letter' },
+        { id: 'm5', ic: '☕', n: 'Guard’s tea flask', tx: 'The lab finds a strong sedative in the flask. Someone drugged the guard’s tea.', ev: 'sedative' },
+        { id: 'm6', ic: '🎬', n: 'Festival video', tx: 'The stage video shows the curator, Lakshmi, on stage from 8:00 to 9:30. She cannot have done it.', ev: 'stage' }],
+      ev: { wax: ['🗝', 'Green wax', 'Key-copy wax in the display case lock.'], log: ['📒', 'Visitor log', 'Iyer signed out at 7:40 pm.'], cam: ['🎥', 'Gate camera', 'A man with a limp entered the staff gate at 8:30 pm.'], letter: ['✉', 'Collector’s letter', 'A buyer offered 2 crore for the mask. Found with Iyer’s green wax.'], sedative: ['💊', 'Drugged tea', 'The guard’s tea flask contained a sedative.'], stage: ['🎬', 'Stage video', 'Curator Lakshmi was on stage 8:00–9:30.'], limp: ['🦿', 'Iyer’s limp', 'Dr. Iyer walks with a limp from an old injury.'], photo: ['📷', 'Ajith’s photo', 'Ajith’s festival photo at 8:35 pm shows Iyer’s reflection in the museum glass, wearing the grey shawl.'] },
+      sus: [
+        { id: 'iyer', ic: '🎓', n: 'Dr. Iyer', r: 'Visiting scholar', qa: [{ q: 'When did you leave?', a: '"At 7:40, as the log says. I went to my room and read."' }, { q: 'Do you know any collectors?', a: '"Scholars correspond with many people."' }, { q: 'This letter is yours.', a: '"…It was an inquiry. Nothing came of it."', req: 'letter' }] },
+        { id: 'lakshmi', ic: '👩‍🏫', n: 'Lakshmi', r: 'Curator', qa: [{ q: 'Who holds the case keys?', a: '"Only me and the guard. Mine never left my bag. I was on stage the whole time."' }] },
+        { id: 'pappan', ic: '💂', n: 'Pappan', r: 'Night guard', qa: [{ q: 'How did you fall asleep?', a: '"I drank my usual tea. I felt dizzy at 8. I never sleep on duty!"' }, { q: 'Anything strange?', a: '"A scholar with a stick asked me about the staff gate earlier."' }] },
+        { id: 'ajith', ic: '📸', n: 'Ajith', r: 'Photographer', qa: [{ q: 'You photographed the museum?', a: '"Yes, all evening. One shot at 8:35 caught a reflection in the glass: a man in a grey shawl, leaning on the wall because of his limp."', ev: 'photo' }] }],
+      ded: [{ a: 'wax', b: 'letter', tx: 'The wax in the lock matches the wax tin found with the collector’s letter. The thief copied the key to sell the mask.' }, { a: 'cam', b: 'photo', tx: 'The limping man at the gate and the reflection in the glass are the same man in the grey shawl.' }, { a: 'photo', b: 'log', tx: 'Iyer signed out at 7:40, yet he was in the museum at 8:35. He lied.' }],
+      culprit: 'iyer', motives: ['Selling it to a private collector', 'Revenge against the museum', 'A festival prank', 'Insurance fraud by the curator'], motive: 0, keys: ['wax', 'letter', 'cam', 'photo', 'log', 'sedative'],
+      end: { solved: 'Dr. Iyer was arrested at the railway station with the mask in his bag. The mask is home.', weak: 'The court says your case has gaps. Present clearer proof tying the scholar to the theft.', wrong: 'The wrong person was blamed, and the mask is already on a ship to a private collector.' } }
+  ];
+  function load() { try { var o = JSON.parse(localStorage.getItem(ZK) || 'null'); if (o && o.stars) return o; } catch (e) { } return { stars: {}, ends: {} }; }
+  function sav(o) { try { localStorage.setItem(ZK, JSON.stringify(o)); } catch (e) { } }
+
+  function gz_case(stage, ui) {
+    if (!document.getElementById('gzcss')) { var st = document.createElement('style'); st.id = 'gzcss'; st.textContent = '.gz{max-width:440px;margin:0 auto;background:#0e0f18;color:#ece8da;padding:12px;border-radius:18px;font-family:Georgia,serif;position:relative;border:1px solid #c9a24a33}.gz h3{margin:4px 0 8px;font-size:1.1rem;color:#e6c46a;letter-spacing:.03em}.gz .bt{padding:9px 12px;border-radius:10px;border:1px solid #c9a24a88;background:#c9a24a14;color:inherit;font:600 .85rem system-ui;cursor:pointer}.gz .bt:disabled{opacity:.4}.gz .bt.pri{background:#c9a24a;color:#140f02}.gz .row{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.gz .tabs{display:flex;gap:4px}.gz .tabs button{flex:1;padding:9px 2px;border:none;border-bottom:2px solid #ffffff22;background:none;color:inherit;font:600 .8rem system-ui;cursor:pointer}.gz .tabs button.on{border-color:#e6c46a;color:#e6c46a}.gz .box{background:#ffffff0a;border-left:3px solid #c9a24a;border-radius:8px;padding:10px;margin:8px 0;font-size:.92rem;line-height:1.45}.gz .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gz .card{background:#ffffff0c;border:1px solid #ffffff22;border-radius:12px;padding:10px;text-align:left;color:inherit;cursor:pointer;font:600 .85rem system-ui}.gz .card b{display:block;font-size:1.5rem}.gz .card.done{opacity:.55}.gz .chips{display:flex;flex-wrap:wrap;gap:6px}.gz .chip{padding:7px 10px;border-radius:999px;border:1px solid #ffffff33;background:#ffffff0d;color:inherit;font:600 .8rem system-ui;cursor:pointer}.gz .chip.on{border-color:#e6c46a;background:#e6c46a33}.gz .top{display:flex;justify-content:space-between;font:600 .8rem system-ui;margin-bottom:6px;color:#e6c46a}.gz small{opacity:.75;font-family:system-ui}'; document.head.appendChild(st); }
+    var root = h('div', 'gz'); stage.appendChild(root);
+    var P = load(), C = null, G = null, tab = 'scene', alive = true;
+    function snd(n) { try { Snd.fx(n); } catch (e) { } }
+    function pr() { var n = 0; CASES.forEach(function (c) { if (P.stars[c.id]) n++; }); ui.score('Cases solved ' + n + '/' + CASES.length); }
+    function save2() { try { localStorage.setItem(ZS, JSON.stringify({ id: C && C.id, G: G })); } catch (e) { } }
+    function menu() {
+      root.innerHTML = ''; C = null; G = null; pr(); root.appendChild(h('h3', '', '🕵 CASE ZERO'));
+      root.appendChild(h('div', 'box', 'Single-player detective game. Search scenes, interview suspects, connect clues in your notebook, then accuse. You have limited leads, so choose wisely.'));
+      var g = h('div', 'grid'); root.appendChild(g);
+      CASES.forEach(function (c) { var b = h('button', 'card' + (P.stars[c.id] ? ' done' : '')); b.type = 'button'; b.innerHTML = '<b>' + c.ic + '</b>' + c.t + '<br><small>' + c.diff + ' · ' + (P.stars[c.id] ? '⭐'.repeat(P.stars[c.id]) : 'Unsolved') + ' · Endings ' + ((P.ends[c.id] || []).length) + '/3</small>'; b.addEventListener('click', function () { openCase(c); }); g.appendChild(b); });
+      try { var cur = JSON.parse(localStorage.getItem(ZS) || 'null'); if (cur && cur.G && !cur.G.done) { var cc = CASES.filter(function (x) { return x.id === cur.id; })[0]; if (cc) { var r = h('div', 'row'); r.appendChild(button('▶ Continue: ' + cc.t, function () { C = cc; G = cur.G; tab = 'scene'; render(); }, 'bt pri')); root.appendChild(r); } } } catch (e) { }
+    }
+    function openCase(c) { C = c; G = { left: c.budget, ev: [], spots: {}, asked: {}, ded: {}, tries: 0, done: false }; tab = 'scene'; save2(); render(); }
+    function has(k) { return G.ev.indexOf(k) > -1; }
+    function addEv(k) { if (k && !has(k)) { G.ev.push(k); snd('coin'); } }
+    function spend() { if (G.left <= 0) return false; G.left--; return true; }
+    var msg = '';
+    function render() {
+      root.innerHTML = ''; ui.score(C.t + ' · Leads ' + G.left);
+      var tp = h('div', 'top'); tp.innerHTML = '<span>' + C.ic + ' ' + C.t + '</span><span>🔎 Leads ' + G.left + '/' + C.budget + ' · 📓 ' + G.ev.length + '</span>'; root.appendChild(tp);
+      var tabs = h('div', 'tabs'); [['scene', '🔍 Scene'], ['sus', '👥 Suspects'], ['note', '📓 Notebook'], ['acc', '⚖ Accuse']].forEach(function (x) { var b = h('button', tab === x[0] ? 'on' : '', x[1]); b.type = 'button'; b.addEventListener('click', function () { tab = x[0]; msg = ''; snd('tap'); render(); }); tabs.appendChild(b); }); root.appendChild(tabs);
+      if (msg) root.appendChild(h('div', 'box', msg));
+      if (tab === 'scene') scene(); else if (tab === 'sus') suspects(); else if (tab === 'note') note(); else accuse();
+      var r = h('div', 'row'); r.appendChild(button('☰ Cases', function () { save2(); menu(); }, 'bt')); root.appendChild(r);
+      save2();
+    }
+    function scene() {
+      if (!G.intro) { root.appendChild(h('div', 'box', C.intro)); } root.appendChild(h('small', '', 'Tap a place to search it. The first search costs 1 lead.'));
+      var g = h('div', 'grid'); g.style.marginTop = '8px'; root.appendChild(g);
+      C.spots.forEach(function (s) {
+        var b = h('button', 'card' + (G.spots[s.id] ? ' done' : '')); b.type = 'button'; b.innerHTML = '<b>' + s.ic + '</b>' + s.n + (G.spots[s.id] ? '<br><small>searched</small>' : '');
+        b.addEventListener('click', function () { if (!G.spots[s.id]) { if (!spend()) { msg = 'No leads left. Time to make your accusation.'; tab = 'acc'; render(); return; } G.spots[s.id] = 1; addEv(s.ev); } msg = s.ic + ' ' + s.n + ': ' + s.tx + (s.ev ? '  📓 Added to notebook.' : ''); snd('tap'); render(); }); g.appendChild(b);
+      });
+    }
+    function suspects() {
+      C.sus.forEach(function (s) {
+        var d = h('div', 'box'); d.innerHTML = '<b>' + s.ic + ' ' + s.n + '</b> <small>' + s.r + '</small>'; root.appendChild(d);
+        s.qa.forEach(function (q, qi) {
+          var key = s.id + qi, locked = q.req && !has(q.req), done = G.asked[key];
+          var b = h('button', 'chip' + (done ? ' on' : ''), (q.req ? '🔎 ' : '💬 ') + q.q + (locked ? '  🔒' : '')); b.type = 'button'; b.disabled = !!locked; b.style.display = 'block'; b.style.margin = '5px 0'; b.style.textAlign = 'left';
+          b.addEventListener('click', function () { if (!G.asked[key]) { if (!spend()) { msg = 'No leads left. Time to make your accusation.'; tab = 'acc'; render(); return; } G.asked[key] = 1; addEv(q.ev); } msg = s.ic + ' ' + s.n + ': ' + q.a + (q.ev ? '  📓 New note.' : ''); snd('tap'); render(); }); d.appendChild(b);
+        });
+      });
+    }
+    var pickA = null, pickB = null;
+    function note() {
+      if (!G.ev.length) { root.appendChild(h('div', 'box', 'Your notebook is empty. Search the scene and question the suspects.')); return; }
+      root.appendChild(h('small', '', 'Pick two pieces of evidence and press Connect. Good deductions reveal what really happened. This is free.'));
+      var ch = h('div', 'chips'); ch.style.margin = '8px 0'; root.appendChild(ch);
+      G.ev.forEach(function (k) { var e = C.ev[k], b = h('button', 'chip' + (pickA === k || pickB === k ? ' on' : ''), e[0] + ' ' + e[1]); b.type = 'button'; b.addEventListener('click', function () { if (pickA === k) pickA = null; else if (pickB === k) pickB = null; else if (!pickA) pickA = k; else if (!pickB) pickB = k; else { pickA = pickB; pickB = k; } snd('tap'); render(); }); ch.appendChild(b); });
+      G.ev.forEach(function (k) { root.appendChild(h('div', 'box', C.ev[k][0] + ' ' + C.ev[k][1] + ': ' + C.ev[k][2])); });
+      var r = h('div', 'row'); var bt = button('🔗 Connect', function () {
+        var d = C.ded.filter(function (x) { return (x.a === pickA && x.b === pickB) || (x.a === pickB && x.b === pickA); })[0];
+        if (d) { G.ded[d.a + d.b] = 1; msg = '💡 ' + d.tx; snd('win'); } else msg = 'These two do not seem to connect.'; if (!d) snd('bad'); pickA = pickB = null; render();
+      }, 'bt pri'); bt.disabled = !(pickA && pickB); r.appendChild(bt); root.appendChild(r);
+      var ds = C.ded.filter(function (x) { return G.ded[x.a + x.b]; }); if (ds.length) { root.appendChild(h('h3', '', '💡 Deductions')); ds.forEach(function (d) { root.appendChild(h('div', 'box', d.tx)); }); }
+    }
+    var aS = null, aM = -1, aE = [];
+    function accuse() {
+      if (G.done) { root.appendChild(h('div', 'box', 'Case closed.')); return; }
+      root.appendChild(h('div', 'box', 'Name the culprit, the motive and up to 3 pieces of evidence that prove it. A wrong culprit ends the case.'));
+      root.appendChild(h('h3', '', 'Culprit')); var a = h('div', 'chips'); root.appendChild(a); C.sus.forEach(function (s) { var b = h('button', 'chip' + (aS === s.id ? ' on' : ''), s.ic + ' ' + s.n); b.type = 'button'; b.addEventListener('click', function () { aS = s.id; render(); }); a.appendChild(b); });
+      root.appendChild(h('h3', '', 'Motive')); var m = h('div', 'chips'); root.appendChild(m); C.motives.forEach(function (x, i) { var b = h('button', 'chip' + (aM === i ? ' on' : ''), x); b.type = 'button'; b.addEventListener('click', function () { aM = i; render(); }); m.appendChild(b); });
+      root.appendChild(h('h3', '', 'Evidence (' + aE.length + '/3)')); var e = h('div', 'chips'); root.appendChild(e);
+      if (!G.ev.length) e.appendChild(h('small', '', 'No evidence collected yet.'));
+      G.ev.forEach(function (k) { var b = h('button', 'chip' + (aE.indexOf(k) > -1 ? ' on' : ''), C.ev[k][0] + ' ' + C.ev[k][1]); b.type = 'button'; b.addEventListener('click', function () { var i = aE.indexOf(k); if (i > -1) aE.splice(i, 1); else if (aE.length < 3) aE.push(k); render(); }); e.appendChild(b); });
+      var r = h('div', 'row'); var go = button('⚖ Make accusation', submit, 'bt pri'); go.disabled = !(aS && aM > -1 && aE.length); r.appendChild(go); root.appendChild(r);
+    }
+    function finish(kind, stars) {
+      G.done = true; save2(); P.ends[C.id] = P.ends[C.id] || []; if (P.ends[C.id].indexOf(kind) < 0) P.ends[C.id].push(kind); if (stars) { P.stars[C.id] = Math.max(P.stars[C.id] || 0, stars); bump('casezero'); confetti(); snd('win'); try { localStorage.removeItem(ZS); } catch (e) { } } else snd('bad'); sav(P); pr();
+      root.innerHTML = ''; root.appendChild(h('h3', '', kind === 'solved' ? '⭐'.repeat(stars) + ' Case solved!' : '❌ Case failed')); root.appendChild(h('div', 'box', C.end[kind])); var r = h('div', 'row'); r.appendChild(button('Cases', menu, 'bt pri')); r.appendChild(button('Retry this case', function () { openCase(C); }, 'bt')); root.appendChild(r);
+      if (!stars) try { localStorage.removeItem(ZS); } catch (e) { }
+    }
+    function submit() {
+      var right = aS === C.culprit, mot = aM === C.motive, kc = aE.filter(function (k) { return C.keys.indexOf(k) > -1; }).length;
+      if (!right) { finish('wrong', 0); return; }
+      if (mot && kc >= 2) { var st = 3; if (G.left < 3) st--; if (G.tries > 0) st--; finish('solved', Math.max(1, st)); return; }
+      G.tries++; P.ends[C.id] = P.ends[C.id] || []; if (P.ends[C.id].indexOf('weak') < 0) P.ends[C.id].push('weak'); sav(P);
+      if (G.tries >= 2) { finish('weak', 0); return; }
+      msg = '⚖ ' + C.end.weak + (mot ? '' : ' (Check the motive too.)') + ' You have one more attempt.'; snd('bad'); tab = 'note'; aE = []; render();
+    }
+    pr(); menu(); return function () { alive = false; };
+  }
+  NEWGAMES.push({ name: 'Case Zero', icon: '🕵', ac: '#e6c46a', desc: 'Investigate three original mysteries, question suspects, name the culprit', cat: 'Puzzle', mood: 'think', ml: ['കേസ് സീറോ', 'മൂന്ന് രഹസ്യ കേസുകൾ അന്വേഷിച്ച് കുറ്റവാളിയെ കണ്ടെത്തൂ'], start: gz_case, best: function () { var o = load(), n = 0; Object.keys(o.stars).forEach(function (k) { if (o.stars[k]) n++; }); return 'Solved ' + n + '/3'; } });
+})();
+
+
 var GAMES = [
   { name: 'Ludo', icon: '🎲', ac: '#ff4d6d', desc: '2 or 4 players', start: ludo, best: function () { return 'Wins: ' + wins('ludo'); } },
   { name: 'Chess', icon: '♟️', ac: '#a855f7', desc: 'Beat the computer', start: chess, best: function () { return 'Wins: ' + wins('chess'); } },
