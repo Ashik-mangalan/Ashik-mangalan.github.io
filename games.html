@@ -10333,6 +10333,109 @@ NEWGAMES.push({
 })();
 
 
+/* ng_e.js : Water Sort, Balloon Pop, Pixel Paint (prefix ge_) */
+(function () {
+  var COLS = ['#ff4d6d', '#ffd93d', '#35e07a', '#35a7ff', '#a855f7', '#ff9f43', '#00eaff', '#f472b6'];
+  /* ============================================================ WATER SORT */
+  function ge_water(stage, ui) {
+    var lvl = store('ge_water') || 1, tubes, sel = -1, moves = 0, hist = [];
+    var res = h('div', 'rpsout', ''); stage.appendChild(res);
+    var box = h('div', ''); box.style.cssText = 'display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:10px 0;touch-action:manipulation'; stage.appendChild(box);
+    var bar = h('div', ''); bar.style.cssText = 'display:flex;gap:8px;justify-content:center'; stage.appendChild(bar);
+    stage.appendChild(h('p', 'hint', 'Tap a tube, then another, to pour the top colour. Only same colour or an empty tube works. Make every tube one colour.'));
+    function gen() {
+      var n = Math.min(3 + Math.floor((lvl - 1) / 2), COLS.length), segs = [];
+      for (var i = 0; i < n; i++) for (var k = 0; k < 4; k++) segs.push(i);
+      for (var j = segs.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), t = segs[j]; segs[j] = segs[r]; segs[r] = t; }
+      tubes = []; for (var a = 0; a < n; a++) tubes.push(segs.slice(a * 4, a * 4 + 4)); tubes.push([]); tubes.push([]);
+      sel = -1; moves = 0; hist = [];
+    }
+    function solved() { return tubes.every(function (t) { return t.length === 0 || (t.length === 4 && t.every(function (x) { return x === t[0]; })); }); }
+    function lab() { ui.score('Level ' + lvl + ' · Moves ' + moves); res.textContent = 'Level ' + lvl; }
+    function draw() {
+      box.innerHTML = '';
+      tubes.forEach(function (t, i) {
+        var d = h('button', ''); d.type = 'button'; d.setAttribute('aria-label', 'Tube ' + (i + 1));
+        d.style.cssText = 'width:44px;height:150px;border:3px solid ' + (i === sel ? '#fff' : '#5a6a99') + ';border-top:none;border-radius:0 0 22px 22px;background:#0f1730;display:flex;flex-direction:column-reverse;padding:2px;gap:2px;cursor:pointer;transform:' + (i === sel ? 'translateY(-10px)' : 'none') + ';transition:transform .12s';
+        t.forEach(function (x) { var s = h('div', ''); s.style.cssText = 'height:32px;border-radius:6px;background:' + COLS[x]; d.appendChild(s); });
+        d.addEventListener('click', function () { pick(i); }); box.appendChild(d);
+      });
+    }
+    function pick(i) {
+      if (sel < 0) { if (tubes[i].length) { sel = i; Snd.fx('tap'); } draw(); return; }
+      if (sel === i) { sel = -1; draw(); return; }
+      var a = tubes[sel], b = tubes[i], c = a[a.length - 1];
+      if (b.length < 4 && (b.length === 0 || b[b.length - 1] === c)) {
+        hist.push(JSON.stringify(tubes)); var n = 0;
+        while (a.length && a[a.length - 1] === c && b.length < 4) { b.push(a.pop()); n++; }
+        moves++; sel = -1; Snd.fx('drop'); lab(); draw();
+        if (solved()) { Snd.fx('win'); confetti(); res.textContent = '🎉 Solved in ' + moves + ' moves!'; lvl++; put('ge_water', lvl); setTimeout(function () { if (alive) { gen(); lab(); draw(); } }, 1400); }
+      } else { Snd.fx('bad'); sel = -1; draw(); }
+    }
+    var alive = true;
+    bar.appendChild(button('↶ Undo', function () { if (hist.length) { tubes = JSON.parse(hist.pop()); moves--; sel = -1; lab(); draw(); } }, 'btn small'));
+    bar.appendChild(button('⟲ Restart', function () { gen(); lab(); draw(); }, 'btn small'));
+    gen(); lab(); draw(); return function () { alive = false; };
+  }
+  /* ============================================================ BALLOON POP */
+  function ge_balloon(stage, ui) {
+    var W = 320, H = 480, cv = mkCv(stage, W, H), c = cv.getContext('2d'), B, score, miss, over, t, best = store('ge_balloon') || 0, pops;
+    var res = h('div', 'rpsout', 'Pop the balloons. Miss 5 and it is over.'); stage.appendChild(res);
+    function reset() { B = []; pops = []; score = 0; miss = 0; over = false; t = 0; lab(); res.textContent = 'Pop the balloons. Miss 5 and it is over.'; }
+    function lab() { ui.score('Score ' + score + ' · Missed ' + miss + '/5 · Best ' + best); }
+    function end() { over = true; Snd.fx('bad'); res.textContent = 'Game over · ' + score + ' · tap to retry'; if (score > best) { best = score; put('ge_balloon', best); } if (score > 0) lbAdd('ge_balloon', score); lab(); }
+    cv.addEventListener('pointerdown', function (e) {
+      e.preventDefault(); if (over) { reset(); return; }
+      var p = cvPos(cv, e);
+      for (var i = B.length - 1; i >= 0; i--) { var b = B[i]; if (Math.pow(p.x - b.x, 2) + Math.pow((p.y - b.y) / 1.2, 2) < b.r * b.r * 1.3) { score += b.gold ? 5 : 1; pops.push({ x: b.x, y: b.y, col: b.col, t: .35 }); B.splice(i, 1); Snd.fx('pop'); lab(); return; } }
+    });
+    var stop = loopFn(function (dt) {
+      if (!over) {
+        t += dt; var rate = Math.max(.35, 1.1 - score * .012);
+        if (Math.random() < dt / rate) B.push({ x: 30 + Math.random() * (W - 60), y: H + 40, r: 22 + Math.random() * 8, v: 60 + Math.random() * 40 + Math.min(120, score * 1.6), col: COLS[Math.floor(Math.random() * COLS.length)], gold: Math.random() < .08, ph: Math.random() * 6 });
+        for (var i = B.length - 1; i >= 0; i--) { var b = B[i]; b.y -= b.v * dt; b.x += Math.sin(t * 2 + b.ph) * 14 * dt; if (b.y < -50) { B.splice(i, 1); miss++; Snd.fx('tick'); lab(); if (miss >= 5) end(); } }
+      }
+      c.fillStyle = '#10264a'; c.fillRect(0, 0, W, H); var g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#142a55'); g.addColorStop(1, '#2b5f9b'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+      B.forEach(function (b) {
+        c.strokeStyle = '#ffffff55'; c.lineWidth = 1; c.beginPath(); c.moveTo(b.x, b.y + b.r * 1.2); c.quadraticCurveTo(b.x + 6, b.y + b.r * 2, b.x, b.y + b.r * 2.6); c.stroke();
+        c.fillStyle = b.gold ? '#ffd700' : b.col; c.shadowColor = b.gold ? '#ffd700' : b.col; c.shadowBlur = b.gold ? 16 : 6; c.beginPath(); c.ellipse(b.x, b.y, b.r, b.r * 1.2, 0, 0, 6.3); c.fill(); c.shadowBlur = 0;
+        c.fillStyle = '#ffffff66'; c.beginPath(); c.ellipse(b.x - b.r * .35, b.y - b.r * .45, b.r * .18, b.r * .3, .5, 0, 6.3); c.fill();
+      });
+      pops = pops.filter(function (p) { p.t -= dt; return p.t > 0; });
+      pops.forEach(function (p) { c.strokeStyle = p.col; c.lineWidth = 3; c.globalAlpha = p.t * 2.5; c.beginPath(); c.arc(p.x, p.y, 40 * (.35 - p.t) / .35 + 6, 0, 6.3); c.stroke(); c.globalAlpha = 1; });
+    });
+    reset(); return function () { stop(); };
+  }
+  /* ============================================================ PIXEL PAINT */
+  function ge_paint(stage, ui) {
+    var N = 16, C = 20, cv = mkCv(stage, N * C, N * C), c = cv.getContext('2d'), grid, col = 0, down = false, erase = false;
+    var PAL = COLS.concat(['#ffffff', '#8a94b8', '#2b3350', '#7a4a21']);
+    try { grid = JSON.parse(localStorage.getItem('ashix_ge_paint') || 'null'); } catch (e) { }
+    if (!grid || grid.length !== N * N) grid = new Array(N * N).fill(-1);
+    ui.score('Pixel Paint');
+    var pal = h('div', ''); pal.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px';
+    PAL.forEach(function (p, i) { var b = h('button', ''); b.type = 'button'; b.setAttribute('aria-label', 'Colour ' + (i + 1)); b.style.cssText = 'width:30px;height:30px;border-radius:8px;border:3px solid transparent;background:' + p; b.addEventListener('click', function () { col = i; erase = false; mark(); }); pal.appendChild(b); });
+    function mark() { [].forEach.call(pal.children, function (b, i) { b.style.borderColor = (!erase && i === col) ? '#fff' : 'transparent'; }); }
+    stage.appendChild(pal);
+    var bar = h('div', ''); bar.style.cssText = 'display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap'; stage.appendChild(bar);
+    bar.appendChild(button('🧽 Erase', function () { erase = true; mark(); }, 'btn small'));
+    bar.appendChild(button('🗑 Clear', function () { grid.fill(-1); save(); draw(); }, 'btn small'));
+    bar.appendChild(button('💾 Save PNG', function () { var o = document.createElement('canvas'); o.width = o.height = N * 16; var x = o.getContext('2d'); x.fillStyle = '#0b1020'; x.fillRect(0, 0, o.width, o.height); grid.forEach(function (v, i) { if (v >= 0) { x.fillStyle = PAL[v]; x.fillRect((i % N) * 16, Math.floor(i / N) * 16, 16, 16); } }); var a = document.createElement('a'); a.download = 'pixel-art.png'; a.href = o.toDataURL('image/png'); a.click(); }, 'btn small'));
+    stage.appendChild(h('p', 'hint', 'Drag to paint. Your drawing is saved on this device automatically.'));
+    function save() { try { localStorage.setItem('ashix_ge_paint', JSON.stringify(grid)); } catch (e) { } }
+    function paint(e) { var p = cvPos(cv, e), x = Math.floor(p.x / C), y = Math.floor(p.y / C); if (x < 0 || y < 0 || x >= N || y >= N) return; var v = erase ? -1 : col; if (grid[y * N + x] !== v) { grid[y * N + x] = v; draw(); } }
+    function draw() { c.fillStyle = '#0b1020'; c.fillRect(0, 0, N * C, N * C); for (var i = 0; i < N * N; i++) { var x = (i % N) * C, y = Math.floor(i / N) * C; c.fillStyle = (((i % N) + Math.floor(i / N)) % 2) ? '#141b30' : '#182038'; c.fillRect(x, y, C, C); if (grid[i] >= 0) { c.fillStyle = PAL[grid[i]]; c.fillRect(x, y, C, C); } } }
+    cv.style.touchAction = 'none';
+    cv.addEventListener('pointerdown', function (e) { e.preventDefault(); down = true; paint(e); }); cv.addEventListener('pointermove', function (e) { if (down) paint(e); });
+    var up = function () { if (down) { down = false; save(); } }; window.addEventListener('pointerup', up);
+    mark(); draw(); return function () { window.removeEventListener('pointerup', up); save(); };
+  }
+  NEWGAMES.push({ name: 'Water Sort', icon: '🧪', ac: '#35a7ff', desc: 'Pour colours until each tube is one colour', cat: 'Puzzle', mood: 'play', ml: ['വാട്ടർ സോർട്ട്', 'ഓരോ ട്യൂബിലും ഒരേ നിറം വരുന്നതുവരെ ഒഴിക്കൂ'], start: ge_water, best: function () { return 'Level ' + (store('ge_water') || 1); } });
+  NEWGAMES.push({ name: 'Balloon Pop', icon: '🎈', ac: '#ff4d6d', desc: 'Pop balloons before they escape', cat: 'Arcade', mood: 'play', ml: ['ബലൂൺ പോപ്പ്', 'ബലൂണുകൾ പൊട്ടിക്കൂ'], lb: ['ge_balloon', '🎈 Balloon Pop', '', 0], start: ge_balloon, best: function () { return K.bestText('ge_balloon'); } });
+  NEWGAMES.push({ name: 'Pixel Paint', icon: '🎨', ac: '#f472b6', desc: 'Draw pixel art and save it', cat: 'Puzzle', mood: 'play', ml: ['പിക്സൽ പെയിന്റ്', 'പിക്സൽ ചിത്രം വരച്ച് സേവ് ചെയ്യൂ'], start: ge_paint, best: function () { return 'Free draw'; } });
+})();
+
+
 var GAMES = [
   { name: 'Ludo', icon: '🎲', ac: '#ff4d6d', desc: '2 or 4 players', start: ludo, best: function () { return 'Wins: ' + wins('ludo'); } },
   { name: 'Chess', icon: '♟️', ac: '#a855f7', desc: 'Beat the computer', start: chess, best: function () { return 'Wins: ' + wins('chess'); } },
