@@ -10977,6 +10977,156 @@ NEWGAMES.push({
 })();
 
 
+/* ng_v.js : BEYOND THE UNKNOWN - space exploration (single-player) */
+(function () {
+  var SV = 'ashix_gv_space';
+  var ENV = {
+    rocky: { n: 'Rocky', c: ['#8a7260', '#4b3f35'], res: { ore: .6, crystal: .15, gas: .25 }, haz: 'boulder', hn: 'Rockfalls' },
+    ice: { n: 'Ice', c: ['#bfe6f5', '#5f9fc4'], res: { crystal: .5, gas: .3, ore: .2 }, haz: 'slip', hn: 'Slippery ice' },
+    desert: { n: 'Desert', c: ['#e0b567', '#a8763a'], res: { ore: .4, gas: .4, crystal: .2 }, haz: 'wind', hn: 'Sandstorm winds' },
+    volcanic: { n: 'Volcanic', c: ['#7a3326', '#25100c'], res: { crystal: .5, ore: .4, gas: .1 }, haz: 'lava', hn: 'Lava pools' },
+    jungle: { n: 'Jungle', c: ['#3f9a4a', '#173f20'], res: { bio: .6, gas: .2, ore: .2 }, haz: 'beast', hn: 'Hostile creatures' },
+    ocean: { n: 'Ocean', c: ['#3b86cc', '#123e6a'], res: { bio: .4, gas: .4, crystal: .2 }, haz: 'storm', hn: 'Lightning storms' }
+  };
+  var RES = { ore: ['🪨', 10], crystal: ['💎', 25], bio: ['🌿', 15], gas: ['💨', 12] };
+  var SHIPS = [{ id: 'scout', n: 'Scout', ic: '🚀', hold: 12, fuel: 10, cost: 0, rank: 0 }, { id: 'explorer', n: 'Explorer', ic: '🛸', hold: 24, fuel: 14, cost: 500, rank: 1 }, { id: 'voyager', n: 'Voyager', ic: '🛰', hold: 40, fuel: 18, cost: 1500, rank: 2 }, { id: 'starforge', n: 'Starforge', ic: '🌠', hold: 64, fuel: 26, cost: 4000, rank: 3 }];
+  var RANKS = ['Cadet', 'Pilot', 'Navigator', 'Captain', 'Admiral'], RT = [0, 3, 8, 15, 25], SECT = [0, 4, 10, 20];
+  var FACTS = ['Ancient machines hum beneath the surface.', 'A frozen river of glowing minerals runs here.', 'Strange spirals are carved into the rocks.', 'Signals repeat from deep underground.', 'A crater lake glows with faint light.', 'Giant crystal spires sing in the wind.', 'Fossils of an unknown creature are preserved here.', 'A perfectly round hole drops into darkness.'];
+  function rng(s) { return function () { s |= 0; s = s + 0x6D2B79F5 | 0; var t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  var SYL = ['ka', 'zor', 'ni', 'ven', 'tar', 'lu', 'mir', 'ex', 'o', 'dra', 'sy', 'pho', 'ra', 'quo', 'bel', 'zan', 'thi', 'um'];
+  function planet(sec, slot) {
+    var r = rng(sec * 977 + slot * 131 + 7), keys = Object.keys(ENV), env = keys[Math.floor(r() * keys.length)], nm = '';
+    for (var i = 0; i < 2 + Math.floor(r() * 2); i++) nm += SYL[Math.floor(r() * SYL.length)]; nm = nm[0].toUpperCase() + nm.slice(1) + '-' + (10 + Math.floor(r() * 89));
+    return { id: sec * 10 + slot, sec: sec, slot: slot, name: nm, env: env, rich: 1 + Math.floor(r() * 3), haz: 1 + Math.floor(r() * 3), fuel: 1 + slot + (sec - 1) * 2, seed: Math.floor(r() * 1e6), rings: r() < .35 };
+  }
+  function pdraw(cv, p) {
+    var c = cv.getContext('2d'), w = cv.width, e = ENV[p.env], r = rng(p.seed); c.clearRect(0, 0, w, w);
+    var g = c.createRadialGradient(w * .35, w * .3, 2, w / 2, w / 2, w * .5); g.addColorStop(0, e.c[0]); g.addColorStop(1, e.c[1]);
+    c.save(); c.beginPath(); c.arc(w / 2, w / 2, w * .4, 0, 6.3); c.clip(); c.fillStyle = g; c.fillRect(0, 0, w, w);
+    for (var i = 0; i < 7; i++) { c.fillStyle = 'rgba(0,0,0,' + (.08 + r() * .12) + ')'; c.beginPath(); c.ellipse(w * (.2 + r() * .6), w * (.15 + r() * .7), w * (.06 + r() * .15), w * (.02 + r() * .06), r() * 3, 0, 6.3); c.fill(); }
+    var sh = c.createRadialGradient(w * .7, w * .75, 2, w * .6, w * .6, w * .6); sh.addColorStop(0, 'rgba(0,0,0,.55)'); sh.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = sh; c.fillRect(0, 0, w, w); c.restore();
+    if (p.rings) { c.strokeStyle = 'rgba(230,210,170,.6)'; c.lineWidth = 3; c.beginPath(); c.ellipse(w / 2, w / 2, w * .5, w * .12, -.4, 0, 6.3); c.stroke(); }
+  }
+  function load() { try { var o = JSON.parse(localStorage.getItem(SV) || 'null'); if (o && o.ships) return o; } catch (e) { } return { cr: 60, fuel: 10, ship: 'scout', ships: ['scout'], hold: { ore: 0, crystal: 0, bio: 0, gas: 0 }, up: { scanner: 0, rover: 0 }, landed: {}, codex: {}, anom: 0, sec: 1, miss: null, best: 0 }; }
+  function sav(S) { try { localStorage.setItem(SV, JSON.stringify(S)); } catch (e) { } }
+
+  function gv_space(stage, ui) {
+    if (!document.getElementById('gvcss')) { var st = document.createElement('style'); st.id = 'gvcss'; st.textContent = '.gv{max-width:440px;margin:0 auto;background:radial-gradient(ellipse at top,#16143a,#06060f 70%);color:#e6e9ff;padding:12px;border-radius:18px;font-family:system-ui,sans-serif;position:relative;border:1px solid #7a6cff33}.gv h3{margin:4px 0 8px;font-size:1.05rem;color:#a99bff;letter-spacing:.04em}.gv .bt{padding:9px 12px;border-radius:12px;border:1px solid #7a6cff88;background:#7a6cff1c;color:inherit;font:600 .85rem system-ui;cursor:pointer}.gv .bt:disabled{opacity:.4}.gv .bt.pri{background:linear-gradient(135deg,#7a6cff,#00c8ff);color:#04051a;border:none}.gv .row{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;align-items:center}.gv .tabs{display:flex;gap:4px}.gv .tabs button{flex:1;padding:9px 2px;border:none;border-bottom:2px solid #ffffff22;background:none;color:inherit;font:600 .78rem system-ui;cursor:pointer}.gv .tabs button.on{border-color:#a99bff;color:#a99bff}.gv .top{display:flex;justify-content:space-between;font:600 .78rem system-ui;margin-bottom:6px;color:#a99bff;flex-wrap:wrap;gap:4px}.gv .box{background:#ffffff0c;border-radius:12px;padding:10px;margin:8px 0;font-size:.9rem;line-height:1.45}.gv .pl{display:flex;gap:10px;align-items:center;background:#ffffff0a;border:1px solid #ffffff1c;border-radius:14px;padding:8px;margin:6px 0;cursor:pointer;color:inherit;text-align:left;width:100%;font:inherit}.gv .pl.sel{border-color:#a99bff;background:#a99bff1c}.gv .pl small{opacity:.75}.gv canvas.pc{flex:none}.gv .hud{display:flex;justify-content:space-between;font:700 .8rem system-ui;margin-bottom:4px}.gv .bar{height:7px;border-radius:5px;background:#ffffff1c;overflow:hidden}.gv .bar i{display:block;height:100%;background:#35e07a}'; document.head.appendChild(st); }
+    var root = h('div', 'gv'); stage.appendChild(root);
+    var S = load(), tab = 'map', selP = null, msg = '', stopSurf = null, alive = true;
+    function snd(n) { try { Snd.fx(n); } catch (e) { } }
+    function disc() { return Object.keys(S.landed).length + S.anom * 2; }
+    function rank() { var d = disc(), r = 0; RT.forEach(function (t, i) { if (d >= t) r = i; }); return r; }
+    function ship() { return SHIPS.filter(function (s) { return s.id === S.ship; })[0]; }
+    function holdN() { var n = 0; Object.keys(S.hold).forEach(function (k) { n += S.hold[k]; }); return n; }
+    function mission() { if (!S.miss) S.miss = [genM(), genM(), genM()]; return S.miss; }
+    function genM() { var r = Math.random(), res = Object.keys(RES)[Math.floor(Math.random() * 4)], envs = Object.keys(ENV), n; if (r < .5) { n = 4 + Math.floor(Math.random() * 6); return { k: 'haul', res: res, need: n, got: 0, rw: n * RES[res][1] * 2 }; } if (r < .8) { var en = envs[Math.floor(Math.random() * envs.length)]; return { k: 'visit', env: en, need: 1, got: 0, rw: 120 }; } return { k: 'anom', need: 1, got: 0, rw: 200 }; }
+    function mtxt(m) { return m.k === 'haul' ? 'Deliver ' + m.need + ' ' + RES[m.res][0] + ' ' + m.res : m.k === 'visit' ? 'Land on a ' + ENV[m.env].n + ' planet' : 'Find a ❓ anomaly'; }
+    function mprog(kind, a, n) { mission().forEach(function (m, i) { if (m.k === kind && (kind !== 'haul' || m.res === a) && (kind !== 'visit' || m.env === a)) { m.got += n || 1; if (m.got >= m.need) { S.cr += m.rw; msg = '🏅 Mission complete: ' + mtxt(m) + '  +' + m.rw + ' 🪙'; S.miss[i] = genM(); snd('win'); } } }); }
+    function render() {
+      root.innerHTML = ''; var sh = ship(); ui.score(RANKS[rank()] + ' · 🪙 ' + S.cr + ' · ⛽ ' + S.fuel + '/' + sh.fuel);
+      var tp = h('div', 'top'); tp.innerHTML = '<span>' + sh.ic + ' ' + sh.n + ' · ' + RANKS[rank()] + '</span><span>🪙 ' + S.cr + ' · ⛽ ' + S.fuel + '/' + sh.fuel + ' · 📦 ' + holdN() + '/' + sh.hold + '</span>'; root.appendChild(tp);
+      var tb = h('div', 'tabs'); [['map', '🌌 Map'], ['ship', '🚀 Station'], ['miss', '📜 Missions'], ['dex', '📖 Codex']].forEach(function (x) { var b = h('button', tab === x[0] ? 'on' : '', x[1]); b.type = 'button'; b.addEventListener('click', function () { tab = x[0]; msg = ''; snd('tap'); render(); }); tb.appendChild(b); }); root.appendChild(tb);
+      if (msg) root.appendChild(h('div', 'box', msg));
+      if (tab === 'map') map(); else if (tab === 'ship') station(); else if (tab === 'miss') missions(); else codex();
+      sav(S);
+    }
+    function map() {
+      var r = h('div', 'row'); for (var s = 1; s <= 4; s++) (function (s) { var b = button('Sector ' + s + (disc() < SECT[s - 1] ? ' 🔒' : ''), function () { S.sec = s; selP = null; render(); }, 'bt' + (S.sec === s ? ' pri' : '')); b.disabled = disc() < SECT[s - 1]; r.appendChild(b); })(s); root.appendChild(r);
+      if (S.sec < 4 && disc() < SECT[S.sec]) root.appendChild(h('small', '', 'Next sector unlocks at ' + SECT[S.sec] + ' discoveries (you have ' + disc() + '). A planet landing is 1, an anomaly is 2.'));
+      for (var i = 0; i < 6; i++) (function (p) {
+        var e = ENV[p.env], b = h('button', 'pl' + (selP === p.id ? ' sel' : '')); b.type = 'button'; var cv = document.createElement('canvas'); cv.className = 'pc'; cv.width = cv.height = 56; pdraw(cv, p); b.appendChild(cv);
+        var d = h('div', ''); d.innerHTML = '<b>' + p.name + '</b> ' + (S.landed[p.id] ? '✔' : '') + '<br><small>' + e.n + ' · Richness ' + '★'.repeat(p.rich) + ' · Hazard ' + '⚠'.repeat(p.haz) + '<br>' + e.hn + ' · ⛽ ' + p.fuel + '</small>'; b.appendChild(d);
+        b.addEventListener('click', function () { selP = p.id; snd('tap'); render(); }); root.appendChild(b);
+      })(planet(S.sec, i));
+      if (selP != null) { var p = planet(Math.floor(selP / 10), selP % 10), r2 = h('div', 'row'); var go = button('🚀 Launch expedition (⛽ ' + p.fuel + ')', function () { if (S.fuel < p.fuel) { msg = 'Not enough fuel. Refuel at the Station tab.'; snd('bad'); render(); return; } S.fuel -= p.fuel; land(p); }, 'bt pri'); go.disabled = S.fuel < p.fuel; r2.appendChild(go); root.appendChild(r2); }
+    }
+    function station() {
+      var sh = ship(), hv = 0; Object.keys(S.hold).forEach(function (k) { hv += S.hold[k] * RES[k][1]; });
+      root.appendChild(h('h3', '', '📦 Cargo hold')); var c = h('div', 'box'); c.innerHTML = Object.keys(RES).map(function (k) { return RES[k][0] + ' ' + S.hold[k]; }).join(' · ') + '<br>Value: ' + hv + ' 🪙'; root.appendChild(c);
+      var r = h('div', 'row'); var sell = button('💰 Sell all (+' + hv + ')', function () { S.cr += hv; Object.keys(S.hold).forEach(function (k) { S.hold[k] = 0; }); snd('coin'); render(); }, 'bt pri'); sell.disabled = hv === 0; r.appendChild(sell);
+      var need = sh.fuel - S.fuel, cost = need * 6, fu = button('⛽ Refuel (' + cost + ' 🪙)', function () { if (S.cr >= cost) { S.cr -= cost; S.fuel = sh.fuel; snd('coin'); render(); } }, 'bt'); fu.disabled = need <= 0 || S.cr < cost; r.appendChild(fu); root.appendChild(r);
+      root.appendChild(h('h3', '', '🔧 Upgrades'));
+      [['scanner', '📡 Scanner', [200, 600], 'Shows anomalies on the surface'], ['rover', '🚙 Rover', [150, 400, 900], 'More speed and carry space']].forEach(function (u) { var lv = S.up[u[0]], mx = u[2].length, rr = h('div', 'row'); rr.appendChild(h('span', '', u[1] + ' Lv ' + lv + '/' + mx + ' · ' + u[3])); if (lv < mx) { var b = button('Upgrade ' + u[2][lv] + ' 🪙', function () { if (S.cr >= u[2][lv]) { S.cr -= u[2][lv]; S.up[u[0]]++; snd('win'); render(); } }, 'bt'); b.disabled = S.cr < u[2][lv]; rr.appendChild(b); } root.appendChild(rr); });
+      root.appendChild(h('h3', '', '🛠 Ships'));
+      SHIPS.forEach(function (s) { var own = S.ships.indexOf(s.id) > -1, rr = h('div', 'box'); rr.innerHTML = s.ic + ' <b>' + s.n + '</b> · hold ' + s.hold + ' · fuel ' + s.fuel + (own ? '' : ' · ' + s.cost + ' 🪙 · rank ' + RANKS[s.rank]); var rw = h('div', 'row');
+        if (own) { var b = button(S.ship === s.id ? '✔ Active' : 'Use', function () { S.ship = s.id; S.fuel = Math.min(S.fuel, s.fuel); render(); }, 'bt'); b.disabled = S.ship === s.id; rw.appendChild(b); } else { var bb = button('Buy', function () { if (S.cr >= s.cost && rank() >= s.rank) { S.cr -= s.cost; S.ships.push(s.id); S.ship = s.id; snd('win'); confetti(); render(); } }, 'bt pri'); bb.disabled = S.cr < s.cost || rank() < s.rank; rw.appendChild(bb); } rr.appendChild(rw); root.appendChild(rr); });
+    }
+    function missions() { root.appendChild(h('h3', '', '📜 Mission board')); mission().forEach(function (m) { var d = h('div', 'box'); d.innerHTML = '<b>' + mtxt(m) + '</b><br>' + m.got + '/' + m.need + ' · Reward ' + m.rw + ' 🪙'; var br = h('div', 'bar'); br.innerHTML = '<i style="width:' + Math.min(100, m.got / m.need * 100) + '%"></i>'; d.appendChild(br); root.appendChild(d); }); root.appendChild(h('small', '', 'Rank: ' + RANKS[rank()] + ' · discoveries ' + disc() + (rank() < 4 ? ' (next rank at ' + RT[rank() + 1] + ')' : ''))); }
+    function codex() {
+      var ids = Object.keys(S.landed); root.appendChild(h('h3', '', '📖 Planet codex (' + ids.length + ')')); if (!ids.length) root.appendChild(h('div', 'box', 'Land on planets to fill the codex.'));
+      ids.forEach(function (id) { var p = planet(Math.floor(id / 10), id % 10), b = h('div', 'pl'); var cv = document.createElement('canvas'); cv.className = 'pc'; cv.width = cv.height = 48; pdraw(cv, p); b.appendChild(cv); var d = h('div', ''); d.innerHTML = '<b>' + p.name + '</b> · ' + ENV[p.env].n + '<br><small>' + (S.codex[id] ? '❓ ' + S.codex[id] : 'No anomaly found yet') + '</small>'; b.appendChild(d); root.appendChild(b); });
+    }
+
+    /* ---------------- surface expedition (real-time) ---------------- */
+    function land(p) {
+      root.innerHTML = ''; var W = 320, H = 400, cv = mkCv(root, W, H), c = cv.getContext('2d'); cv.style.touchAction = 'none'; var e = ENV[p.env], r = rng(p.seed + Math.floor(Math.random() * 99999));
+      var hud = h('div', 'hud'); root.insertBefore(hud, cv);
+      var ln = { x: W / 2, y: H - 46 }, ro = { x: ln.x, y: ln.y - 40, vx: 0, vy: 0 }, tgt = null, keys = {}, spd = 90 + S.up.rover * 18, cmax = 4 + S.up.rover * 2, carry = { ore: 0, crystal: 0, bio: 0, gas: 0 }, dep = { ore: 0, crystal: 0, bio: 0, gas: 0 };
+      var energy = 100, time = 50, inv = 0, over = false, wx = 0, wt = 0, nodes = [], haz = [], flashes = [], note = 'Collect resources and bring them to the lander. Cargo not delivered is lost!', anomN = null, found = false;
+      function carryN() { var n = 0; Object.keys(carry).forEach(function (k) { n += carry[k]; }); return n; }
+      function pickRes() { var q = Math.random(), a = 0, ks = Object.keys(e.res); for (var i = 0; i < ks.length; i++) { a += e.res[ks[i]]; if (q <= a) return ks[i]; } return ks[0]; }
+      function place(minD) { for (var t = 0; t < 40; t++) { var x = 24 + r() * (W - 48), y = 30 + r() * (H - 100); if (Math.hypot(x - ln.x, y - ln.y) > (minD || 70)) return { x: x, y: y }; } return { x: 40, y: 60 }; }
+      for (var i = 0; i < 9 + p.rich * 3; i++) { var q = place(), k = pickRes(); nodes.push({ x: q.x, y: q.y, k: k, on: true }); }
+      var aq = place(150); anomN = { x: aq.x, y: aq.y };
+      var hn = p.haz + 1;
+      if (e.haz === 'boulder') for (i = 0; i < hn + 1; i++) { var b = place(), a = r() * 6.3; haz.push({ t: 'b', x: b.x, y: b.y, vx: Math.cos(a) * 60, vy: Math.sin(a) * 60, r: 12 }); }
+      if (e.haz === 'lava') for (i = 0; i < hn + 2; i++) { var l = place(90); haz.push({ t: 'l', x: l.x, y: l.y, r: 20 + r() * 8 }); }
+      if (e.haz === 'beast') for (i = 0; i < Math.max(1, p.haz); i++) { var m = place(150); haz.push({ t: 'm', x: m.x, y: m.y, r: 11 }); }
+      var bg = []; for (i = 0; i < 26; i++) bg.push({ x: r() * W, y: r() * H, r: 6 + r() * 22, a: .05 + r() * .12 });
+      function hit(d) { if (inv > 0 || over) return; energy -= d; inv = .8; snd('bad'); if (energy <= 0) finish('wreck'); }
+      function onDown(ev) { var rc = cv.getBoundingClientRect(); tgt = { x: (ev.clientX - rc.left) * W / rc.width, y: (ev.clientY - rc.top) * H / rc.height }; }
+      cv.addEventListener('pointerdown', function (ev) { ev.preventDefault(); onDown(ev); down = true; }); cv.addEventListener('pointermove', function (ev) { if (down) onDown(ev); }); var down = false; var up = function () { down = false; tgt = null; }; window.addEventListener('pointerup', up);
+      var kd = function (ev) { keys[ev.key.toLowerCase()] = 1; }, ku = function (ev) { delete keys[ev.key.toLowerCase()]; }; document.addEventListener('keydown', kd); document.addEventListener('keyup', ku);
+      var bar = h('div', 'row'); var ob = button('🛫 Take off', function () { if (Math.hypot(ro.x - ln.x, ro.y - ln.y) < 36) finish('ok'); else note = 'Get closer to the lander to take off.'; }, 'bt pri'); bar.appendChild(ob); root.appendChild(bar);
+      function deposit() { var n = carryN(); if (!n) return; var sh = ship(), room = sh.hold - holdN(), took = 0; Object.keys(carry).forEach(function (k) { var t = Math.min(carry[k], room); if (t > 0) { S.hold[k] += t; dep[k] += t; carry[k] -= t; room -= t; took += t; mprog('haul', k, t); } }); if (took) { note = '📦 Delivered ' + took + ' units to the ship.'; snd('coin'); } if (carryN()) note = 'Ship hold is full! Sell cargo at the Station.'; }
+      function finish(how) {
+        if (over) return; over = true; if (stop) stop(); window.removeEventListener('pointerup', up); document.removeEventListener('keydown', kd); document.removeEventListener('keyup', ku);
+        var lost = carryN(), val = 0, tot = 0; Object.keys(dep).forEach(function (k) { val += dep[k] * RES[k][1]; tot += dep[k]; });
+        var first = !S.landed[p.id]; S.landed[p.id] = 1; if (first) mprog('visit', p.env, 1); stopSurf = null; sav(S);
+        root.innerHTML = ''; root.appendChild(h('h3', '', how === 'ok' ? '🛫 Expedition complete' : how === 'wreck' ? '💥 Rover wrecked' : '⏱ Out of time')); var b = h('div', 'box'); b.innerHTML = '<b>' + p.name + '</b> (' + e.n + ')<br>Delivered: ' + Object.keys(dep).filter(function (k) { return dep[k]; }).map(function (k) { return RES[k][0] + dep[k]; }).join(' ') + (tot ? '' : 'nothing') + ' (≈' + val + ' 🪙)' + (lost ? '<br>Lost on the surface: ' + lost + ' units' : '') + (found ? '<br>❓ Anomaly discovered! New codex entry.' : '') + (first ? '<br>🌍 New planet discovered!' : ''); root.appendChild(b);
+        if (S.fuel === 0 && holdN() === 0 && S.cr < 8) { S.cr += 30; root.appendChild(h('div', 'box', '🆘 Mission control sends 30 🪙 emergency funds.')); }
+        var rw = h('div', 'row'); rw.appendChild(button('Back to map', function () { msg = ''; tab = 'map'; render(); }, 'bt pri')); root.appendChild(rw); snd(how === 'ok' ? 'win' : 'bad'); if (how === 'ok' && tot) bump('space');
+        S.best = Math.max(S.best, val); try { lbAdd('gv_space', val); } catch (x) { }
+      }
+      var stop = loopFn(function (dt) {
+        if (over) return; if (dt > .05) dt = .05; time -= dt; if (inv > 0) inv -= dt; if (time <= 0) { finish('time'); return; }
+        var dx = 0, dy = 0; if (keys.arrowleft || keys.a) dx -= 1; if (keys.arrowright || keys.d) dx += 1; if (keys.arrowup || keys.w) dy -= 1; if (keys.arrowdown || keys.s) dy += 1;
+        if (tgt) { var d = Math.hypot(tgt.x - ro.x, tgt.y - ro.y); if (d > 6) { dx = (tgt.x - ro.x) / d; dy = (tgt.y - ro.y) / d; } }
+        var l = Math.hypot(dx, dy) || 1, ac = e.haz === 'slip' ? 3.2 : 12; ro.vx += (dx / l * spd * (dx || dy ? 1 : 0) - ro.vx) * Math.min(1, ac * dt); ro.vy += (dy / l * spd * (dx || dy ? 1 : 0) - ro.vy) * Math.min(1, ac * dt);
+        if (e.haz === 'wind') { wt -= dt; if (wt <= 0) { wt = 2.5 + Math.random() * 2; wx = (Math.random() - .5) * 90; } ro.x += wx * dt; }
+        ro.x = Math.max(10, Math.min(W - 10, ro.x + ro.vx * dt)); ro.y = Math.max(10, Math.min(H - 10, ro.y + ro.vy * dt));
+        nodes.forEach(function (n) { if (n.on && carryN() < cmax && Math.hypot(n.x - ro.x, n.y - ro.y) < 18) { n.on = false; carry[n.k]++; snd('pop'); } });
+        if (anomN && Math.hypot(anomN.x - ro.x, anomN.y - ro.y) < 20) { anomN = null; found = true; S.anom++; var f = FACTS[Math.floor(Math.random() * FACTS.length)]; S.codex[p.id] = f; var bonus = 60 * p.rich; S.cr += bonus; mprog('anom', null, 1); note = '❓ Anomaly! ' + f + ' +' + bonus + ' 🪙'; snd('win'); confetti(); }
+        if (Math.hypot(ro.x - ln.x, ro.y - ln.y) < 32) deposit();
+        haz.forEach(function (z) {
+          if (z.t === 'b') { z.x += z.vx * dt; z.y += z.vy * dt; if (z.x < z.r || z.x > W - z.r) z.vx *= -1; if (z.y < z.r || z.y > H - z.r) z.vy *= -1; if (Math.hypot(z.x - ro.x, z.y - ro.y) < z.r + 8) hit(15); }
+          else if (z.t === 'l') { if (Math.hypot(z.x - ro.x, z.y - ro.y) < z.r + 4) { energy -= 28 * dt; if (energy <= 0) finish('wreck'); } }
+          else if (z.t === 'm') { var d2 = Math.hypot(ro.x - z.x, ro.y - z.y) || 1, sp = 38 + p.haz * 8; z.x += (ro.x - z.x) / d2 * sp * dt; z.y += (ro.y - z.y) / d2 * sp * dt; if (d2 < z.r + 8) hit(18); }
+        });
+        if (e.haz === 'storm') { if (Math.random() < dt / 1.2) flashes.push({ x: 20 + Math.random() * (W - 40), y: 20 + Math.random() * (H - 60), t: .9 }); flashes.forEach(function (f) { f.t -= dt; if (f.t <= 0 && !f.done) { f.done = true; f.s = .15; if (Math.hypot(f.x - ro.x, f.y - ro.y) < 28) hit(22); } if (f.done) f.s -= dt; }); flashes = flashes.filter(function (f) { return !f.done || f.s > 0; }); }
+        /* draw */
+        var gg = c.createLinearGradient(0, 0, 0, H); gg.addColorStop(0, e.c[0]); gg.addColorStop(1, e.c[1]); c.fillStyle = gg; c.fillRect(0, 0, W, H); bg.forEach(function (b2) { c.fillStyle = 'rgba(0,0,0,' + b2.a + ')'; c.beginPath(); c.arc(b2.x, b2.y, b2.r, 0, 6.3); c.fill(); });
+        if (e.haz === 'wind') { c.strokeStyle = 'rgba(255,255,255,.25)'; for (var q2 = 0; q2 < 8; q2++) { var yy = (q2 * 53 + time * 40) % H; c.beginPath(); c.moveTo(0, yy); c.lineTo(W, yy + wx * .1); c.stroke(); } }
+        c.fillStyle = '#fff'; c.globalAlpha = 1;
+        haz.forEach(function (z) { if (z.t === 'l') { c.fillStyle = '#ff5a1f'; c.shadowColor = '#ff7a30'; c.shadowBlur = 14; c.beginPath(); c.arc(z.x, z.y, z.r, 0, 6.3); c.fill(); c.shadowBlur = 0; } else { c.font = '24px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(z.t === 'b' ? '🪨' : '🐗', z.x, z.y); } });
+        flashes.forEach(function (f) { if (!f.done) { c.strokeStyle = '#ffe96a'; c.lineWidth = 2; c.beginPath(); c.arc(f.x, f.y, 28 * (1 - f.t / .9) + 6, 0, 6.3); c.stroke(); } else { c.fillStyle = 'rgba(255,255,160,' + f.s * 5 + ')'; c.beginPath(); c.arc(f.x, f.y, 30, 0, 6.3); c.fill(); } });
+        c.fillStyle = '#fff'; c.font = '20px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; nodes.forEach(function (n) { if (n.on) c.fillText(RES[n.k][0], n.x, n.y); });
+        if (anomN) { var dd = Math.hypot(anomN.x - ro.x, anomN.y - ro.y); if (S.up.scanner > 0 || dd < 110) { c.strokeStyle = '#d6b8ff'; c.lineWidth = 2; c.beginPath(); c.arc(anomN.x, anomN.y, 12 + Math.sin(time * 5) * 3, 0, 6.3); c.stroke(); c.font = '20px sans-serif'; c.fillText('❓', anomN.x, anomN.y); } }
+        c.font = '30px sans-serif'; c.fillText('🛬', ln.x, ln.y); c.strokeStyle = '#ffffff44'; c.beginPath(); c.arc(ln.x, ln.y, 32, 0, 6.3); c.stroke();
+        c.globalAlpha = inv > 0 && Math.floor(time * 12) % 2 ? .4 : 1; c.font = '24px sans-serif'; c.fillText('🚙', ro.x, ro.y); c.globalAlpha = 1;
+        hud.innerHTML = '<span>⏱ ' + Math.ceil(time) + 's</span><span>🔋 ' + Math.max(0, Math.round(energy)) + '%</span><span>🎒 ' + carryN() + '/' + cmax + '</span>';
+        c.fillStyle = '#000a'; c.fillRect(0, H - 22, W, 22); c.fillStyle = '#fff'; c.font = '600 11px system-ui'; c.textAlign = 'center'; c.fillText(note.slice(0, 54), W / 2, H - 11);
+      });
+      stopSurf = function () { over = true; stop(); window.removeEventListener('pointerup', up); document.removeEventListener('keydown', kd); document.removeEventListener('keyup', ku); };
+    }
+    mission(); render();
+    return function () { alive = false; if (stopSurf) stopSurf(); };
+  }
+  NEWGAMES.push({ name: 'Beyond the Unknown', icon: '🪐', ac: '#a99bff', desc: 'Explore procedural planets, collect resources, unlock ships', cat: 'Strategy', mood: 'think', ml: ['ബിയോണ്ട് ദി അൺനോൺ', 'ഗ്രഹങ്ങളിൽ ഇറങ്ങി വിഭവങ്ങൾ ശേഖരിച്ച് ബഹിരാകാശ പര്യവേക്ഷണം നടത്തൂ'], lb: ['gv_space', '🪐 Beyond the Unknown', '', 0], start: gv_space, best: function () { var o = load(); return 'Discoveries ' + (Object.keys(o.landed).length + o.anom * 2); } });
+})();
+
+
 var GAMES = [
   { name: 'Ludo', icon: '🎲', ac: '#ff4d6d', desc: '2 or 4 players', start: ludo, best: function () { return 'Wins: ' + wins('ludo'); } },
   { name: 'Chess', icon: '♟️', ac: '#a855f7', desc: 'Beat the computer', start: chess, best: function () { return 'Wins: ' + wins('chess'); } },
