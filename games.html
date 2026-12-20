@@ -10664,6 +10664,168 @@ NEWGAMES.push({
 })();
 
 
+/* ng_y.js : MINI CIVILIZATION - turn-based strategy (single-player) */
+(function () {
+  var AK = 'ashix_gy_civ', SKEY = 'ashix_gy_civ_slot', N = 6;
+  var SEAS = ['🌱 Spring', '☀️ Summer', '🍂 Autumn', '❄️ Winter'], SMULT = [1, 1.2, 1.4, .4];
+  var ERAS = ['Tribe', 'Village', 'Town', 'Kingdom', 'Empire'];
+  var NEED = [null, { pop: 10, tech: 1, tiles: 9 }, { pop: 22, tech: 3, tiles: 14 }, { pop: 38, tech: 6, tiles: 19 }, { pop: 55, tech: 8, tiles: 22 }];
+  var TERR = { grass: ['🟩', '#2f6b3a'], forest: ['🌲', '#1d4a2a'], hills: ['⛰', '#6b5a43'], water: ['🌊', '#1d4f7a'] };
+  var BLD = {
+    farm: { e: '🌾', n: 'Farm', t: ['grass'], c: { wood: 10 }, d: '+6 🍞 at full staff (3 workers)' },
+    fish: { e: '🎣', n: 'Fishery', t: ['water'], c: { wood: 8 }, d: '+4 🍞 steady' },
+    lumber: { e: '🪓', n: 'Lumber camp', t: ['forest'], c: { wood: 6 }, d: '+6 🪵' },
+    quarry: { e: '⛏', n: 'Quarry', t: ['hills'], c: { wood: 12 }, d: '+3 🪨' },
+    house: { e: '🏠', n: 'House', t: ['grass', 'forest', 'hills'], c: { wood: 10, stone: 2 }, d: '+4 housing (+6 with Engineering)', nojob: 1 },
+    market: { e: '🏪', n: 'Market', t: ['grass'], c: { wood: 20, stone: 8 }, d: '+4 🪙', tech: 'trade' },
+    library: { e: '📚', n: 'Library', t: ['grass', 'hills'], c: { wood: 18, stone: 10 }, d: '+3 🧠', tech: 'writing' },
+    wall: { e: '🧱', n: 'Wall', t: ['grass', 'forest', 'hills'], c: { stone: 15 }, d: 'Cuts raid losses by 30%', tech: 'masonry', nojob: 1 }
+  };
+  var TECH = {
+    agri: { n: 'Agriculture', c: 8, r: [], d: 'Farms +50%' },
+    masonry: { n: 'Masonry', c: 10, r: [], d: 'Unlocks Walls' },
+    writing: { n: 'Writing', c: 12, r: [], d: 'Unlocks Libraries' },
+    tools: { n: 'Iron Tools', c: 16, r: ['agri'], d: 'Lumber and quarries +50%' },
+    trade: { n: 'Trade', c: 15, r: ['writing'], d: 'Unlocks Markets, trading post' },
+    medicine: { n: 'Medicine', c: 20, r: ['writing'], d: 'Plague no longer kills' },
+    engineering: { n: 'Engineering', c: 25, r: ['masonry', 'tools'], d: 'Houses hold 6' },
+    philosophy: { n: 'Philosophy', c: 30, r: ['writing'], d: 'Libraries +50% knowledge' }
+  };
+  function icost(c) { return Object.keys(c).map(function (k) { return c[k] + ({ wood: '🪵', stone: '🪨', food: '🍞', gold: '🪙' })[k]; }).join(' '); }
+
+  function gy_civ(stage, ui) {
+    if (!document.getElementById('gycss')) { var st = document.createElement('style'); st.id = 'gycss'; st.textContent = '.gy{max-width:440px;margin:0 auto;background:#0b1020;color:#e8ecff;padding:10px;border-radius:18px;font-family:system-ui,sans-serif;position:relative}.gy .res{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;font-size:.78rem;text-align:center}.gy .res div{background:#ffffff0f;border-radius:10px;padding:5px 2px}.gy .res b{display:block;font-size:.95rem}.gy .res small{opacity:.7;font-size:.65rem}.gy .map{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin:8px 0}.gy .tl{aspect-ratio:1;border-radius:9px;border:2px solid transparent;font-size:1.5rem;display:flex;align-items:center;justify-content:center;color:inherit;cursor:pointer;padding:0;position:relative;touch-action:manipulation}.gy .tl.sel{border-color:#00eaff}.gy .tl.lock{opacity:.35;filter:grayscale(.6)}.gy .tl.exp{opacity:.75;border:2px dashed #ffffff66}.gy .tl i{position:absolute;right:2px;bottom:0;font-size:.55rem;font-style:normal;opacity:.85}.gy .bt{padding:9px 12px;border-radius:12px;border:1px solid #00eaff66;background:#00eaff14;color:inherit;font:600 .85rem system-ui;cursor:pointer}.gy .bt:disabled{opacity:.4}.gy .bt.pri{background:#00eaff;color:#021}.gy .row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.gy .panel{background:#ffffff0d;border-radius:12px;padding:10px;font-size:.88rem;line-height:1.4;min-height:64px}.gy .panel .row{margin:6px 0 0}.gy .era{display:flex;justify-content:space-between;font-size:.8rem;margin:2px 0 6px}.gy .modal{position:absolute;inset:0;background:#050814f2;z-index:5;padding:14px;overflow:auto;border-radius:18px}.gy .tech{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px;margin:6px 0;border-radius:10px;background:#ffffff0d}.gy .log{max-height:84px;overflow:auto;font-size:.78rem;opacity:.9;margin-top:6px}.gy .bar{height:6px;background:#ffffff1c;border-radius:4px;overflow:hidden}.gy .bar i{display:block;height:100%;background:#35e07a}'; document.head.appendChild(st); }
+    var root = h('div', 'gy'); stage.appendChild(root);
+    var G = null, sel = -1, alive = true;
+    function snd(n) { try { Snd.fx(n); } catch (e) { } }
+    function newGame() {
+      var tiles = [], r = Math.random;
+      for (var i = 0; i < N * N; i++) { var q = r(); tiles.push({ t: q < .42 ? 'grass' : q < .67 ? 'forest' : q < .85 ? 'hills' : 'water', own: false, b: null }); }
+      var core = [['grass', 'forest', 'hills'], ['grass', 'grass', 'grass'], ['forest', 'grass', 'hills']];
+      for (var y = 0; y < 3; y++) for (var x = 0; x < 3; x++) { var t = tiles[(y + 1) * N + x + 1]; t.t = core[y][x]; t.own = true; }
+      tiles[2 * N + 2].b = 'hall'; tiles[2 * N + 1].b = 'farm'; tiles[1 * N + 1].b = 'lumber'; tiles[2 * N + 3].b = 'house'; tiles[2 * N + 3].t = 'grass'; tiles[2 * N + 1].t = 'grass';
+      G = { turn: 0, wood: 30, stone: 6, food: 25, gold: 0, know: 0, pop: 6, tiles: tiles, order: [2 * N + 1, N + 1, 2 * N + 3], techs: {}, era: 0, log: ['Your tribe settles by the river. Build, grow and reach the Empire.'], over: false, won: false, pend: null };
+      sel = -1;
+    }
+    function persist(key) { try { localStorage.setItem(key, JSON.stringify(G)); } catch (e) { } }
+    function loadKey(key) { try { var o = JSON.parse(localStorage.getItem(key) || 'null'); if (o && o.tiles && o.tiles.length === N * N) { G = o; return true; } } catch (e) { } return false; }
+    function owned() { return G.tiles.filter(function (t) { return t.own; }).length; }
+    function techCount() { return Object.keys(G.techs).length; }
+    function cap() { var c = 6; G.tiles.forEach(function (t) { if (t.b === 'house') c += G.techs.engineering ? 6 : 4; }); return c; }
+    function calc() {
+      var out = { food: 0, wood: 0, stone: 0, gold: 0, know: 1, unstaffed: 0, jobs: 0 }, pool = G.pop, sm = SMULT[G.turn % 4];
+      G.order.forEach(function (ix) {
+        var t = G.tiles[ix], b = BLD[t.b]; if (!b || b.nojob) return; var w = Math.min(3, pool); pool -= w; var f = w / 3; out.jobs += 3; if (w < 3) out.unstaffed++;
+        if (t.b === 'farm') out.food += 6 * f * sm * (G.techs.agri ? 1.5 : 1);
+        else if (t.b === 'fish') out.food += 4 * f;
+        else if (t.b === 'lumber') out.wood += 6 * f * (G.techs.tools ? 1.5 : 1);
+        else if (t.b === 'quarry') out.stone += 3 * f * (G.techs.tools ? 1.5 : 1);
+        else if (t.b === 'market') out.gold += 4 * f;
+        else if (t.b === 'library') out.know += 3 * f * (G.techs.philosophy ? 1.5 : 1);
+      });
+      out.idle = pool; if (G.techs.philosophy) out.know = 1 * 1.5 + (out.know - 1); return out;
+    }
+    function log(t) { G.log.unshift(t); if (G.log.length > 30) G.log.pop(); }
+    function score() { return G.pop * 10 + owned() * 5 + techCount() * 20 + G.era * 100 + Math.floor(G.gold); }
+    function checkEra() {
+      while (G.era < 4) { var n = NEED[G.era + 1]; if (G.pop >= n.pop && techCount() >= n.tech && owned() >= n.tiles) { G.era++; log('🏛 Your civilization became a ' + ERAS[G.era] + '!'); snd('win'); } else break; }
+      if (G.era === 4 && !G.won) { G.won = true; try { lbAdd('gy_civ', score()); } catch (e) { } bump('civ'); confetti(); G.pend = { k: 'win' }; }
+    }
+    function nextTurn() {
+      if (G.over || G.pend) return; var p = calc(); snd('tick');
+      G.food += p.food; G.wood += p.wood; G.stone += p.stone; G.gold += p.gold; G.know += p.know; G.food -= G.pop;
+      if (G.food < 0) { var d = Math.max(1, Math.ceil(G.pop * .2)); G.pop = Math.max(0, G.pop - d); G.food = 0; log('🥀 Famine! ' + d + ' people starved.'); snd('bad'); }
+      else if (G.food > G.pop * 2 && G.pop < cap()) { var gr = G.food > G.pop * 4 ? 2 : 1; gr = Math.min(gr, cap() - G.pop); G.pop += gr; log('👶 Population grew by ' + gr + '.'); }
+      G.turn++;
+      if (G.turn > 3 && Math.random() < .32) event();
+      if (G.pop <= 0) { G.over = true; try { lbAdd('gy_civ', score()); } catch (e) { } G.pend = { k: 'lose' }; }
+      else checkEra();
+      persist(AK); render();
+    }
+    function event() {
+      var walls = G.tiles.filter(function (t) { return t.b === 'wall'; }).length, r = Math.random();
+      if (r < .2 && G.pop >= 8) { var k = 1 - Math.min(.9, walls * .3), lf = Math.floor(G.food * .25 * k), lw = Math.floor(G.wood * .25 * k), lg = Math.floor(G.gold * .25 * k); G.food -= lf; G.wood -= lw; G.gold -= lg; log('⚔ Raiders attacked! Lost ' + lf + '🍞 ' + lw + '🪵 ' + lg + '🪙' + (walls ? ' (walls helped)' : '') + '.'); snd('bad'); }
+      else if (r < .38) { if (G.techs.medicine) log('🩺 Plague threatened, but your doctors stopped it.'); else { var d = Math.max(1, Math.floor(G.pop * .12)); G.pop = Math.max(1, G.pop - d); log('☠ Plague! ' + d + ' people died.'); snd('bad'); } }
+      else if (r < .56) { G.food += 15; log('🌾 Bountiful harvest! +15 🍞.'); snd('coin'); }
+      else if (r < .68) { G.food = Math.max(0, G.food - 10); log('🏜 Drought! −10 🍞.'); }
+      else if (r < .8) { G.know += 8; log('💡 A scholar made a discovery! +8 🧠.'); snd('coin'); }
+      else if (r < .92 && G.wood >= 10) { G.pend = { k: 'merchant' }; }
+      else { G.stone += 6; log('⛏ Rich vein found! +6 🪨.'); snd('coin'); }
+    }
+    function adj(i) { var x = i % N, y = Math.floor(i / N), a = []; if (x > 0) a.push(i - 1); if (x < N - 1) a.push(i + 1); if (y > 0) a.push(i - N); if (y < N - 1) a.push(i + N); return a; }
+    function canExpand(i) { return !G.tiles[i].own && adj(i).some(function (j) { return G.tiles[j].own; }); }
+    function expCost() { var e = Math.max(0, owned() - 9); return { wood: 10 + e * 2, food: 10 }; }
+    function afford(c) { return Object.keys(c).every(function (k) { return G[k] >= c[k]; }); }
+    function pay(c) { Object.keys(c).forEach(function (k) { G[k] -= c[k]; }); }
+
+    function render() {
+      root.innerHTML = ''; var p = calc(), cp = cap(); ui.score(ERAS[G.era] + ' · Pop ' + G.pop + ' · Turn ' + G.turn);
+      var r = h('div', 'res'); [['🍞', G.food, p.food - G.pop], ['🪵', G.wood, p.wood], ['🪨', G.stone, p.stone], ['🪙', G.gold, p.gold], ['🧠', G.know, p.know]].forEach(function (x) { var d = h('div', ''); var net = Math.round(x[2] * 10) / 10; d.innerHTML = x[0] + '<b>' + Math.floor(x[1]) + '</b><small>' + (net >= 0 ? '+' : '') + net + '/turn</small>'; r.appendChild(d); }); root.appendChild(r);
+      var e = h('div', 'era'); var nx = G.era < 4 ? NEED[G.era + 1] : null; e.innerHTML = '<span>👥 ' + G.pop + '/' + cp + (p.idle ? ' · ' + p.idle + ' idle' : '') + (p.unstaffed ? ' · ⚠ ' + p.unstaffed + ' understaffed' : '') + '</span><span>' + SEAS[G.turn % 4] + ' · Year ' + (Math.floor(G.turn / 4) + 1) + '</span>'; root.appendChild(e);
+      var eb = h('div', 'panel'); eb.style.minHeight = '0'; eb.style.marginBottom = '6px';
+      eb.innerHTML = nx ? '<b>' + ERAS[G.era] + ' → ' + ERAS[G.era + 1] + '</b>: pop ' + G.pop + '/' + nx.pop + ' · techs ' + techCount() + '/' + nx.tech + ' · land ' + owned() + '/' + nx.tiles : '<b>🏆 Empire reached!</b> Score ' + score(); root.appendChild(eb);
+      var m = h('div', 'map'); root.appendChild(m);
+      G.tiles.forEach(function (t, i) {
+        var b = h('button', 'tl' + (i === sel ? ' sel' : '') + (!t.own ? (canExpand(i) ? ' exp' : ' lock') : '')); b.type = 'button'; b.style.background = TERR[t.t][1]; b.setAttribute('aria-label', 'Tile ' + (i + 1));
+        b.textContent = t.b === 'hall' ? '🏛' : t.b ? BLD[t.b].e : (t.own ? (t.t === 'grass' ? '' : TERR[t.t][0]) : (canExpand(i) ? '+' : TERR[t.t][0]));
+        if (t.own && !t.b && t.t !== 'grass') { b.style.opacity = '.95'; }
+        b.addEventListener('click', function () { sel = i; snd('tap'); render(); }); m.appendChild(b);
+      });
+      var pn = h('div', 'panel'); root.appendChild(pn); fillPanel(pn);
+      var bar = h('div', 'row'); root.appendChild(bar);
+      bar.appendChild(button('⏭ Next season', nextTurn, 'bt pri')); bar.appendChild(button('🔬 Research', techModal, 'bt')); bar.appendChild(button('🪙 Trade', tradeModal, 'bt'));
+      var b2 = h('div', 'row'); root.appendChild(b2);
+      b2.appendChild(button('💾 Save', function () { persist(SKEY); log('Saved to slot.'); render(); }, 'bt')); b2.appendChild(button('📂 Load', function () { var keep = G; if (loadKey(SKEY)) { sel = -1; log('Loaded slot.'); persist(AK); render(); } else { G = keep; alert('No saved slot yet.'); } }, 'bt')); b2.appendChild(button('🆕 New game', function () { if (confirm('Start a new civilization? Autosave is replaced.')) { newGame(); persist(AK); render(); } }, 'bt'));
+      var lg = h('div', 'log', ''); lg.innerHTML = G.log.slice(0, 6).map(function (x) { return '• ' + x; }).join('<br>'); root.appendChild(lg);
+      if (G.pend) pending();
+    }
+    function fillPanel(pn) {
+      if (sel < 0) { pn.textContent = 'Tap a tile to build, or tap a dashed tile to expand your land. Every building needs up to 3 workers, and people need housing and food.'; return; }
+      var t = G.tiles[sel]; pn.innerHTML = '<b>' + TERR[t.t][0] + ' ' + t.t + '</b> ' ;
+      if (!t.own) { if (!canExpand(sel)) { pn.innerHTML += '<br>Too far. Expand next to your land first.'; return; } var c = expCost(); pn.innerHTML += '<br>Claim this land for ' + icost(c); var rw = h('div', 'row'); var bb = button('Expand', function () { if (afford(c)) { pay(c); t.own = true; log('🗺 Territory expanded.'); snd('coin'); checkEra(); persist(AK); render(); } }, 'bt pri'); bb.disabled = !afford(c); rw.appendChild(bb); pn.appendChild(rw); return; }
+      if (t.b === 'hall') { pn.innerHTML += '<br>🏛 Town hall: housing for 6 and +1 🧠 each season.'; return; }
+      if (t.b) { var b = BLD[t.b]; pn.innerHTML += '<br>' + b.e + ' ' + b.n + ': ' + b.d; var rw2 = h('div', 'row'); rw2.appendChild(button('Demolish (refund half)', function () { var c = b.c; Object.keys(c).forEach(function (k) { G[k] += Math.floor(c[k] / 2); }); t.b = null; G.order = G.order.filter(function (x) { return x !== sel; }); log('Demolished ' + b.n + '.'); persist(AK); render(); }, 'bt')); pn.appendChild(rw2); return; }
+      var rw3 = h('div', 'row'); pn.appendChild(rw3);
+      Object.keys(BLD).forEach(function (k) {
+        var b = BLD[k]; if (b.t.indexOf(t.t) < 0) return; var lockT = b.tech && !G.techs[b.tech];
+        var bt = button(b.e + ' ' + b.n + ' · ' + (lockT ? '🔒 ' + TECH[b.tech].n : icost(b.c)), function () { if (!afford(b.c)) { snd('bad'); return; } pay(b.c); t.b = k; if (!b.nojob || true) G.order.push(sel); log('Built ' + b.n + '.'); snd('drop'); persist(AK); render(); }, 'bt');
+        bt.disabled = lockT || !afford(b.c); bt.title = b.d; rw3.appendChild(bt);
+      });
+      if (!rw3.children.length) pn.innerHTML += '<br>Nothing can be built on this terrain yet.'; else pn.appendChild(h('div', '', 'Tip: tap a built tile later to see what it does.'));
+    }
+    function modal(build) { var m = h('div', 'modal'); root.appendChild(m); build(m, function () { m.remove(); }); return m; }
+    function techModal() {
+      modal(function (m, close) {
+        m.appendChild(h('h3', '', '🔬 Research · ' + Math.floor(G.know) + ' 🧠'));
+        Object.keys(TECH).forEach(function (k) {
+          var t = TECH[k], have = G.techs[k], pre = t.r.every(function (x) { return G.techs[x]; }), d = h('div', 'tech'); d.innerHTML = '<span><b>' + t.n + '</b><br><small>' + t.d + (t.r.length ? ' · needs ' + t.r.map(function (x) { return TECH[x].n; }).join(', ') : '') + '</small></span>';
+          var bt = button(have ? '✔ Done' : t.c + ' 🧠', function () { if (G.know >= t.c && pre && !have) { G.know -= t.c; G.techs[k] = 1; log('🔬 Discovered ' + t.n + '.'); snd('win'); checkEra(); persist(AK); close(); render(); } }, 'bt'); bt.disabled = have || !pre || G.know < t.c; d.appendChild(bt); m.appendChild(d);
+        }); m.appendChild(button('Close', close, 'bt'));
+      });
+    }
+    function tradeModal() {
+      modal(function (m, close) {
+        var has = G.techs.trade; m.appendChild(h('h3', '', '🪙 Trading post · ' + Math.floor(G.gold) + ' 🪙')); m.appendChild(h('div', '', has ? 'Pay 10 🪙 to receive 14 of a resource.' : 'Research Trade first.'));
+        if (has) [['food', '🍞'], ['wood', '🪵'], ['stone', '🪨']].forEach(function (x) { var b = button('10 🪙 → 14 ' + x[1], function () { if (G.gold >= 10) { G.gold -= 10; G[x[0]] += 14; snd('coin'); persist(AK); close(); render(); } }, 'bt'); b.disabled = G.gold < 10; var r = h('div', 'row'); r.appendChild(b); m.appendChild(r); });
+        m.appendChild(button('Close', close, 'bt'));
+      });
+    }
+    function pending() {
+      var pd = G.pend; if (!pd) return;
+      modal(function (m) {
+        function done() { G.pend = null; persist(AK); render(); }
+        if (pd.k === 'merchant') { m.appendChild(h('h3', '', '🐪 Wandering merchants')); m.appendChild(h('div', '', 'They offer 14 🪙 for 10 🪵.')); var r = h('div', 'row'); r.appendChild(button('Accept', function () { G.wood -= 10; G.gold += 14; log('Traded 10 wood for 14 gold.'); snd('coin'); done(); }, 'bt pri')); r.appendChild(button('Decline', function () { log('You turned the merchants away.'); done(); }, 'bt')); m.appendChild(r); }
+        else if (pd.k === 'win') { m.appendChild(h('h3', '', '🏆 Empire achieved!')); m.appendChild(h('div', '', 'Score ' + score() + ' after ' + G.turn + ' seasons. Saved to the leaderboard. You can keep playing to raise your score.')); m.appendChild(button('Keep playing', done, 'bt pri')); }
+        else { m.appendChild(h('h3', '', '💀 Your people are gone')); m.appendChild(h('div', '', 'Famine and disaster ended the civilization at turn ' + G.turn + '. Score ' + score() + '.')); m.appendChild(button('New civilization', function () { newGame(); G.pend = null; persist(AK); render(); }, 'bt pri')); }
+      });
+    }
+    if (!loadKey(AK)) newGame(); if (G.over) newGame(); render();
+    return function () { alive = false; };
+  }
+  NEWGAMES.push({ name: 'Mini Civilization', icon: '🏛', ac: '#35e07a', desc: 'Build, research and grow a tribe into an Empire', cat: 'Strategy', mood: 'think', ml: ['മിനി സിവിലൈസേഷൻ', 'ഒരു ഗോത്രത്തെ വളർത്തി സാമ്രാജ്യമാക്കൂ'], lb: ['gy_civ', '🏛 Mini Civilization', '', 0], start: gy_civ, best: function () { return K.bestText('gy_civ'); } });
+})();
+
+
 var GAMES = [
   { name: 'Ludo', icon: '🎲', ac: '#ff4d6d', desc: '2 or 4 players', start: ludo, best: function () { return 'Wins: ' + wins('ludo'); } },
   { name: 'Chess', icon: '♟️', ac: '#a855f7', desc: 'Beat the computer', start: chess, best: function () { return 'Wins: ' + wins('chess'); } },
