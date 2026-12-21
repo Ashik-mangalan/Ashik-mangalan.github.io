@@ -11127,6 +11127,92 @@ NEWGAMES.push({
 })();
 
 
+/* ng_w.js : PORTAL SHIFT - dimension-switching puzzle (single-player). Levels are solver-verified. */
+(function () {
+  var WK = 'ashix_gw_portal';
+  var PL =  [{"w":5,"h":5,"dims":[["#.#..","...#.",".....",".#.#.","##..."],["..#.#","...#.",".#..#","...##",".#..#"]],"o":[" x G ","S    ","  x  ","     ","     "],"par":14},{"w":5,"h":5,"dims":[["...#.","..#..","##...","##...","..#.#"],[".#..#",".##..","..###",".##..","..#.."]],"o":["     ","     ","     ","   G "," S   "],"par":15},{"w":6,"h":6,"dims":[[".##...","..##..",".#...#",".###.#","....##","###.##"],["..##..",".#....","..##.#","...#..","....#.","#.#..."]],"o":["S     ","    G ","      ","      ","      ","      "],"par":16},{"w":6,"h":6,"dims":[[".##.#.",".#....","..#.#.","#...#.","...#..","#..###"],["..#...","..#...","...###","......","....#.","....#."]],"o":["S    G","   x  ","      ","  D   ","x    k","      "],"par":15},{"w":6,"h":6,"dims":[["....##","....##","####..",".#..#.","....#.","..#..."],["##....","..##..","....#.","##..#.","#...#.","..#..."]],"o":["      ","      ","      ","      "," k D  ","S  x G"],"par":20},{"w":6,"h":6,"dims":[[".....#","..#...","##....","......","..#.#.",".#...."],["......","..#...",".##...","##....","..#.#.","......"]],"o":["  B   "," S    ","      ","     x","   x G","      "],"par":16},{"w":6,"h":6,"dims":[["..###.","....#.","..#..#","....##",".##...","...#.."],["..#...","......","##....","...#..","....#.","....#."]],"o":[" S   G","xBx   ","   B  ","      ","      ","      "],"par":15},{"w":6,"h":6,"dims":[["....#.","#.##.#",".#..#.","..###.",".#.##.","....#."],["#..#.#","#....#",".####.","#..#.#","...#.#",".....#"],[".##...","#.#.#.","..##..","#.#...",".#....","..####"]],"o":["      ","      ","     G","      ","  x   ","Sx    "],"par":17},{"w":6,"h":6,"dims":[["...#..","#.#.#.",".##..#","....#.","##...#",".##.##"],[".....#","....##","...##.",".#...#","#.....","..###."],["#.....","##..#.",".....#",".#.#..",".#..#.",".##..."]],"o":[" SD G ","   x  ","      ","  x   ","  k   ","      "],"par":22},{"w":7,"h":7,"dims":[["...#...",".....##",".#.##..",".......","..#.#..","...##.#",".#.#.#."],["..#..#.","#...##.","...#...","..#.#..","...#.#.","#..#.##","#......"],["..#...#",".#.#..#","..#.#..","....#..","..#.#.#",".....#.","##....."]],"o":["       ","  D    ","       "," S   xG","       ","       ","      k"],"par":29},{"w":7,"h":7,"dims":[["..#.#.#",".#.....",".#.##.#","#...##.","###....","#....##",".#..###"],[".#..#..","..#...#","#.##...","##...##",".....#.","#.#.#..",".#..#.."],["....#..","###..#.",".......",".#..###","...#...",".#.#.##","##....."]],"o":["S      ","       ","       ","  BP   ","    g G","       ","       "],"par":44},{"w":7,"h":7,"dims":[["..#..#.",".......","..###..","...#.#.","#..#..#","...#...","...#..."],["..##.#.","..#.#..","...#...","#..#...","...#..#","...#...","..#...."],["....#..","...#.#.","...#.##","#.#....","#.....#","#.....#","......."]],"o":["k     G","DS    g","       ","       ","  x    ","  B    ","P      "],"par":29}];
+  var DIM = [{ n: 'Azure', c: '#2aa8ff', bg: ['#0a1f3a', '#10345c'] }, { n: 'Magenta', c: '#ff4fd8', bg: ['#2d0a2a', '#52134c'] }, { n: 'Amber', c: '#ffb02a', bg: ['#2d1c05', '#573508'] }];
+  function load() { try { var o = JSON.parse(localStorage.getItem(WK) || 'null'); if (o && o.st) return o; } catch (e) { } return { st: {}, mv: {} }; }
+  function sav(o) { try { localStorage.setItem(WK, JSON.stringify(o)); } catch (e) { } }
+
+  function gw_portal(stage, ui) {
+    if (!document.getElementById('gwcss')) { var st = document.createElement('style'); st.id = 'gwcss'; st.textContent = '.gw{max-width:440px;margin:0 auto;color:#eef;padding:12px;border-radius:18px;font-family:system-ui,sans-serif;position:relative;transition:background .4s;border:1px solid #ffffff22}.gw h3{margin:4px 0 8px;font-size:1.05rem;letter-spacing:.04em}.gw .bt{padding:10px 14px;border-radius:12px;border:1px solid #ffffff55;background:#ffffff14;color:inherit;font:700 .9rem system-ui;cursor:pointer;touch-action:manipulation}.gw .bt:disabled{opacity:.4}.gw .bt.pri{color:#06060f;border:none}.gw .row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;justify-content:center}.gw .hud{display:flex;justify-content:space-between;font:700 .85rem system-ui;margin-bottom:8px}.gw .board{display:grid;gap:2px;margin:0 auto;touch-action:none;user-select:none}.gw .c{aspect-ratio:1;border-radius:6px;display:flex;align-items:center;justify-content:center;position:relative;font-size:1.35rem;transition:background .25s}.gw .box{background:#ffffff0d;border-radius:10px;padding:10px;font-size:.88rem;line-height:1.4;margin:8px 0}.gw .lv{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.gw .lv button{padding:12px 4px;border-radius:12px;border:1px solid #ffffff33;background:#ffffff0f;color:inherit;font:700 .95rem system-ui;cursor:pointer}.gw .lv button[disabled]{opacity:.35}.gw .lv small{display:block;font-size:.7rem;opacity:.85}.gw .ov{position:absolute;inset:0;background:#050510ee;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;z-index:4;padding:16px}'; document.head.appendChild(st); }
+    var root = h('div', 'gw'); stage.appendChild(root);
+    var P = load(), V = null, alive = true, kd = null;
+    function snd(n) { try { Snd.fx(n); } catch (e) { } }
+    function total() { var n = 0; Object.keys(P.st).forEach(function (k) { n += P.st[k]; }); return n; }
+    function pr() { ui.score('⭐ ' + total() + '/' + PL.length * 3 + ' · Levels ' + Object.keys(P.st).length + '/' + PL.length); }
+    function theme(d) { root.style.background = 'linear-gradient(160deg,' + DIM[d].bg[0] + ',' + DIM[d].bg[1] + ')'; }
+    function menu() {
+      if (kd) { document.removeEventListener('keydown', kd); kd = null; } V = null; root.innerHTML = ''; theme(0); pr();
+      root.appendChild(h('h3', '', '🌀 PORTAL SHIFT'));
+      root.appendChild(h('div', 'box', 'Single-player. Reach the 🌀 goal. Each dimension has different walls. Tap ⟳ to shift dimension (you cannot shift into a wall). Pick up 🗝 to open 🚪, push 📦, and press ⏺ to open ▦ gates. ' + PL.length + ' levels, each verified solvable.'));
+      var g = h('div', 'lv'); root.appendChild(g); var unl = 0; while (P.st[unl + 1 - 1] && unl < PL.length) unl++;
+      PL.forEach(function (l, i) { var open = i <= unl, b = h('button', ''); b.type = 'button'; b.disabled = !open; b.innerHTML = (open ? (i + 1) : '🔒') + '<small>' + (P.st[i] ? '⭐'.repeat(P.st[i]) : (open ? 'par ' + l.par : '')) + '</small>'; b.addEventListener('click', function () { start(i); }); g.appendChild(b); });
+      var r = h('div', 'row'); r.appendChild(button('Reset progress', function () { if (confirm('Erase progress?')) { P = { st: {}, mv: {} }; sav(P); menu(); } }, 'bt')); root.appendChild(r);
+    }
+    function start(i) {
+      var L = PL[i], boxes = [], pos = null, keys = [], goal = null, plates = [], gates = [], doors = [], spikes = [];
+      for (var y = 0; y < L.h; y++) for (var x = 0; x < L.w; x++) { var c = L.o[y][x], p = x + ',' + y; if (c === 'S') pos = { x: x, y: y }; else if (c === 'G') goal = p; else if (c === 'k') keys.push(p); else if (c === 'D') doors.push(p); else if (c === 'P') plates.push(p); else if (c === 'g') gates.push(p); else if (c === 'x') spikes.push(p); else if (c === 'B') boxes.push(p); }
+      V = { i: i, L: L, pos: pos, d: 0, boxes: boxes, keys: keys.slice(), held: 0, doors: doors.slice(), goal: goal, plates: plates, gates: gates, spikes: spikes, moves: 0, hist: [], msg: '', done: false };
+      if (kd) document.removeEventListener('keydown', kd);
+      kd = function (e) { var m = { ArrowUp: 'U', ArrowDown: 'D', ArrowLeft: 'L', ArrowRight: 'R', w: 'U', s: 'D', a: 'L', d: 'R', ' ': 'S', q: 'S', z: 'Z' }[e.key]; if (m) { e.preventDefault(); act(m); } }; document.addEventListener('keydown', kd);
+      draw();
+    }
+    function wall(d, x, y) { return V.L.dims[d][y][x] === '#'; }
+    function open() { return V.plates.length > 0 && V.plates.every(function (p) { return V.boxes.indexOf(p) > -1 || p === V.pos.x + ',' + V.pos.y; }); }
+    function snap() { return JSON.stringify({ pos: V.pos, d: V.d, boxes: V.boxes, keys: V.keys, held: V.held, doors: V.doors }); }
+    function act(m) {
+      if (!V || V.done) return;
+      if (m === 'Z') { if (V.hist.length) { var s = JSON.parse(V.hist.pop()); V.pos = s.pos; V.d = s.d; V.boxes = s.boxes; V.keys = s.keys; V.held = s.held; V.doors = s.doors; V.moves--; V.msg = ''; draw(); } return; }
+      var before = snap(), L = V.L, nd = L.dims.length;
+      if (m === 'S') {
+        var d2 = (V.d + 1) % nd, blocked = wall(d2, V.pos.x, V.pos.y) || V.boxes.some(function (b) { var q = b.split(','); return wall(d2, +q[0], +q[1]); });
+        if (blocked) { V.msg = '⛔ Blocked: something would end up inside a wall in ' + DIM[d2].n + '.'; snd('bad'); draw(); return; }
+        V.d = d2; snd('flip');
+      } else {
+        var dx = m === 'L' ? -1 : m === 'R' ? 1 : 0, dy = m === 'U' ? -1 : m === 'D' ? 1 : 0, nx = V.pos.x + dx, ny = V.pos.y + dy, np = nx + ',' + ny;
+        if (nx < 0 || ny < 0 || nx >= L.w || ny >= L.h || wall(V.d, nx, ny)) { snd('tick'); return; }
+        if (V.spikes.indexOf(np) > -1) { V.msg = '🔺 Spikes! Move blocked.'; snd('bad'); draw(); return; }
+        if (V.doors.indexOf(np) > -1) { if (V.held <= 0) { V.msg = '🚪 Locked. You need a key.'; snd('bad'); draw(); return; } V.held--; V.doors.splice(V.doors.indexOf(np), 1); snd('win'); }
+        if (V.gates.indexOf(np) > -1 && !open()) { V.msg = '▦ Gate closed. Hold a plate down with a box or yourself.'; snd('bad'); draw(); return; }
+        var bi = V.boxes.indexOf(np);
+        if (bi > -1) { var mx = nx + dx, my = ny + dy, mp = mx + ',' + my; if (mx < 0 || my < 0 || mx >= L.w || my >= L.h || wall(V.d, mx, my) || V.spikes.indexOf(mp) > -1 || V.boxes.indexOf(mp) > -1 || V.doors.indexOf(mp) > -1 || V.keys.indexOf(mp) > -1 || mp === V.goal) { snd('tick'); return; } if (V.gates.indexOf(mp) > -1) { var nb = V.boxes.slice(); nb[bi] = mp; if (!V.plates.every(function (p) { return nb.indexOf(p) > -1; })) { snd('tick'); return; } } V.boxes[bi] = mp; snd('drop'); }
+        V.pos = { x: nx, y: ny }; var ki = V.keys.indexOf(np); if (ki > -1) { V.keys.splice(ki, 1); V.held++; snd('coin'); }
+      }
+      V.hist.push(before); V.moves++; V.msg = '';
+      if (V.pos.x + ',' + V.pos.y === V.goal) { V.done = true; draw(); win(); return; }
+      draw();
+    }
+    function win() {
+      var par = V.L.par, st = V.moves <= par ? 3 : V.moves <= par * 1.5 ? 2 : 1, i = V.i; P.st[i] = Math.max(P.st[i] || 0, st); P.mv[i] = Math.min(P.mv[i] || 999, V.moves); sav(P); pr(); bump('portal'); snd('win'); confetti();
+      var ov = h('div', 'ov'); ov.appendChild(h('h3', '', '🌀 Level ' + (i + 1) + ' complete!')); ov.appendChild(h('div', '', '⭐'.repeat(st) + '<br>' + V.moves + ' moves (par ' + par + ')')); ov.lastChild.innerHTML = '⭐'.repeat(st) + '<br>' + V.moves + ' moves · par ' + par + (P.mv[i] ? ' · best ' + P.mv[i] : '');
+      var r = h('div', 'row'); if (i + 1 < PL.length) r.appendChild(button('Next level ▶', function () { start(i + 1); }, 'bt pri')); r.appendChild(button('Retry', function () { start(i); }, 'bt')); r.appendChild(button('Levels', menu, 'bt')); ov.appendChild(r); root.appendChild(ov); ov.querySelector('.bt.pri') && (ov.querySelector('.bt.pri').style.background = DIM[V.d].c);
+    }
+    function draw() {
+      root.innerHTML = ''; var L = V.L, D = DIM[V.d], nd = L.dims.length; theme(V.d);
+      var hud = h('div', 'hud'); hud.innerHTML = '<span>Level ' + (V.i + 1) + '</span><span style="color:' + D.c + '">◈ ' + D.n + ' (' + (V.d + 1) + '/' + nd + ')</span><span>Moves ' + V.moves + ' · par ' + L.par + (V.held ? ' · 🗝' + V.held : '') + '</span>'; root.appendChild(hud);
+      var bd = h('div', 'board'); bd.style.gridTemplateColumns = 'repeat(' + L.w + ',1fr)'; root.appendChild(bd); var op = open();
+      for (var y = 0; y < L.h; y++) for (var x = 0; x < L.w; x++) {
+        var p = x + ',' + y, c = h('div', 'c'), w = wall(V.d, x, y), ghost = false; for (var d = 0; d < nd; d++) if (d !== V.d && wall(d, x, y)) ghost = true;
+        c.style.background = w ? D.c : (ghost ? 'repeating-linear-gradient(45deg,#ffffff10,#ffffff10 3px,#ffffff05 3px,#ffffff05 6px)' : '#ffffff0d'); if (w) c.style.boxShadow = 'inset 0 0 8px #0006'; if (ghost && !w) c.style.outline = '1px dashed #ffffff33';
+        var t = ''; if (p === V.goal) t = '🌀'; else if (V.keys.indexOf(p) > -1) t = '🗝'; else if (V.doors.indexOf(p) > -1) t = '🚪'; else if (V.plates.indexOf(p) > -1) t = '⏺'; else if (V.gates.indexOf(p) > -1) t = op ? '▫' : '▦'; else if (V.spikes.indexOf(p) > -1) t = '🔺';
+        if (V.boxes.indexOf(p) > -1) t = '📦'; if (V.pos.x === x && V.pos.y === y) t = '🧑‍🚀'; c.textContent = t; bd.appendChild(c);
+      }
+      var sx = 0, sy = 0, dn = false; bd.addEventListener('pointerdown', function (e) { sx = e.clientX; sy = e.clientY; dn = true; }); bd.addEventListener('pointerup', function (e) { if (!dn) return; dn = false; var dx = e.clientX - sx, dy = e.clientY - sy; if (Math.max(Math.abs(dx), Math.abs(dy)) < 22) return; act(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'R' : 'L') : (dy > 0 ? 'D' : 'U')); });
+      if (V.msg) root.appendChild(h('div', 'box', V.msg));
+      var r = h('div', 'row'); var sb = button('⟳ Shift dimension', function () { act('S'); }, 'bt pri'); sb.style.background = D.c; r.appendChild(sb); root.appendChild(r);
+      var pad = h('div', 'row'); [['←', 'L'], ['↑', 'U'], ['↓', 'D'], ['→', 'R']].forEach(function (a) { pad.appendChild(button(a[0], function () { act(a[1]); }, 'bt')); }); root.appendChild(pad);
+      var r2 = h('div', 'row'); r2.appendChild(button('↶ Undo', function () { act('Z'); }, 'bt')); r2.appendChild(button('⟲ Restart', function () { start(V.i); }, 'bt')); r2.appendChild(button('☰ Levels', menu, 'bt')); root.appendChild(r2);
+      root.appendChild(h('small', '', 'Swipe or use arrows to move. Hatched cells are walls in another dimension.'));
+    }
+    pr(); menu();
+    return function () { alive = false; if (kd) document.removeEventListener('keydown', kd); };
+  }
+  NEWGAMES.push({ name: 'Portal Shift', icon: '🌀', ac: '#ff4fd8', desc: 'Shift between dimensions to reach the portal', cat: 'Puzzle', mood: 'think', ml: ['പോർട്ടൽ ഷിഫ്റ്റ്', 'ഡൈമൻഷനുകൾ മാറി പോർട്ടലിൽ എത്തൂ'], start: gw_portal, best: function () { var o = load(), n = 0; Object.keys(o.st).forEach(function (k) { n += o.st[k]; }); return '⭐ ' + n + '/' + PL.length * 3; } });
+})();
+
+
 var GAMES = [
   { name: 'Ludo', icon: '🎲', ac: '#ff4d6d', desc: '2 or 4 players', start: ludo, best: function () { return 'Wins: ' + wins('ludo'); } },
   { name: 'Chess', icon: '♟️', ac: '#a855f7', desc: 'Beat the computer', start: chess, best: function () { return 'Wins: ' + wins('chess'); } },
