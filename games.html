@@ -11328,8 +11328,30 @@ var gstyle = document.createElement('style'); gstyle.textContent = 'body.gfull{o
 var gear = h('button', 'lgear', '⚙'); gear.type = 'button'; gear.setAttribute('aria-label', 'Settings and how to play');
 var ghow = h('div', ''); ghow.id = 'ghow'; view.insertBefore(ghow, stage);
 gear.addEventListener('click', function () { document.body.classList.toggle('gset'); Snd.fx('tap'); });
-$('gback').parentNode.appendChild(gear);
+var gpa = h('button', 'lgear', '⏸'), gfs = h('button', 'lgear', '⛶'), curG = null, gpOv = null;
+gpa.type = 'button'; gpa.setAttribute('aria-label', 'Pause'); gfs.type = 'button'; gfs.setAttribute('aria-label', 'Fullscreen');
+gpa.style.marginLeft = 'auto'; gfs.style.marginLeft = '6px'; gear.style.marginLeft = '6px';
+function pauseMenu() {
+  if (gpOv || gAsk || view.hidden || !curG) return; var ml = document.documentElement.lang === 'ml';
+  var ov = h('div', ''); ov.style.cssText = 'position:fixed;inset:0;z-index:300;background:rgba(4,6,16,.78);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:20px';
+  var bx = h('div', ''); bx.style.cssText = 'background:var(--card);color:var(--text);border:1px solid rgba(128,140,170,.45);border-radius:20px;padding:22px;max-width:320px;width:100%;text-align:center;box-shadow:0 12px 44px rgba(0,0,0,.55)';
+  var t = h('div', '', '⏸ ' + (ml ? 'താൽക്കാലികമായി നിർത്തി' : 'Paused')); t.style.cssText = 'font-size:1.3rem;font-weight:800;margin-bottom:4px';
+  var p = h('div', '', curG.icon + ' ' + curG.name); p.style.cssText = 'opacity:.75;margin-bottom:14px';
+  var col = h('div', ''); col.style.cssText = 'display:flex;flex-direction:column;gap:10px';
+  function shut() { if (ov.parentNode) ov.parentNode.removeChild(ov); gpOv = null; window.__gPause(false); }
+  col.appendChild(button('▶ ' + (ml ? 'തുടരുക' : 'Resume'), shut, 'btn'));
+  col.appendChild(button('⟲ ' + (ml ? 'വീണ്ടും തുടങ്ങുക' : 'Restart'), function () { var g = curG; shut(); openGame(g); }, 'btn small'));
+  var snb = button('', function () { Snd.toggle(); snb.textContent = (Snd.on() ? '🔊 ' : '🔇 ') + (ml ? 'ശബ്ദം' : 'Sound'); }, 'btn small'); snb.textContent = (Snd.on() ? '🔊 ' : '🔇 ') + (ml ? 'ശബ്ദം' : 'Sound'); col.appendChild(snb);
+  col.appendChild(button('☰ ' + (ml ? 'ഗെയിം പട്ടിക' : 'Quit to games'), function () { shut(); leaveNow(); }, 'btn small'));
+  bx.appendChild(t); bx.appendChild(p); bx.appendChild(col); ov.appendChild(bx); document.body.appendChild(ov); gpOv = ov; window.__gPause(true); try { Snd.fx('tap'); } catch (e) { }
+}
+gpa.addEventListener('click', pauseMenu);
+gfs.addEventListener('click', function () { try { var de = document.documentElement; if (document.fullscreenElement) document.exitFullscreen(); else if (de.requestFullscreen) de.requestFullscreen(); } catch (e) { } });
+document.addEventListener('visibilitychange', function () { if (document.hidden && !view.hidden) pauseMenu(); });
+document.addEventListener('keydown', function (e) { if ((e.key === 'p' || e.key === 'P' || e.key === 'Escape') && !view.hidden && !(e.target && /INPUT|TEXTAREA/.test(e.target.tagName))) { if (gpOv) { gpOv.parentNode && gpOv.parentNode.removeChild(gpOv); gpOv = null; window.__gPause(false); } else pauseMenu(); } });
+var gbar = $('gback').parentNode; gbar.appendChild(gpa); gbar.appendChild(gfs); gbar.appendChild(gear);
 function openGame(g) {
+  curG = g;
   closeGame(true);
   hub.hidden = true; view.hidden = false; titleEl.textContent = g.icon + ' ' + g.name; scoreEl.textContent = ''; bar.innerHTML = ''; stage.innerHTML = '';
   document.body.classList.add('gfull'); document.body.classList.remove('gset');
