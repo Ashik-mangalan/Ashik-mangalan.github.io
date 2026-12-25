@@ -11351,6 +11351,114 @@ NEWGAMES.push({
 })();
 
 
+/* ng_3db.js : SUPER OVER 3D cricket chase on the G3 engine */
+(function () {
+  function g3_cricket(stage, ui) {
+    if (!(window.G3 && G3.supported())) { stage.appendChild(h('div', 'rpsout', 'This game needs WebGL, which your browser does not support.')); return function () { }; }
+    var box = h('div', ''); box.style.cssText = 'position:relative;max-width:420px;margin:0 auto;border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,.2)'; var cv = document.createElement('canvas'); cv.style.cssText = 'width:100%;aspect-ratio:3/4;display:block;touch-action:none;background:#000'; box.appendChild(cv); stage.appendChild(box);
+    var hud = h('div', ''); hud.style.cssText = 'position:absolute;left:0;right:0;top:0;padding:8px 12px;display:flex;justify-content:space-between;font:800 14px system-ui;color:#fff;text-shadow:0 1px 4px #000;pointer-events:none'; box.appendChild(hud);
+    var msg = h('div', ''); msg.style.cssText = 'position:absolute;left:0;right:0;top:34%;text-align:center;font:900 38px system-ui;color:#fff;text-shadow:0 2px 10px #000;pointer-events:none'; box.appendChild(msg);
+    var g = G3.create(cv, { fog: '#0d1b3a', fogNear: 45, fogFar: 160, light: [.3, 1, .4] });
+    if (!g) { stage.appendChild(h('div', 'rpsout', 'WebGL could not start.')); return function () { }; }
+    var getLvl = ui.level('co3d', ['Easy', 'Normal', 'Hard'], 1, function () { reset(); }, 'Target');
+    var info = h('div', 'rpsout', ''); stage.appendChild(info);
+    stage.appendChild(h('p', 'hint', 'Tap to swing. Swipe up and release for a lofted shot. Timing is everything: too early goes leg side, too late goes off side, perfect timing finds the boundary. Chase the target in 12 balls with 2 wickets.'));
+    var TG = [22, 30, 38], R = 34, st, balls, runs, wk, target, ball, hitT, swing, path, pi, fielders, t = 0, seed = 11, best = store('co3d') || 0, ptr = null, over = false, trail = [], shake = 0, lastRes = '', camZ = 3;
+    function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+    function lab() { ui.score(runs + '/' + target + ' · Balls ' + (12 - balls) + ' left · Wkts ' + wk + '/2'); hud.innerHTML = '<span>' + runs + ' / ' + wk + '</span><span>Need ' + Math.max(0, target - runs) + ' off ' + balls + '</span>'; }
+    function reset() { target = TG[getLvl()]; runs = 0; wk = 0; balls = 12; over = false; fielders = []; for (var i = 0; i < 7; i++) { var a = -2.6 + i * .86 + rnd() * .3, d = 14 + rnd() * 14; fielders.push({ x: Math.sin(a) * d * -1, z: -Math.cos(a) * d + 4, a: a }); } info.textContent = 'Target ' + target + ' in 12 balls. Tap to start.'; st = 'ready'; msg.textContent = ''; lab(); next(); }
+    function next() {
+      var sp = (16 + rnd() * 10) * (getLvl() === 2 ? 1.1 : 1), bz = -3.5 - rnd() * 4.5, z0 = -18.5, T1 = (bz - z0) / sp, x0 = (rnd() - .5) * .5;
+      ball = { x: x0, y: 2.0, z: z0, vx: (rnd() - .5) * .5 * 0 + (rnd() - .5) * .8 / T1 * .3, vy: (0.1 - 2.0 + 4.9 * T1 * T1) / T1, vz: sp, bounced: false, spd: sp }; ball.vx = (-x0 + (rnd() - .5) * .5) / ((0 - z0) / sp);
+      st = 'wait'; hitT = 0; swing = -1; path = null; trail = []; t = 0; lastRes = '';
+    }
+    function sim(b, v0, loft, perf) {
+      /* returns {res, runs, pts} by dry-running the ball after contact */
+      var p = { x: b.x, y: Math.max(.3, b.y), z: b.z }, v = v0.slice(), pts = [], bounced = false, i = 0, crossed = false, air = true; if (loft) air = true;
+      while (i++ < 600) {
+        v[1] -= 9.8 / 60; p.x += v[0] / 60; p.y += v[1] / 60; p.z += v[2] / 60;
+        if (p.y <= .11) { p.y = .11; if (Math.abs(v[1]) > 1.5) { v[1] = Math.abs(v[1]) * .45; air = true; bounced = true; } else { v[1] = 0; air = false; } var f = 1 - 1.1 / 60 * (air ? .4 : 4.8) / Math.max(4, Math.hypot(v[0], v[2])) * 6; v[0] *= f; v[2] *= f; }
+        pts.push([p.x, p.y, p.z]); var d = Math.hypot(p.x, p.z - 0);
+        /* fielders */
+        for (var k = 0; k < fielders.length; k++) { var F = fielders[k], fd = Math.hypot(p.x - F.x, p.z - F.z); if (fd < 1.6 && p.y < 2.4) { if (!bounced && loft && v[1] < 0) return { res: 'caught', runs: 0, pts: pts }; return { res: 'stopped', runs: d < 12 ? 1 : 2, pts: pts }; } }
+        if (!crossed && d > R) { crossed = true; if (p.y > .6 && !bounced) return { res: 'six', runs: 6, pts: pts }; return { res: 'four', runs: 4, pts: pts }; }
+        if (Math.hypot(v[0], v[2]) < .8 && p.y <= .12) { var dd = d; return { res: 'run', runs: dd < 9 ? 1 : dd < 20 ? 2 : 3, pts: pts }; }
+      }
+      return { res: 'run', runs: 1, pts: pts };
+    }
+    function doSwing(loft) {
+      if (st !== 'wait' || swing >= 0) return; swing = 0; hitT = t; Snd.fx('hop'); vib(10); loftSw = loft;
+    }
+    var loftSw = false;
+    function resolve() {
+      var dz = ball.z - (-.5), lo = loftSw, quality = Math.abs(dz) < .7 ? 3 : Math.abs(dz) < 1.5 ? 2 : Math.abs(dz) < 2.6 ? 1 : 0, out;
+      if (quality === 0 || ball.y > 1.9 || ball.y < .02) { /* missed */
+        if (Math.abs(ball.x) < .16 && ball.z < 1.1) return bowled(); balls--; return finish('DOT BALL', 0, 'Missed it!'); }
+      var ang = Math.max(-1, Math.min(1, dz / 2.6)) * 1.05 + (Math.random() - .5) * .12 * (4 - quality), sp = [0, 12, 21, 33][quality] + (lo ? 2 : 0), vy = lo ? [0, 6, 9, 14][quality] : [0, 1, 1.2, 1.4][quality] * (quality === 1 ? 2 : 1);
+      var v0 = [Math.sin(ang) * sp * -1, vy, -Math.cos(ang) * sp * .95];
+      var r = sim({ x: ball.x, y: .9, z: ball.z }, v0, lo, quality); path = r.pts; pi = 0; st = 'fly'; out = r; ball.vz = 0; lastRes = r.res;
+      if (quality === 1 && Math.abs(ball.x) < .12 && lo === false && Math.random() < .25) { r.res = 'edge'; }
+      pending = r; Snd.fx('hit'); shake = quality === 3 ? .4 : .15; vib(quality * 12);
+    }
+    var pending = null;
+    function bowled() { st = 'out'; shake = .5; Snd.fx('hurt'); vib(80); wk++; balls--; msg.style.color = '#ff6b6b'; msg.textContent = 'BOWLED!'; setTimeout(after, 1300); lab(); }
+    function finish(txt, r, sub) { runs += r; msg.style.color = r >= 4 ? '#ffd93d' : r > 0 ? '#35e07a' : '#fff'; msg.textContent = txt; info.textContent = sub || ''; lab(); st = 'res'; if (r >= 4) { Snd.fx('win'); confetti(); } else if (r > 0) Snd.fx('coin'); else Snd.fx('tick'); setTimeout(after, 1300); }
+    function after() { msg.textContent = ''; if (!alive) return; if (runs >= target) return end(true); if (balls <= 0 || wk >= 2) return end(false); next(); }
+    function end(win) { over = true; st = 'over'; var sc = runs + (win ? balls * 2 + (2 - wk) * 5 : 0); if (sc > best) { best = sc; put('co3d', best); } lbAdd('co3d', sc); if (win) { bump('co3d'); confetti(); Snd.fx('win'); } else Snd.fx('lose'); msg.style.color = win ? '#ffd93d' : '#ff6b6b'; msg.textContent = win ? 'YOU WIN!' : 'ALL OUT / OVER'; info.textContent = (win ? 'Chased ' + target + ' with ' + balls + ' balls left. ' : 'Fell short by ' + (target - runs) + '. ') + 'Score ' + sc + ' · Tap to play again.'; lab(); }
+    var alive = true;
+    cv.addEventListener('pointerdown', function (e) { e.preventDefault(); if (st === 'over') { reset(); return; } if (st === 'ready') { st = 'wait'; info.textContent = ''; t = 0; } ptr = { y: e.clientY }; });
+    cv.addEventListener('pointerup', function (e) { if (!ptr) return; var dy = e.clientY - ptr.y; ptr = null; doSwing(dy < -28); });
+    var kd = function (e) { if (e.key === ' ' || e.key === 'ArrowUp') { e.preventDefault(); if (st === 'over') { reset(); return; } if (st === 'ready') { st = 'wait'; info.textContent = ''; t = 0; } doSwing(e.key === 'ArrowUp'); } }; document.addEventListener('keydown', kd);
+    var crowd = []; for (var i = 0; i < 190; i++) { var a = i / 190 * 6.283, rr = 52 + (i % 3) * 2.6; crowd.push({ x: Math.sin(a) * rr, z: -Math.cos(a) * rr + 2, y: 1.5 + (i % 3) * 1.4, c: ['#ff4d6d', '#ffd93d', '#35a7ff', '#ffffff', '#35e07a', '#ff9f43'][i % 6] }); }
+    var stop = loopFn(function (dt) {
+      if (dt > .05) dt = .05; shake *= Math.pow(.02, dt);
+      if (st === 'wait' || st === 'fly' || st === 'res' || st === 'out') {
+        if (st === 'wait') {
+          t += dt; if (t < .8) { /* run-up */ } else {
+            ball.vy -= 9.8 * dt; ball.x += ball.vx * dt; ball.y += ball.vy * dt; ball.z += ball.vz * dt;
+            if (ball.y < .1 && ball.vy < 0) { ball.y = .1; ball.vy *= -.55; ball.vz *= .8; Snd.fx('tick'); }
+            trail.push({ x: ball.x, y: ball.y, z: ball.z }); if (trail.length > 8) trail.shift();
+            if (swing >= 0) { swing += dt; if (swing > .09 && st === 'wait') { resolve(); } }
+            else if (ball.z > .5 && Math.abs(ball.x) < .18 && ball.y < .8) { bowled(); }
+            else if (ball.z > 1.6) { balls--; st = 'res'; finish('DOT BALL', 0, 'You let it go.'); }
+          }
+        } else if (st === 'fly') {
+          pi += 1; if (pi >= path.length) { var r = pending; if (r.res === 'caught') { wk++; balls--; msg.style.color = '#ff6b6b'; msg.textContent = 'CAUGHT!'; info.textContent = ''; st = 'out'; Snd.fx('hurt'); lab(); setTimeout(after, 1300); } else if (r.res === 'edge') { balls--; finish('EDGE', r.runs, ''); } else { balls--; finish(r.res === 'six' ? 'SIX! 🚀' : r.res === 'four' ? 'FOUR! 🏏' : r.runs + (r.runs === 1 ? ' RUN' : ' RUNS'), r.runs, ''); } pending = null; }
+          else { var pp = path[pi]; ball.x = pp[0]; ball.y = pp[1]; ball.z = pp[2]; trail.push({ x: ball.x, y: ball.y, z: ball.z }); if (trail.length > 10) trail.shift(); }
+        }
+      }
+      var sk = shake * (Math.random() - .5), fz = (st === 'fly' && path) ? Math.min(0, ball.z * .25) : 0, tx = (st === 'fly') ? ball.x * .3 : 0;
+      g.begin([sk * .3, 2.3 + sk * .2, 4.6], [tx, 1.1, -12 + fz], 1.0, '#0d1b3a');
+      /* ground, circles and mown stripes */
+      g.draw('cyl', 0, -.06, -6, 130, .1, 130, '#2c8a3d', {}); for (var s = 0; s < 8; s++) g.draw('cyl', 0, -.05, -6, 120 - s * 14, .06, 120 - s * 14, s % 2 ? '#2f9442' : '#28803a', {});
+      g.draw('box', 0, 0, -8, 3.2, .06, 26, '#b99b6b', {}); g.draw('box', 0, .01, 0, 3.4, .02, .08, '#fff', { emit: 1 }); g.draw('box', 0, .01, -16.6, 3.4, .02, .08, '#fff', { emit: 1 });
+      for (var k = 0; k < 40; k++) { var a = k / 40 * 6.283; g.draw('box', Math.sin(a) * R, .02, -Math.cos(a) * R + 2, 2.2, .04, .14, '#fff', { ry: -a, emit: 1 }); }
+      /* stumps */
+      [[-.1], [0], [.1]].forEach(function (q) { g.draw('cyl', q[0], .36, .1, .04, .72, .04, '#f6e7b4', { emit: .3 }); g.draw('cyl', q[0], .36, -16.8, .04, .72, .04, '#f6e7b4', { emit: .3 }); });
+      g.draw('box', 0, .74, .1, .24, .03, .03, '#f6e7b4', {});
+      /* batter */
+      var sw = swing >= 0 ? Math.min(1, swing / .16) : 0, bx = .75;
+      g.draw('box', bx, .5, -.2, .34, .9, .24, '#f2f2ff', {}); g.draw('sphere', bx, 1.15, -.2, .3, .3, .3, '#f1c8a0', {}); g.draw('sphere', bx, 1.28, -.2, .34, .24, .34, '#1a4fd0', {});
+      g.draw('box', bx, .52, -.2, .4, .22, .26, '#1a4fd0', {});
+      g.draw('box', bx - .28 - sw * .5, .8 + sw * .15, -.55 - sw * 1.0, .1, .95, .1, '#e6c27a', { ry: sw * 1.6 - .6, rz: -.4 + sw * 1.1 });
+      /* bowler */
+      var bp = Math.min(1, (st === 'wait' ? t : 1) / .8), bzz = -20.5 + bp * 1.6;
+      g.draw('box', .5, .8, bzz, .45, .95, .3, '#d02a2a', { rx: -.1 * (1 - bp) }); g.draw('sphere', .5, 1.55, bzz, .3, .3, .3, '#f1c8a0', {}); g.draw('box', .35, 1.0 + Math.sin(bp * 6.283) * .4, bzz, .12, .8, .12, '#d02a2a', { rx: -bp * 3 }); g.draw('box', .5, .18, bzz, .35, .5, .2, '#fff', {});
+      /* fielders */
+      fielders.forEach(function (F) { g.draw('box', F.x, .55, F.z, .4, .95, .3, '#1a4fd0', {}); g.draw('sphere', F.x, 1.2, F.z, .28, .28, .28, '#f1c8a0', {}); });
+      /* stands + crowd */
+      g.draw('cyl', 0, 1.2, -6, 112, 2.4, 112, '#141b36', { alpha: .0 });
+      crowd.forEach(function (c) { var j = Math.abs(Math.sin(performance.now() / 300 + c.x)) * (st === 'res' && runs > 0 ? .4 : .05); g.draw('box', c.x, c.y + j, c.z, .8, .9, .6, c.c, {}); });
+      g.draw('sphere', 10, 30, -110, 12, 12, 12, '#fff6d8', { emit: 1 }); [-40, 40].forEach(function (x) { g.draw('cyl', x, 14, -50, .8, 28, .8, '#2a3350', {}); g.draw('box', x, 28.5, -50, 6, 2.2, 1, '#fffbe0', { emit: 1 }); });
+      /* ball */
+      if (st !== 'res' && st !== 'out' || trail.length) { for (var i = 0; i < trail.length; i++) g.draw('sphere', trail[i].x, trail[i].y, trail[i].z, .09 + i * .008, .09 + i * .008, .09 + i * .008, '#ff6040', { alpha: i * .05, emit: 1 }); if (st === 'wait' && t < .8) { } else { g.draw('cyl', ball.x, .015, ball.z, .3, .01, .3, '#000', { alpha: .3 }); g.draw('sphere', ball.x, ball.y, ball.z, .17, .17, .17, '#d8261e', { emit: .4 }); } }
+    });
+    reset(); return function () { alive = false; stop(); document.removeEventListener('keydown', kd); g.dispose(); };
+  }
+  NEWGAMES.push({ name: 'Super Over 3D', icon: '🏏', ac: '#ffd93d', desc: 'Real 3D cricket: chase the target in 12 balls', cat: 'Sports', mood: 'play', ml: ['സൂപ്പർ ഓവർ 3D', 'ത്രീഡി ക്രിക്കറ്റ്: 12 പന്തിൽ ലക്ഷ്യം മറികടക്കൂ'], lb: ['co3d', '🏏 Super Over 3D', '', 0], start: g3_cricket, best: function () { return K.bestText('co3d'); } });
+})();
+
+
 var GAMES = [
   { name: 'Ludo', icon: '🎲', ac: '#ff4d6d', desc: '2 or 4 players', start: ludo, best: function () { return 'Wins: ' + wins('ludo'); } },
   { name: 'Chess', icon: '♟️', ac: '#a855f7', desc: 'Beat the computer', start: chess, best: function () { return 'Wins: ' + wins('chess'); } },
