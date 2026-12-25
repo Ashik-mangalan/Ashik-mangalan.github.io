@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var VS = 'attribute vec3 aP;attribute vec3 aN;uniform mat4 uVP;uniform mat4 uM;uniform mat3 uR;varying vec3 vN;varying vec3 vW;void main(){vec4 w=uM*vec4(aP,1.0);vW=w.xyz;vN=uR*aN;gl_Position=uVP*w;}';
-  var FS = 'precision mediump float;varying vec3 vN;varying vec3 vW;uniform vec4 uC;uniform float uE;uniform vec3 uL;uniform vec3 uAmb;uniform vec3 uFog;uniform vec2 uFD;uniform vec3 uEye;void main(){vec3 n=normalize(vN);float d=max(dot(n,normalize(uL)),0.0);vec3 lit=uC.rgb*(uAmb+vec3(d)*0.85);vec3 col=mix(lit,uC.rgb,uE);float f=clamp((distance(vW,uEye)-uFD.x)/(uFD.y-uFD.x),0.0,1.0);col=mix(col,uFog,f);gl_FragColor=vec4(col,uC.a);}';
+  var FS = 'precision mediump float;varying vec3 vN;varying vec3 vW;uniform vec4 uC;uniform float uE;uniform vec3 uL;uniform vec3 uAmb;uniform vec3 uFog;uniform vec2 uFD;uniform vec3 uEye;uniform vec3 uS;void main(){vec3 n=normalize(vN);float d=max(dot(n,normalize(uL)),0.0);vec3 lit=uC.rgb*(uAmb+vec3(d)*0.85);vec3 col=mix(lit,uC.rgb,uE);if(uS.x+uS.z>0.0){vec3 V=normalize(uEye-vW);vec3 Rf=reflect(-V,n);float sp=pow(max(dot(Rf,normalize(uL)),0.0),uS.y)*uS.x;float fr=pow(1.0-max(dot(n,V),0.0),3.0);vec3 env=mix(vec3(0.05,0.06,0.12),vec3(0.55,0.72,1.0),smoothstep(-0.15,0.55,Rf.y));env+=vec3(0.9,0.2,0.6)*smoothstep(0.55,1.0,Rf.x)*0.6+vec3(0.1,0.8,1.0)*smoothstep(0.55,1.0,-Rf.x)*0.6;col=mix(col,env*(0.45+uC.rgb*0.55),clamp(uS.z*(0.35+fr),0.0,1.0)*(1.0-uE));col+=vec3(sp)*(1.0-uE)+vec3(fr*uS.z*0.25)*uC.rgb;}float f=clamp((distance(vW,uEye)-uFD.x)/(uFD.y-uFD.x),0.0,1.0);col=mix(col,uFog,f);gl_FragColor=vec4(col,uC.a);}';
   function m4() { var o = new Float32Array(16); o[0] = o[5] = o[10] = o[15] = 1; return o; }
   function mul(a, b) { var o = new Float32Array(16), i, j, k, s; for (i = 0; i < 4; i++) for (j = 0; j < 4; j++) { s = 0; for (k = 0; k < 4; k++) s += a[k * 4 + j] * b[i * 4 + k]; o[i * 4 + j] = s; } return o; }
   function persp(fov, asp, n, f) { var t = 1 / Math.tan(fov / 2); return new Float32Array([t / asp, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n) / (n - f), -1, 0, 0, 2 * f * n / (n - f), 0]); }
@@ -35,7 +35,7 @@
     function sh(t, s) { var o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; }
     var pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null; gl.useProgram(pr);
-    var U = {}; ['uVP', 'uM', 'uR', 'uC', 'uE', 'uL', 'uAmb', 'uFog', 'uFD', 'uEye'].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); });
+    var U = {}; ['uVP', 'uM', 'uR', 'uC', 'uE', 'uL', 'uAmb', 'uFog', 'uFD', 'uEye', 'uS'].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); });
     var aP = gl.getAttribLocation(pr, 'aP'), aN = gl.getAttribLocation(pr, 'aN');
     function mesh(d) { var pb = gl.createBuffer(), nb = gl.createBuffer(), ib = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, pb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d.p), gl.STATIC_DRAW); gl.bindBuffer(gl.ARRAY_BUFFER, nb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d.n), gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(d.i), gl.STATIC_DRAW); return { pb: pb, nb: nb, ib: ib, n: d.i.length }; }
     var M = { box: mesh(boxData()), sphere: mesh(sphereData(14, 18)), cyl: mesh(cylData(16)) };
@@ -52,7 +52,7 @@
         var r00 = cy * cz + sy_ * sx_ * sz_, r01 = -cy * sz_ + sy_ * sx_ * cz, r02 = sy_ * cx, r10 = cx * sz_, r11 = cx * cz, r12 = -sx_, r20 = -sy_ * cz + cy * sx_ * sz_, r21 = sy_ * sz_ + cy * sx_ * cz, r22 = cy * cx;
         var mm = new Float32Array([r00 * sx, r10 * sx, r20 * sx, 0, r01 * sy, r11 * sy, r21 * sy, 0, r02 * sz, r12 * sz, r22 * sz, 0, x, y, z, 1]);
         gl.uniformMatrix4fv(U.uM, false, mm); gl.uniformMatrix3fv(U.uR, false, new Float32Array([r00, r10, r20, r01, r11, r21, r02, r12, r22]));
-        gl.uniform4f(U.uC, c[0], c[1], c[2], o.alpha == null ? 1 : o.alpha); gl.uniform1f(U.uE, o.emit || 0);
+        gl.uniform4f(U.uC, c[0], c[1], c[2], o.alpha == null ? 1 : o.alpha); gl.uniform1f(U.uE, o.emit || 0); gl.uniform3f(U.uS, o.spec || 0, o.shine || 40, o.refl || 0);
         gl.bindBuffer(gl.ARRAY_BUFFER, m.pb); gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 3, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, m.nb); gl.enableVertexAttribArray(aN); gl.vertexAttribPointer(aN, 3, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.ib); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_SHORT, 0);
       },
       project: function (x, y, z) { var v = S.vp, w = v[3] * x + v[7] * y + v[11] * z + v[15]; if (w <= 0) return null; return { x: (v[0] * x + v[4] * y + v[8] * z + v[12]) / w, y: (v[1] * x + v[5] * y + v[9] * z + v[13]) / w, w: w }; },
