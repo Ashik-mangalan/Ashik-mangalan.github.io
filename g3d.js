@@ -28,6 +28,22 @@
     return { p: P, n: N, i: I };
   }
 
+  function loftData(st, N, ex) {
+    var P = [], I = [], k, i, j;
+    for (k = 0; k < st.length; k++) { var a = st[k], cy = (a[2] + a[3]) / 2, hh = (a[3] - a[2]) / 2; for (i = 0; i < N; i++) { var t = i / N * 6.2832, c = Math.cos(t), s = Math.sin(t); P.push(Math.sign(c) * Math.pow(Math.abs(c), 2 / ex) * a[1], cy + Math.sign(s) * Math.pow(Math.abs(s), 2 / ex) * hh, a[0]); } }
+    var f = P.length / 3; P.push(0, (st[0][2] + st[0][3]) / 2, st[0][0]); var b = f + 1; P.push(0, (st[st.length - 1][2] + st[st.length - 1][3]) / 2, st[st.length - 1][0]);
+    for (k = 0; k < st.length - 1; k++) for (i = 0; i < N; i++) { var i2 = (i + 1) % N, a0 = k * N + i, a1 = k * N + i2, b0 = (k + 1) * N + i, b1 = (k + 1) * N + i2; I.push(a0, b0, a1, a1, b0, b1); }
+    for (i = 0; i < N; i++) { I.push(f, i, (i + 1) % N); I.push(b, (st.length - 1) * N + (i + 1) % N, (st.length - 1) * N + i); }
+    var Nn = new Array(P.length).fill(0);
+    for (j = 0; j < I.length; j += 3) { var A = I[j] * 3, B = I[j + 1] * 3, C = I[j + 2] * 3, ux = P[B] - P[A], uy = P[B + 1] - P[A + 1], uz = P[B + 2] - P[A + 2], vx = P[C] - P[A], vy = P[C + 1] - P[A + 1], vz = P[C + 2] - P[A + 2], nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;[A, B, C].forEach(function (q) { Nn[q] += nx; Nn[q + 1] += ny; Nn[q + 2] += nz; }); }
+    for (j = 0; j < Nn.length; j += 3) { var l = Math.hypot(Nn[j], Nn[j + 1], Nn[j + 2]) || 1; Nn[j] /= l; Nn[j + 1] /= l; Nn[j + 2] /= l; }
+    /* make sure faces point outward: flip if the normal points to the centre */
+    var dot = 0; for (j = 0; j < Nn.length; j += 3) dot += Nn[j] * P[j] + Nn[j + 1] * (P[j + 1] - .6) ; if (dot < 0) { for (j = 0; j < I.length; j += 3) { var tt = I[j + 1]; I[j + 1] = I[j + 2]; I[j + 2] = tt; } for (j = 0; j < Nn.length; j++) Nn[j] = -Nn[j]; }
+    return { p: P, n: Nn, i: I };
+  }
+  var CAR_BODY = [[-2.1, .34, .3, .42], [-1.95, .7, .25, .56], [-1.45, .88, .22, .64], [-.6, .93, .2, .76], [.4, .95, .2, .8], [1.3, .93, .22, .84], [1.85, .82, .24, .8], [2.1, .46, .3, .62]];
+  var CAR_CAB = [[-.85, .5, .74, .8], [-.4, .72, .74, 1.1], [.3, .75, .76, 1.2], [.95, .72, .78, 1.12], [1.4, .56, .8, .88]];
+
   function create(canvas, opt) {
     opt = opt || {}; var gl = null;
     try { gl = canvas.getContext('webgl', { antialias: true, alpha: false, powerPreference: 'high-performance' }) || canvas.getContext('experimental-webgl'); } catch (e) { }
@@ -38,7 +54,7 @@
     var U = {}; ['uVP', 'uM', 'uR', 'uC', 'uE', 'uL', 'uAmb', 'uFog', 'uFD', 'uEye', 'uS'].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); });
     var aP = gl.getAttribLocation(pr, 'aP'), aN = gl.getAttribLocation(pr, 'aN');
     function mesh(d) { var pb = gl.createBuffer(), nb = gl.createBuffer(), ib = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, pb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d.p), gl.STATIC_DRAW); gl.bindBuffer(gl.ARRAY_BUFFER, nb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d.n), gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(d.i), gl.STATIC_DRAW); return { pb: pb, nb: nb, ib: ib, n: d.i.length }; }
-    var M = { box: mesh(boxData()), sphere: mesh(sphereData(14, 18)), cyl: mesh(cylData(16)) };
+    var M = { box: mesh(boxData()), sphere: mesh(sphereData(14, 18)), cyl: mesh(cylData(16)), carbody: mesh(loftData(CAR_BODY, 20, 3)), carcab: mesh(loftData(CAR_CAB, 18, 2.6)) };
     gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     var S = { fog: hex(opt.fog || '#10162a'), fd: [opt.fogNear || 20, opt.fogFar || 90], light: opt.light || [.4, 1, .6], amb: opt.amb || [.38, .38, .45], vp: m4(), eye: [0, 1, 5] };
     var R = {

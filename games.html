@@ -11319,32 +11319,19 @@ NEWGAMES.push({
       var ca = Math.cos(ry || 0), sa = Math.sin(ry || 0);
       function P(dx, dz) { return [x + dx * ca + dz * sa, z - dx * sa + dz * ca]; }
       function D(k, dx, dy, dz, sx, sy, sz, c, o) { var p = P(dx, dz); o = o || {}; o.ry = ry || 0; g.draw(k, p[0], y + dy, p[1], sx, sy, sz, c, o); }
-      var dk = shade(col, .62), lt = shade(col, 1.25);
-      /* floor and rounded body made from overlapping ellipsoids */
-      D('box', 0, .26, 0, 1.5, .18, 3.2, '#0b0d14');
-      D('sphere', 0, .5, 0, 1.78, .66, 3.9, col, { spec: .9, shine: 60, refl: .35 });
-      D('sphere', 0, .5, -1.25, 1.62, .5, 1.7, lt, { spec: .9, shine: 60, refl: .35 });
-      D('sphere', 0, .5, 1.3, 1.64, .55, 1.6, col, { spec: .9, shine: 60, refl: .35 });
-      D('box', 0, .3, 0, 1.72, .2, 2.9, dk);
-      /* cabin: glass bubble, body-coloured roof, pillars */
-      D('sphere', 0, .93, .2, 1.36, .6, 1.85, '#0f1830');
-      D('sphere', 0, .93, .2, 1.4, .56, 1.8, '#8fd8ff', { alpha: .38, emit: .25, spec: 1, shine: 90, refl: .9 });
-      D('sphere', 0, 1.14, .25, 1.18, .2, 1.3, col, { spec: 1, shine: 70, refl: .5 });
-      D('box', -.66, .95, .45, .06, .3, .1, dk); D('box', .66, .95, .45, .06, .3, .1, dk);
-      /* wheels with hubcaps and arches */
-      [[-.85, -1.15], [.85, -1.15], [-.85, 1.15], [.85, 1.15]].forEach(function (w) {
-        D('cyl', w[0], .33, w[1], .74, .34, .74, '#0b0c10', { rz: 1.5708, spec: .08, shine: 6 });
-        D('cyl', w[0] + (w[0] < 0 ? -.01 : .01), .33, w[1], .46, .36, .46, '#dfe8f5', { rz: 1.5708, spec: 1, shine: 25, refl: 1 });
-        D('cyl', w[0] + (w[0] < 0 ? -.02 : .02), .33, w[1], .16, .37, .16, '#2a3144', { rz: 1.5708 });
+      var dk = shade(col, .6), paint = { spec: 1, shine: 70, refl: .4 };
+      D('box', 0, .22, 0, 1.5, .1, 3.4, '#0b0d14');
+      D('carbody', 0, 0, 0, 1, 1, 1, col, paint);
+      D('carcab', 0, 0, 0, 1, 1, 1, '#0d1a33', { spec: 1, shine: 90, refl: .85 });
+      [[-.78, -1.3], [.78, -1.3], [-.78, 1.3], [.78, 1.3]].forEach(function (w) {
+        D('cyl', w[0], .37, w[1], .78, .3, .78, '#0b0c10', { rz: 1.5708, spec: .08, shine: 6 });
+        D('cyl', w[0] + (w[0] < 0 ? -.05 : .05), .37, w[1], .46, .3, .46, '#e3ebf7', { rz: 1.5708, spec: 1, shine: 25, refl: 1 });
+        D('cyl', w[0] + (w[0] < 0 ? -.07 : .07), .37, w[1], .16, .3, .16, '#2a3144', { rz: 1.5708 });
       });
-      /* lights */
-      var front = !tail;
-      D('sphere', -.55, .55, -1.88, .3, .16, .12, '#fff8d0', { emit: 1 }); D('sphere', .55, .55, -1.88, .3, .16, .12, '#fff8d0', { emit: 1 });
-      D('box', 0, .5, 1.93, 1.3, .1, .06, '#ff1c3a', { emit: 1 }); D('sphere', -.62, .56, 1.9, .3, .14, .1, '#ff2040', { emit: 1 }); D('sphere', .62, .56, 1.9, .3, .14, .1, '#ff2040', { emit: 1 });
-      /* grille, plate, spoiler, roof highlight */
-      D('box', 0, .38, -1.93, .8, .12, .05, '#0a0a10'); D('box', 0, .42, 1.95, .5, .14, .03, '#f4f4f4');
-      D('box', -.6, .98, 1.62, .08, .2, .1, dk); D('box', .6, .98, 1.62, .08, .2, .1, dk); D('box', 0, 1.1, 1.64, 1.46, .06, .34, dk);
-      D('sphere', 0, 1.2, .1, .5, .05, .9, '#ffffff', { alpha: .18, emit: .6 });
+      D('box', -.58, .5, -2.02, .34, .1, .1, '#fff8d0', { emit: 1 }); D('box', .58, .5, -2.02, .34, .1, .1, '#fff8d0', { emit: 1 });
+      D('box', 0, .62, 2.03, 1.3, .09, .06, '#ff1c3a', { emit: 1 }); D('box', -.7, .58, 2.0, .22, .12, .08, '#ff2040', { emit: 1 }); D('box', .7, .58, 2.0, .22, .12, .08, '#ff2040', { emit: 1 });
+      D('box', 0, .34, -2.1, .9, .1, .05, '#0a0a10'); D('box', 0, .46, 2.1, .46, .13, .03, '#f4f4f4');
+      D('box', -.62, .98, 1.7, .07, .22, .1, dk); D('box', .62, .98, 1.7, .07, .22, .1, dk); D('box', 0, 1.11, 1.72, 1.5, .05, .36, dk, paint);
     }
     var stop = loopFn(function (dt) {
       if (dt > .05) dt = .05; S.t += dt; var spd = S.spd + (S.boost > 0 ? 14 : 0);
