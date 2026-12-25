@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><link rel="stylesheet" href="slide.css"><script src="slide.js"></script><script type="speculationrules">{"prerender":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
+<head><link rel="stylesheet" href="slide.css"><script src="slide.js"></script><script src="g3d.js" defer></script><script type="speculationrules">{"prerender":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#050711">
@@ -11210,6 +11210,144 @@ NEWGAMES.push({
     return function () { alive = false; if (kd) document.removeEventListener('keydown', kd); };
   }
   NEWGAMES.push({ name: 'Portal Shift', icon: '🌀', ac: '#ff4fd8', desc: 'Shift between dimensions to reach the portal', cat: 'Puzzle', mood: 'think', ml: ['പോർട്ടൽ ഷിഫ്റ്റ്', 'ഡൈമൻഷനുകൾ മാറി പോർട്ടലിൽ എത്തൂ'], start: gw_portal, best: function () { var o = load(), n = 0; Object.keys(o.st).forEach(function (k) { n += o.st[k]; }); return '⭐ ' + n + '/' + PL.length * 3; } });
+})();
+
+
+/* ng_3d.js : real-3D games on the G3 WebGL engine */
+(function () {
+  function need3D(stage) { if (window.G3 && G3.supported()) return false; stage.appendChild(h('div', 'rpsout', 'This game needs WebGL, which your browser does not support.')); return true; }
+  function mk3(stage, w, hgt) { var box = h('div', ''); box.style.cssText = 'position:relative;max-width:420px;margin:0 auto;border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,.2)'; var cv = document.createElement('canvas'); cv.style.cssText = 'width:100%;aspect-ratio:' + w + '/' + hgt + ';display:block;touch-action:none;background:#000'; box.appendChild(cv); stage.appendChild(box); var hud = h('div', ''); hud.style.cssText = 'position:absolute;left:0;right:0;top:0;padding:8px 12px;display:flex;justify-content:space-between;font:800 14px system-ui;color:#fff;text-shadow:0 1px 4px #000;pointer-events:none'; box.appendChild(hud); var msg = h('div', ''); msg.style.cssText = 'position:absolute;left:0;right:0;top:38%;text-align:center;font:900 34px system-ui;color:#fff;text-shadow:0 2px 10px #000;pointer-events:none;letter-spacing:.03em'; box.appendChild(msg); return { box: box, cv: cv, hud: hud, msg: msg }; }
+
+  /* ===================================================== PENALTY KICK 3D */
+  function g3_penalty(stage, ui) {
+    if (need3D(stage)) return function () { };
+    var T = mk3(stage, 3, 4), g = G3.create(T.cv, { fog: '#0b1530', fogNear: 30, fogFar: 120, light: [.3, 1, .5] });
+    if (!g) { stage.appendChild(h('div', 'rpsout', 'WebGL could not start.')); return function () { }; }
+    var getLvl = ui.level('pk3d', ['Easy', 'Normal', 'Hard'], 1, function () { reset(); }, 'Keeper');
+    var info = h('div', 'rpsout', 'Swipe up from the ball to shoot. Aim with the direction, power with the length.'); stage.appendChild(info);
+    stage.appendChild(h('p', 'hint', 'Real 3D penalty shootout: 5 kicks. Swipe toward a corner. A longer, faster swipe gives more power and more height.'));
+    var GZ = -11, GW = 3.66, GH = 2.44, kick, score, st, ball, kp, t, cam = { x: 0, y: 1.5, z: 4.2 }, shake = 0, fl = 0, res = '', best = store('pk3d') || 0, crowd = [], seed = 7, sx = 0, sy = 0, st0 = 0, down = false, resT = 0, trail = [];
+    function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+    for (var i = 0; i < 260; i++) { var row = Math.floor(i / 52), col = i % 52; crowd.push({ x: -26 + col, y: 2.2 + row * 1.1, z: -24 - row * 1.4, c: ['#ff4d6d', '#ffd93d', '#35a7ff', '#ffffff', '#35e07a', '#a855f7'][Math.floor(rnd() * 6)], ph: rnd() * 6 }); }
+    function lab() { ui.score('Goals ' + score + ' · Kick ' + Math.min(5, kick + 1) + '/5 · Best ' + best); T.hud.innerHTML = '<span>⚽ ' + score + ' / ' + kick + '</span><span>Kick ' + Math.min(5, kick + 1) + ' of 5</span>'; }
+    function reset() { kick = 0; score = 0; st = 'aim'; newKick(); lab(); info.textContent = 'Swipe up from the ball to shoot.'; res = ''; T.msg.textContent = ''; }
+    function newKick() { ball = { x: 0, y: .11, z: 0, vx: 0, vy: 0, vz: 0, spin: 0 }; kp = { x: 0, y: .9, dive: 0, dt: 0, tx: 0, ty: .9, ph: 0, side: 0 }; st = 'aim'; t = 0; trail = []; }
+    function shoot(dx, dy, dur) {
+      var len = Math.hypot(dx, dy); if (len < 25 || dy > -10) return; var pw = Math.min(1, len / 260), spd = Math.min(1, 300 / Math.max(80, dur));
+      var sp = 15 + pw * 9 + spd * 3; ball.vz = -sp; ball.vx = Math.max(-1, Math.min(1, dx / 220)) * (2.2 + pw * 3.2); ball.vy = Math.max(.2, Math.min(1, -dy / 240)) * (2.4 + pw * 5.2); st = 'fly'; Snd.fx('hop'); vib(20);
+      /* keeper reads the shot after a reaction delay */
+      var L = getLvl(), tt = (GZ - 0) / ball.vz, px = ball.vx * tt, err = [2.1, 1.1, .45][L] * (rnd() * 2 - 1);
+      kp.tx = Math.max(-3, Math.min(3, px + err)); kp.ty = .9 + Math.max(0, Math.min(1, (ball.vy * tt - 5 * tt * tt) / 2)) * 1.1; kp.dt = [.34, .24, .14][L]; kp.dive = 0; kp.side = kp.tx < 0 ? -1 : 1;
+    }
+    function ptr(e) { var r = T.cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+    T.cv.addEventListener('pointerdown', function (e) { e.preventDefault(); if (st === 'over') { reset(); return; } if (st !== 'aim') return; var p = ptr(e); sx = p.x; sy = p.y; st0 = performance.now(); down = true; });
+    T.cv.addEventListener('pointerup', function (e) { if (!down) return; down = false; var p = ptr(e), s = T.cv.clientWidth / 300; shoot((p.x - sx) / s, (p.y - sy) / s, performance.now() - st0); });
+    function judge(why, ok) { st = 'res'; resT = 1.6; if (ok) { score++; Snd.fx('win'); T.msg.style.color = '#35e07a'; T.msg.textContent = '⚽ GOAL!'; confetti(); fl = 1; } else { Snd.fx('bad'); T.msg.style.color = '#ff6b6b'; T.msg.textContent = why; } kick++; lab(); }
+    function step(dt) {
+      t += dt; if (st === 'fly') {
+        ball.vy -= 9.8 * dt; ball.x += ball.vx * dt; ball.y += ball.vy * dt; ball.z += ball.vz * dt; ball.vx *= 1 - .08 * dt; ball.spin += ball.vz * dt * -1.2; trail.push({ x: ball.x, y: ball.y, z: ball.z }); if (trail.length > 10) trail.shift();
+        if (ball.y < .11) { ball.y = .11; ball.vy = Math.abs(ball.vy) * .5; if (Math.abs(ball.vy) < .6) ball.vy = 0; }
+        /* keeper dive */
+        if (t > kp.dt) { kp.dive = Math.min(1, kp.dive + dt * 3.2); kp.x += (kp.tx - kp.x) * Math.min(1, dt * 7); kp.y += (kp.ty - kp.y) * Math.min(1, dt * 5); }
+        if (ball.z <= GZ + .3 && ball.z > GZ - .6) {
+          var inX = Math.abs(ball.x) < GW - .12, inY = ball.y < GH - .12;
+          if (Math.abs(ball.x - kp.x) < .75 + kp.dive * .3 && Math.abs(ball.y - kp.y) < .85 && inX && inY) { judge('🧤 SAVED!', false); ball.vz = 4; ball.vx *= -.3; ball.vy = 3; shake = .3; return; }
+          if (inX && inY) { judge('', true); ball.vz *= .12; ball.vx *= .2; return; }
+          if (Math.abs(Math.abs(ball.x) - GW) < .16 && ball.y < GH + .1) { judge('🥅 POST!', false); ball.vz = 6; ball.vx *= -1; shake = .4; return; }
+          if (Math.abs(ball.y - GH) < .16 && Math.abs(ball.x) < GW) { judge('🥅 BAR!', false); ball.vz = 6; ball.vy = 3; shake = .4; return; }
+          judge('❌ MISSED', false);
+        }
+        if (ball.z < GZ - 8) { judge('❌ MISSED', false); }
+      } else if (st === 'res') {
+        ball.vy -= 9.8 * dt; ball.x += ball.vx * dt; ball.y = Math.max(.11, ball.y + ball.vy * dt); ball.z += ball.vz * dt; ball.vz *= 1 - 2 * dt; if (ball.z < GZ - 1.2) { ball.z = GZ - 1.2; ball.vz = 0; } kp.x += (0 - kp.x) * dt * .6;
+        resT -= dt; if (resT <= 0) { T.msg.textContent = ''; if (kick >= 5) { st = 'over'; var b = Math.max(best, score); if (score > best) { best = score; put('pk3d', best); } if (score > 0) lbAdd('pk3d', score); bump('pk3d'); T.msg.style.color = '#fff'; T.msg.textContent = score + ' / 5'; info.textContent = (score === 5 ? '🏆 Perfect!' : score >= 3 ? 'Nice shooting!' : 'Keep practising!') + ' Tap to play again.'; lab(); } else { newKick(); T.msg.textContent = ''; } }
+      }
+      shake *= Math.pow(.02, dt); fl = Math.max(0, fl - dt * 1.5);
+    }
+    var stop = loopFn(function (dt) {
+      if (dt > .05) dt = .05; step(dt); var sk = shake * (Math.random() - .5);
+      var cx = cam.x + sk * .3, cy = cam.y + sk * .2, cz = cam.z, fx = (st === 'fly' || st === 'res') ? ball.x * .25 : 0;
+      g.begin([cx, cy, cz], [fx, 1.2, GZ + 1], 1.0, '#0b1530');
+      /* pitch with mown stripes */
+      for (var i = 0; i < 14; i++) g.draw('box', 0, -.05, 6 - i * 3, 70, .1, 3, i % 2 ? '#2a8a3a' : '#2f9a42', {});
+      g.draw('box', 0, -.04, GZ - 6, 70, .1, 8, '#22792f', {});
+      /* lines */
+      g.draw('box', 0, .01, GZ, 20, .02, .12, '#ffffff', { emit: 1 }); g.draw('box', -10, .01, GZ + 3, .12, .02, 6, '#ffffff', { emit: 1 }); g.draw('box', 10, .01, GZ + 3, .12, .02, 6, '#ffffff', { emit: 1 }); g.draw('box', 0, .01, GZ + 6, 20, .02, .12, '#ffffff', { emit: 1 });
+      g.draw('cyl', 0, .01, 0, .3, .02, .3, '#ffffff', { emit: 1 });
+      /* goal */
+      [-GW, GW].forEach(function (x) { g.draw('cyl', x, GH / 2, GZ, .14, GH, .14, '#f4f4f4', { emit: .35 }); }); g.draw('box', 0, GH, GZ, GW * 2 + .14, .14, .14, '#f4f4f4', { emit: .35 });
+      for (i = -3; i <= 3; i++) g.draw('box', i * .9, GH / 2, GZ - 1.6, .02, GH, .02, '#cfd8e8', { alpha: .5, emit: 1 }); for (i = 0; i < 6; i++) g.draw('box', 0, i * .5, GZ - 1.6, GW * 2, .02, .02, '#cfd8e8', { alpha: .5, emit: 1 });
+      g.draw('box', 0, GH / 2, GZ - 1.6, GW * 2, GH, .02, '#cfd8e8', { alpha: .12, emit: 1 });
+      /* keeper */
+      var kx = kp.x, ky = kp.y, lean = -kp.side * kp.dive * .9, sw = Math.sin(t * 5) * .08 * (1 - kp.dive);
+      g.draw('box', kx, ky - .25, GZ + .1, .5, .85, .28, '#ffb300', { rz: lean, ry: sw });
+      g.draw('sphere', kx - Math.sin(lean) * .55, ky + .3 + Math.cos(lean) * .0, GZ + .1, .3, .3, .3, '#f1c8a0', {});
+      g.draw('box', kx - Math.cos(lean) * .42 + sw, ky + .1 + kp.dive * .5, GZ + .12, .12, .6, .12, '#ffb300', { rz: lean - .4 - kp.dive * .6 }); g.draw('box', kx + Math.cos(lean) * .42, ky + .1 + kp.dive * .5, GZ + .12, .12, .6, .12, '#ffb300', { rz: lean + .4 + kp.dive * .6 });
+      g.draw('sphere', kx - Math.cos(lean) * .62, ky + .38 + kp.dive * .35, GZ + .15, .17, .17, .17, '#ffffff', {}); g.draw('sphere', kx + Math.cos(lean) * .62, ky + .38 + kp.dive * .35, GZ + .15, .17, .17, .17, '#ffffff', {});
+      g.draw('box', kx - .13, ky - .95, GZ + .1, .16, .75, .16, '#1b1b3a', { rz: lean * .4 }); g.draw('box', kx + .13, ky - .95, GZ + .1, .16, .75, .16, '#1b1b3a', { rz: lean * .4 });
+      /* stands + crowd */
+      g.draw('box', 0, 1.4, -26.6, 60, 3.2, 1, '#1a2240', {}); g.draw('box', 0, 4.4, -29, 60, 6.5, 1, '#141b36', {});
+      crowd.forEach(function (c) { var j = Math.abs(Math.sin(t * 3 + c.ph)) * (fl > 0 ? .5 : .06); g.draw('box', c.x, c.y + j, c.z, .55, .75, .4, c.c, {}); });
+      g.draw('sphere', 14, 22, -90, 8, 8, 8, '#fff6d8', { emit: 1 }); for (i = 0; i < 40; i++) g.draw('box', -60 + (i * 37) % 120, 20 + (i * 53) % 40, -100, .5, .5, .5, '#ffffff', { emit: 1 });
+      /* floodlights */
+      [-22, 22].forEach(function (x) { g.draw('cyl', x, 8, -28, .5, 16, .5, '#2a3350', {}); g.draw('box', x, 16.4, -28, 3, 1.4, .6, '#fffbe0', { emit: 1 }); });
+      /* ball + shadow */
+      for (i = 0; i < trail.length; i++) g.draw('sphere', trail[i].x, trail[i].y, trail[i].z, .1 + i * .01, .1 + i * .01, .1 + i * .01, '#ffffff', { alpha: i * .03, emit: 1 });
+      g.draw('cyl', ball.x, .015, ball.z, .3 + ball.y * .1, .01, .3 + ball.y * .1, '#000000', { alpha: .35 });
+      g.draw('sphere', ball.x, ball.y, ball.z, .23, .23, .23, '#ffffff', { rx: ball.spin, emit: .55 }); for (var pk = 0; pk < 5; pk++) { var pa = ball.spin + pk * 1.2566; g.draw('sphere', ball.x + Math.sin(pa) * .105 * .2, ball.y + Math.cos(pa) * .108, ball.z + .09 + Math.sin(pa + 1) * .02, .07, .07, .03, '#1a1a1a', { emit: .6 }); }
+      if (st === 'aim' && down === false) { var pul = .5 + .5 * Math.sin(t * 4); g.draw('cyl', 0, .02, 0, .7 + pul * .15, .01, .7 + pul * .15, '#00eaff', { alpha: .5, emit: 1 }); }
+    });
+    reset(); return function () { stop(); g.dispose(); };
+  }
+
+  /* ===================================================== HIGHWAY RACER 3D */
+  function g3_racer(stage, ui) {
+    if (need3D(stage)) return function () { };
+    var T = mk3(stage, 3, 4), g = G3.create(T.cv, { fog: '#12072b', fogNear: 25, fogFar: 140, light: [.2, 1, .3], amb: [.34, .3, .5] });
+    if (!g) { stage.appendChild(h('div', 'rpsout', 'WebGL could not start.')); return function () { }; }
+    stage.appendChild(h('p', 'hint', 'Swipe or tap left and right to change lane (or use arrow keys). Dodge the traffic, grab ⚡ for a speed boost, and pass cars closely for bonus points.'));
+    var LANES = [-2.4, 0, 2.4], S, best = store('g3_racer') || 0, sx = 0, down = false, seed = 3;
+    function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+    function reset() { S = { lane: 1, x: 0, z: 0, spd: 22, dist: 0, over: false, ready: true, cars: [], pk: [], t: 0, near: 0, boost: 0, nextC: 40, nextP: 25, sc: 0, shake: 0, bonus: 0, buildings: [] }; for (var i = 0; i < 40; i++) S.buildings.push({ z: -i * 14, side: i % 2 ? 1 : -1, h: 6 + rnd() * 22, w: 4 + rnd() * 5, c: rnd() }); lab(); T.msg.textContent = 'TAP TO START'; T.msg.style.color = '#fff'; }
+    function lab() { ui.score(Math.floor(S.sc) + ' pts · Best ' + best); T.hud.innerHTML = '<span>' + Math.floor(S.sc) + ' pts</span><span>' + Math.round(S.spd * 5) + ' km/h' + (S.boost > 0 ? ' ⚡' : '') + '</span>'; }
+    function go(d) { if (S.over) return; if (S.ready) { S.ready = false; T.msg.textContent = ''; Snd.fx('go'); } S.lane = Math.max(0, Math.min(2, S.lane + d)); Snd.fx('move'); }
+    T.cv.addEventListener('pointerdown', function (e) { e.preventDefault(); if (S.over && S.t > .6) { reset(); return; } sx = e.clientX; down = true; });
+    T.cv.addEventListener('pointerup', function (e) { if (!down) return; down = false; var dx = e.clientX - sx; if (Math.abs(dx) > 24) go(dx > 0 ? 1 : -1); else { var r = T.cv.getBoundingClientRect(); go(e.clientX < r.left + r.width / 2 ? -1 : 1); } });
+    var kd = function (e) { var m = { ArrowLeft: -1, a: -1, ArrowRight: 1, d: 1 }[e.key]; if (m) { e.preventDefault(); go(m); } }; document.addEventListener('keydown', kd);
+    function car(x, y, z, col, ry, tail) {
+      g.draw('box', x, y + .42, z, 1.55, .5, 3.1, col, { ry: ry }); g.draw('box', x, y + .86, z + .1, 1.3, .45, 1.7, '#10162a', { ry: ry });
+      g.draw('box', x, y + .86, z + .1, 1.34, .4, 1.5, '#7ad0ff', { ry: ry, alpha: .35, emit: .5 });
+      [[-.8, -1], [.8, -1], [-.8, 1], [.8, 1]].forEach(function (w) { g.draw('cyl', x + w[0], y + .3, z + w[1] * 1.0, .62, .3, .62, '#0a0a0f', { rz: 1.5708 }); });
+      g.draw('box', x - .5, y + .5, z + 1.56, .35, .16, .05, tail ? '#ff2040' : '#fff6c8', { emit: 1 }); g.draw('box', x + .5, y + .5, z + 1.56, .35, .16, .05, tail ? '#ff2040' : '#fff6c8', { emit: 1 });
+    }
+    var stop = loopFn(function (dt) {
+      if (dt > .05) dt = .05; S.t += dt; var spd = S.spd + (S.boost > 0 ? 14 : 0);
+      if (!S.over && !S.ready) {
+        S.spd = Math.min(46, 22 + S.dist / 160); S.dist += spd * dt; S.sc += spd * dt * .1 + S.bonus; S.bonus = 0; if (S.boost > 0) S.boost -= dt;
+        S.x += (LANES[S.lane] - S.x) * Math.min(1, dt * 10);
+        S.nextC -= spd * dt; if (S.nextC <= 0) { var n = rnd() < .25 ? 2 : 1, used = {}; for (var k = 0; k < n; k++) { var l = Math.floor(rnd() * 3); if (used[l]) continue; used[l] = 1; S.cars.push({ lane: l, z: -170 - k * 6, v: 8 + rnd() * 9, c: ['#ff3c6e', '#ffd23f', '#35e07a', '#35a7ff', '#a855f7', '#ff9f43'][Math.floor(rnd() * 6)], pass: false }); } S.nextC = 22 + rnd() * 18 - Math.min(10, S.dist / 400); }
+        S.nextP -= spd * dt; if (S.nextP <= 0) { S.pk.push({ lane: Math.floor(rnd() * 3), z: -170, bolt: rnd() < .18 }); S.nextP = 14 + rnd() * 10; }
+        S.cars.forEach(function (c) { c.z += (spd - c.v) * dt; if (!c.pass && c.z > 3.2 && c.lane !== S.lane) { c.pass = true; if (Math.abs(c.lane - S.lane) === 1) { S.bonus += 5; S.near++; } } if (c.lane === S.lane && c.z > -3 && c.z < 3.1 && !S.over) { S.over = true; S.t = 0; S.shake = .5; Snd.fx('hurt'); vib(120); if (S.sc > best) { best = Math.floor(S.sc); put('g3_racer', best); } if (S.sc > 0) lbAdd('g3_racer', Math.floor(S.sc)); bump('g3racer'); T.msg.style.color = '#ff6b6b'; T.msg.textContent = 'CRASH! ' + Math.floor(S.sc) + ' pts'; } });
+        S.pk.forEach(function (p) { p.z += spd * dt; if (!p.got && p.lane === S.lane && p.z > -2 && p.z < 2) { p.got = true; if (p.bolt) { S.boost = 3; Snd.fx('levelup'); } else { S.bonus += 3; Snd.fx('coin'); } } });
+        S.cars = S.cars.filter(function (c) { return c.z < 12; }); S.pk = S.pk.filter(function (p) { return p.z < 8 && !p.got; });
+        S.buildings.forEach(function (b) { b.z += spd * dt; if (b.z > 20) { b.z -= 40 * 14; b.h = 6 + rnd() * 22; b.c = rnd(); } }); lab();
+      } else if (S.over && S.shake > 0) S.shake -= dt;
+      var sk = S.shake > 0 ? (Math.random() - .5) * S.shake : 0, cx = S.x * .6 + sk, tilt = (LANES[S.lane] - S.x) * .08;
+      g.begin([cx, 3.1, 7.4], [S.x * .8, 1.1, -14], .95 + (S.boost > 0 ? .12 : 0), '#12072b');
+      var off = (S.dist % 12);
+      g.draw('box', 0, -.05, -60, 14, .1, 260, '#1c1c2a', {}); g.draw('box', -9, -.06, -60, 6, .1, 260, '#0d1a14', {}); g.draw('box', 9, -.06, -60, 6, .1, 260, '#0d1a14', {});
+      g.draw('box', -3.6, .01, -60, .18, .02, 260, '#00eaff', { emit: 1 }); g.draw('box', 3.6, .01, -60, .18, .02, 260, '#ff3cac', { emit: 1 });
+      for (var i = -2; i < 24; i++) { var z = -i * 12 + off; [-1.2, 1.2].forEach(function (lx) { g.draw('box', lx, .01, z, .12, .02, 5, '#ffffff', { emit: 1, alpha: .75 }); }); if (i % 2 === 0) { [-5.2, 5.2].forEach(function (px) { g.draw('cyl', px, 2.5, z, .16, 5, .16, '#3a3f66', {}); g.draw('sphere', px, 5.1, z, .5, .5, .5, '#fff2a8', { emit: 1 }); }); } }
+      S.buildings.forEach(function (b) { var x = b.side * (13 + b.w / 2), col = b.c < .33 ? '#1b1244' : b.c < .66 ? '#102a4a' : '#3a123e'; g.draw('box', x, b.h / 2, b.z, b.w, b.h, 8, col, {}); for (var r = 1; r < b.h; r += 3) g.draw('box', x - b.side * (b.w / 2 + .02), r, b.z, .05, 1.1, 5, b.c > .5 ? '#ffd86b' : '#6bf0ff', { emit: 1, alpha: .85 }); });
+      S.pk.forEach(function (p) { if (p.got) return; var y = 1 + Math.sin(S.t * 5 + p.z) * .15; if (p.bolt) g.draw('box', LANES[p.lane], y + .3, p.z, .7, .7, .7, '#00eaff', { ry: S.t * 3, rx: .6, emit: 1 }); else g.draw('cyl', LANES[p.lane], y, p.z, .6, .1, .6, '#ffd93d', { rx: 1.5708, ry: S.t * 4, emit: .9 }); });
+      S.cars.forEach(function (c) { car(LANES[c.lane], 0, c.z, c.c, 0, true); });
+      if (!S.over || S.t < .2) { g.draw('cyl', S.x, .02, 0, 1.8, .01, 3.4, '#000', { alpha: .4 }); car(S.x, 0, 0, '#ff3cac', -tilt * 3, true); if (S.boost > 0) { g.draw('box', S.x, .5, 2.3 + Math.random() * .8, .6, .35, 1.4, '#00eaff', { emit: 1, alpha: .75 }); } }
+      else { for (var q = 0; q < 8; q++) g.draw('box', S.x + Math.sin(q * 2) * S.t * 3, .4 + S.t * 3 * Math.abs(Math.cos(q)), Math.cos(q * 3) * S.t * 3, .3, .3, .3, q % 2 ? '#ffb347' : '#ff3c3c', { emit: 1, rx: S.t * 5, ry: S.t * 4 }); }
+    });
+    reset(); return function () { stop(); document.removeEventListener('keydown', kd); g.dispose(); };
+  }
+  NEWGAMES.push({ name: 'Penalty Kick 3D', icon: '🥅', ac: '#35e07a', desc: 'Real 3D shootout: swipe to curl it past the keeper', cat: 'Sports', mood: 'play', ml: ['പെനാൽറ്റി കിക്ക് 3D', 'ത്രീഡി ഷൂട്ടൗട്ട്: സ്വൈപ്പ് ചെയ്ത് കീപ്പറെ മറികടക്കൂ'], lb: ['pk3d', '🥅 Penalty Kick 3D', '', 0], start: g3_penalty, best: function () { return 'Best: ' + (store('pk3d') || 0) + '/5'; } });
+  NEWGAMES.push({ name: 'Highway Racer 3D', icon: '🏎', ac: '#ff3cac', desc: 'Real 3D night highway: weave through traffic', cat: 'Arcade', mood: 'drive', ml: ['ഹൈവേ റേസർ 3D', 'ത്രീഡി ഹൈവേയിൽ ട്രാഫിക്കിനിടയിലൂടെ പായൂ'], lb: ['g3_racer', '🏎 Highway Racer 3D', '', 0], start: g3_racer, best: function () { return K.bestText('g3_racer'); } });
 })();
 
 
