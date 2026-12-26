@@ -3716,23 +3716,24 @@ function hangman(stage, ui) {
   var info = h('div', 'rpsout', ''), pic = h('div', 'pz-hpic'), word = h('div', 'pz-word'), keys = h('div', 'pz-keys');
   pic.innerHTML = svg; stage.appendChild(pic); stage.appendChild(word); stage.appendChild(info); stage.appendChild(keys);
   pzTools(stage, 'Guess the word one letter at a time. 7 wrong guesses and the drawing is complete. You can also use your keyboard.', function () { reset(); });
-  var w, got, wrong, done, btns = {}, off, streak = 0;
+  var w, got, wrong, done, btns = {}, off, streak = 0, hintUsed = false, hb = button('💡 Hint (costs 1 life)', function () { hint(); }, 'btn small'), hr = h('div', 'sdt'); hr.appendChild(hb); stage.appendChild(hr);
+  function hint() { if (done || hintUsed || wrong >= 6) return; var rem = w.split('').filter(function (c) { return !got[c]; }); if (!rem.length) return; hintUsed = true; hb.disabled = true; var ch = rem[rnd(rem.length)]; wrong++; got[ch] = 1; if (btns[ch]) { btns[ch].disabled = true; btns[ch].classList.add('good'); } Snd.fx('chime'); if (w.split('').every(function (c) { return got[c]; })) { done = true; bump('hang'); streak++; Snd.fx('win'); confetti(); info.textContent = '🎉 You got it!'; } draw(); }
   'abcdefghijklmnopqrstuvwxyz'.split('').forEach(function (ch) { var b = h('button', 'pz-k', ch.toUpperCase()); b.type = 'button'; b.addEventListener('click', function () { guess(ch); }); keys.appendChild(b); btns[ch] = b; });
   function reset() {
-    var L = HWORDS[getLvl()]; w = L[rnd(L.length)]; got = {}; wrong = 0; done = false; info.textContent = '';
+    var L = HWORDS[getLvl()]; w = L[rnd(L.length)]; got = {}; wrong = 0; done = false; hintUsed = false; hb.disabled = false; info.textContent = '';
     for (var k in btns) { btns[k].disabled = false; btns[k].className = 'pz-k'; } draw();
   }
   function draw() {
     word.textContent = w.split('').map(function (c) { return got[c] || done && wrong >= 7 ? c.toUpperCase() : '_'; }).join(' ');
     [].forEach.call(pic.querySelectorAll('.p'), function (p, i) { p.style.opacity = i < wrong ? 1 : 0; });
-    ui.score('Wrong ' + wrong + ' / 7 · Wins ' + wins('hang'));
+    ui.score('Wrong ' + wrong + ' / 7 · Wins ' + wins('hang') + (streak > 1 ? ' · 🔥 ' + streak + ' streak' : ''));
   }
   function guess(ch) {
     if (done || btns[ch].disabled) return; btns[ch].disabled = true;
     if (w.indexOf(ch) >= 0) { got[ch] = 1; btns[ch].classList.add('good'); Snd.fx('match'); }
     else { wrong++; btns[ch].classList.add('bad'); Snd.fx('bad'); vib(20); }
-    if (w.split('').every(function (c) { return got[c]; })) { done = true; bump('hang'); Snd.fx('win'); confetti(); info.textContent = '🎉 You got it!'; }
-    else if (wrong >= 7) { done = true; Snd.fx('lose'); info.textContent = 'The word was ' + w.toUpperCase(); }
+    if (w.split('').every(function (c) { return got[c]; })) { done = true; bump('hang'); streak++; Snd.fx('win'); confetti(); info.textContent = '🎉 You got it!' + (streak > 1 ? ' 🔥 ' + streak + ' in a row' : ''); }
+    else if (wrong >= 7) { done = true; streak = 0; Snd.fx('lose'); info.textContent = 'The word was ' + w.toUpperCase(); }
     draw();
   }
   off = onKeys(function (e) { if (e.key.length === 1 && /[a-z]/i.test(e.key) && !e.ctrlKey && !e.metaKey) guess(e.key.toLowerCase()); });
@@ -3741,25 +3742,26 @@ function hangman(stage, ui) {
 
 /* ---- Simon ---- */
 function simon(stage, ui) {
-  var getLvl = ui.level('simon', ['Slow', 'Normal', 'Fast'], 1, function () { reset(); }, 'Speed');
-  var SP = [650, 480, 330], FR = [261.6, 329.6, 392, 523.3], CL = ['#35e07a', '#ff4d6d', '#ffd23f', '#35a7ff'];
+  var getLvl = ui.level('simon', ['Slow', 'Normal', 'Fast', 'Insane'], 1, function () { reset(); }, 'Speed');
+  var SP = [650, 480, 330, 420], FR = [261.6, 329.6, 392, 523.3], CL = ['#35e07a', '#ff4d6d', '#ffd23f', '#35a7ff'];
   var info = h('div', 'rpsout', 'Press Start'), pad = h('div', 'pz-simon'), pads = []; stage.appendChild(info); stage.appendChild(pad);
   var sb = button('▶ Start', function () { start(); }, 'btn small'); var tl = h('div', 'sdt'); tl.appendChild(sb); stage.appendChild(tl);
-  stage.appendChild(h('p', 'hint', 'Watch the pattern, then repeat it. It gets one step longer every round.'));
-  var seq, idx, accept, round, timers = [], alive = true;
+  stage.appendChild(h('p', 'hint', 'Watch the pattern, then repeat it. It gets one step longer every round. Green dots show your progress. Insane mode speeds up every round!'));
+  var seq, idx, accept, round, timers = [], alive = true, dots = h('div', ''); dots.style.cssText = 'display:flex;gap:5px;justify-content:center;flex-wrap:wrap;min-height:14px;margin:4px 0'; stage.insertBefore(dots, pad);
+  function showDots() { dots.innerHTML = ''; for (var d = 0; d < seq.length; d++) { var dd = h('i'); dd.style.cssText = 'width:10px;height:10px;border-radius:50%;background:' + (d < idx ? '#35e07a' : 'rgba(120,130,170,.4)') + ';display:inline-block'; dots.appendChild(dd); } }
   function later(fn, ms) { var t = setTimeout(function () { if (alive) fn(); }, ms); timers.push(t); }
   [0, 1, 2, 3].forEach(function (i) {
     var b = h('button', 'pz-sp'); b.type = 'button'; b.style.setProperty('--c', CL[i]); b.addEventListener('click', function () { press(i); }); pad.appendChild(b); pads.push(b);
   });
   function flash(i, ms) { pads[i].classList.add('lit'); Snd.note(FR[i], .5); later(function () { pads[i].classList.remove('lit'); }, ms * .6); }
-  function reset() { timers.forEach(clearTimeout); timers = []; seq = []; idx = 0; accept = false; round = 0; info.textContent = 'Press Start'; st(); }
+  function reset() { timers.forEach(clearTimeout); timers = []; dots.innerHTML = ''; seq = []; idx = 0; accept = false; round = 0; info.textContent = 'Press Start'; st(); }
   function st() { ui.score('Round ' + round + ' · Best ' + (store('simon_' + getLvl()) || 0)); }
   function start() { reset(); next(); }
-  function next() { seq.push(rnd(4)); round = seq.length; idx = 0; accept = false; info.textContent = 'Watch…'; st(); var sp = SP[getLvl()]; seq.forEach(function (s, k) { later(function () { flash(s, sp); }, 700 + k * sp); }); later(function () { accept = true; info.textContent = 'Your turn!'; }, 700 + seq.length * sp); }
+  function next() { seq.push(rnd(4)); round = seq.length; idx = 0; accept = false; info.textContent = 'Watch…'; st(); var sp = SP[getLvl()] * (getLvl() === 3 ? Math.max(.45, 1 - round * .05) : 1); seq.forEach(function (s, k) { later(function () { flash(s, sp); }, 700 + k * sp); }); later(function () { accept = true; info.textContent = 'Your turn! ' + (round > 1 ? '🔥 Round ' + round : ''); showDots(); }, 700 + seq.length * sp); }
   function press(i) {
     if (!accept) return; flash(i, 300); vib(8);
     if (i !== seq[idx]) { accept = false; Snd.fx('lose'); var b = setBest('simon_' + getLvl(), round - 1); lbAdd('simon_' + getLvl(), round - 1); info.textContent = 'Wrong! You reached round ' + (round - 1) + '. Best ' + b; st(); return; }
-    idx++; if (idx === seq.length) { accept = false; later(function () { Snd.fx('chime'); next(); }, 700); }
+    idx++; showDots(); if (idx === seq.length) { accept = false; later(function () { Snd.fx('chime'); next(); }, 700); }
   }
   reset(); return function () { alive = false; timers.forEach(clearTimeout); };
 }
@@ -3844,9 +3846,9 @@ function hanoi(stage, ui) {
 function oddColour(stage, ui) {
   var info = h('div', 'rpsout', 'Tap the tile with a different colour'), board = h('div', 'pz-odd'), bar = h('div', 'pz-time'), fill = h('i'); bar.appendChild(fill);
   stage.appendChild(bar); stage.appendChild(info); stage.appendChild(board);
-  pzTools(stage, 'One tile is a slightly different shade. Find it before the time runs out. A wrong tap costs 3 seconds. The grid grows and the difference shrinks as you go.', function () { reset(); });
-  var score, tleft, last, clock, over, n, alive = true, odd;
-  function reset() { clearInterval(clock); score = 0; tleft = 30; over = false; last = Date.now(); round(); info.textContent = 'Tap the tile with a different colour'; clock = setInterval(tickT, 100); st(); }
+  pzTools(stage, 'One tile is a slightly different shade. Find it before the time runs out. A wrong tap costs 3 seconds. The 💡 hint (3 per game, costs 2 seconds) highlights the odd tile. The grid grows and the difference shrinks as you go.', function () { reset(); });
+  var score, tleft, last, clock, over, n, alive = true, odd, hints = 3, hbtn = button('💡 Hint (3)', function () { if (over || hints <= 0) return; hints--; tleft -= 2; hbtn.textContent = '💡 Hint (' + hints + ')'; var t = board.children[odd]; if (t) { t.style.outline = '4px solid #fff'; t.style.transform = 'scale(1.12)'; setTimeout(function () { t.style.outline = ''; t.style.transform = ''; }, 700); } Snd.fx('chime'); }, 'btn small'), hrow = h('div', 'sdt'); hrow.appendChild(hbtn); stage.appendChild(hrow);
+  function reset() { clearInterval(clock); score = 0; tleft = 30; over = false; hints = 3; hbtn.textContent = '💡 Hint (3)'; last = Date.now(); round(); info.textContent = 'Tap the tile with a different colour'; clock = setInterval(tickT, 100); st(); }
   function st() { ui.score('Score ' + score + ' · Best ' + (store('odd') || 0)); }
   function tickT() { var now = Date.now(); tleft -= (now - last) / 1000; last = now; if (tleft <= 0) { tleft = 0; end(); } fill.style.width = (tleft / 30 * 100) + '%'; }
   function round() {
@@ -4264,7 +4266,7 @@ function timerBar(stage) { var bar = h('div', 'pz-time'), fill = h('i'); bar.app
 function mathQuiz(stage, ui) {
   var getLvl = ui.level('math', ['Easy', 'Normal', 'Hard'], 1, function () { reset(); }, 'Level');
   var setBar = timerBar(stage), q = h('div', 'pz-q', ''), opts = h('div', 'pz-opts'), info = h('div', 'rpsout', ''); stage.appendChild(q); stage.appendChild(opts); stage.appendChild(info);
-  pzTools(stage, 'Answer as many sums as you can in 30 seconds. A wrong answer costs 2 seconds.', function () { reset(); });
+  pzTools(stage, 'Answer as many sums as you can in 30 seconds. A wrong answer costs 2 seconds. Every 5 correct answers in a row gives you +2 seconds back.', function () { reset(); });
   var score, tleft, last, clock, over, ans, alive = true, combo;
   function mk() {
     var L = getLvl(), a, b, op, ops = L === 0 ? ['+', '−'] : ['+', '−', '×'], mx = [20, 50, 99][L];
@@ -4278,7 +4280,7 @@ function mathQuiz(stage, ui) {
   function st() { ui.score('Score ' + score + ' · Best ' + (store('math_' + getLvl()) || 0)); }
   function reset() { clearInterval(clock); score = 0; tleft = 30; over = false; combo = 0; info.textContent = 'Go!'; last = Date.now(); mk(); st(); clock = setInterval(tick, 100); }
   function tick() { var n = Date.now(); tleft -= (n - last) / 1000; last = n; setBar(tleft / 30); if (tleft <= 0) end(); }
-  function pick(v) { if (over) return; if (v === ans) { score++; combo++; Snd.fx('pop'); if (combo && combo % 5 === 0) { Snd.fx('chime'); info.textContent = '🔥 ' + combo + ' in a row!'; } } else { combo = 0; tleft -= 2; Snd.fx('bad'); vib(30); info.textContent = 'Oops! −2s'; } st(); mk(); }
+  function pick(v) { if (over) return; if (v === ans) { score++; combo++; Snd.fx('pop'); if (combo && combo % 5 === 0) { Snd.fx('chime'); tleft = Math.min(30, tleft + 2); info.textContent = '🔥 ' + combo + ' in a row! +2s'; } else if (combo > 1) info.textContent = 'Streak x' + combo; } else { combo = 0; tleft -= 2; Snd.fx('bad'); vib(30); info.textContent = 'Oops! −2s'; } st(); mk(); }
   function end() { over = true; clearInterval(clock); setBar(0); var b = setBest('math_' + getLvl(), score); lbAdd('math_' + getLvl(), score); Snd.fx(score ? 'win' : 'lose'); info.textContent = 'Time! You solved ' + score + '. Best ' + b; opts.innerHTML = ''; st(); }
   reset(); return function () { alive = false; clearInterval(clock); };
 }
@@ -4306,15 +4308,17 @@ function typing(stage, ui) {
 
 /* ---- Color Match (Stroop) ---- */
 function colorMatch(stage, ui) {
+  var getLvl = ui.level('stroop', ['Normal', 'Hard'], 0, function () { reset(); }, 'Level'), streak = 0;
   var CN = [['RED', '#ff4d6d'], ['BLUE', '#35a7ff'], ['GREEN', '#35e07a'], ['YELLOW', '#ffd23f'], ['PURPLE', '#a855f7']];
   var setBar = timerBar(stage), word = h('div', 'pz-stroop', ''), opts = h('div', 'pz-opts'), info = h('div', 'rpsout', 'Tap the COLOUR of the text, not the word!'); stage.appendChild(word); stage.appendChild(opts); stage.appendChild(info);
-  pzTools(stage, 'The word says one colour but is painted another. Tap the button for the colour you SEE, not the word you read. 30 seconds. A wrong tap costs 2 seconds.', function () { reset(); });
-  var score, tleft, last, clock, over, ink;
-  CN.forEach(function (c, i) { var b = h('button', 'pz-opt', c[0]); b.type = 'button'; b.addEventListener('click', function () { pick(i); }); opts.appendChild(b); });
-  function mk() { var w = rnd(5); ink = rnd(5); if (Math.random() < .75) while (ink === w) ink = rnd(5); word.textContent = CN[w][0]; word.style.color = CN[ink][1]; }
+  pzTools(stage, 'The word says one colour but is painted another. Tap the button for the colour you SEE, not the word you read. 30 seconds. A wrong tap costs 2 seconds. Every 5 right in a row adds 1.5 seconds. Hard mode shuffles the buttons every time.', function () { reset(); });
+  var score, tleft, last, clock, over, ink, obtn = [];
+  CN.forEach(function (c, i) { var b = h('button', 'pz-opt', c[0]); b.type = 'button'; b.addEventListener('click', function () { pick(i); }); opts.appendChild(b); obtn.push(b); });
+  function shuffleBtns() { if (getLvl() !== 1) { obtn.forEach(function (b, i) { opts.appendChild(obtn[i]); }); return; } var a = obtn.slice().sort(function () { return Math.random() - .5; }); a.forEach(function (b) { opts.appendChild(b); }); }
+  function mk() { var w = rnd(5); ink = rnd(5); if (Math.random() < .75) while (ink === w) ink = rnd(5); word.textContent = CN[w][0]; word.style.color = CN[ink][1]; shuffleBtns(); }
   function st() { ui.score('Score ' + score + ' · Best ' + (store('stroop') || 0)); }
-  function reset() { clearInterval(clock); score = 0; tleft = 30; over = false; last = Date.now(); info.textContent = 'Tap the COLOUR of the text, not the word!'; mk(); st(); clock = setInterval(function () { var n = Date.now(); tleft -= (n - last) / 1000; last = n; setBar(tleft / 30); if (tleft <= 0) end(); }, 100); }
-  function pick(i) { if (over) return; if (i === ink) { score++; Snd.fx('pop'); } else { tleft -= 2; Snd.fx('bad'); vib(30); } st(); mk(); }
+  function reset() { clearInterval(clock); score = 0; streak = 0; tleft = 30; over = false; last = Date.now(); info.textContent = 'Tap the COLOUR of the text, not the word!'; mk(); st(); clock = setInterval(function () { var n = Date.now(); tleft -= (n - last) / 1000; last = n; setBar(tleft / 30); if (tleft <= 0) end(); }, 100); }
+  function pick(i) { if (over) return; if (i === ink) { score++; streak++; Snd.fx('pop'); if (streak % 5 === 0) { tleft = Math.min(30, tleft + 1.5); Snd.fx('chime'); info.textContent = '🔥 ' + streak + ' streak! +1.5s'; } } else { streak = 0; tleft -= 2; Snd.fx('bad'); vib(30); } st(); mk(); }
   function end() { over = true; clearInterval(clock); setBar(0); var b = setBest('stroop', score); lbAdd('stroop', score); Snd.fx(score ? 'win' : 'lose'); info.textContent = 'Time! Score ' + score + ' · Best ' + b; word.textContent = '⏱'; st(); }
   reset(); return function () { clearInterval(clock); };
 }
