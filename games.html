@@ -3658,18 +3658,22 @@ function floodIt(stage, ui) {
   var getLvl = ui.level('flood', ['Small', 'Normal', 'Big'], 1, function () { reset(); }, 'Size');
   var info = h('div', 'rpsout', ''), board = h('div', 'pz-flood'), pal = h('div', 'pz-pal'); stage.appendChild(info); stage.appendChild(board); stage.appendChild(pal);
   pzTools(stage, 'Pick a colour to flood from the top-left corner. Fill the whole board with one colour before you run out of moves.', function () { reset(); });
-  var n, max, g, moves, done, cells = [];
+  var n, max, g, moves, done, cells = [], hist = [], ft = h('div', 'sdt');
+  ft.appendChild(button('↶ Undo', function () { if (done || !hist.length) return; g = hist.pop(); moves--; Snd.fx('tick'); draw(); st(); }, 'btn small'));
+  ft.appendChild(button('💡 Hint', function () { hint(); }, 'btn small')); stage.appendChild(ft);
+  function fillCount(c) { var h2 = g.slice(), seen = {}, st2 = [0], cnt = 0; seen[0] = 1; var from = g[0]; while (st2.length) { var x = st2.pop(); h2[x] = c; var r = (x / n) | 0, cc = x % n, nb = []; if (r > 0) nb.push(x - n); if (r < n - 1) nb.push(x + n); if (cc > 0) nb.push(x - 1); if (cc < n - 1) nb.push(x + 1); nb.forEach(function (y) { if (!seen[y] && (g[y] === from || g[y] === c)) { seen[y] = 1; st2.push(y); } }); } for (var k in seen) cnt++; return cnt; }
+  function hint() { if (done) return; var bc = -1, bv = -1; for (var c = 0; c < 6; c++) { if (c === g[0]) continue; var v = fillCount(c); if (v > bv) { bv = v; bc = c; } } if (bc < 0) return; var bs = pal.children[bc]; bs.style.outline = '4px solid #fff'; bs.style.transform = 'scale(1.2)'; setTimeout(function () { bs.style.outline = ''; bs.style.transform = ''; }, 1600); info.textContent = '💡 This colour grabs the most cells'; }
   PZC.forEach(function (c, i) { var b = h('button', 'pz-c'); b.type = 'button'; b.style.background = c; b.addEventListener('click', function () { pick(i); }); pal.appendChild(b); });
   function reset() {
     n = CF[getLvl()][0]; max = CF[getLvl()][1]; g = []; for (var i = 0; i < n * n; i++) g.push(rnd(6));
-    moves = 0; done = false; info.textContent = ''; board.innerHTML = ''; cells = []; board.style.gridTemplateColumns = 'repeat(' + n + ',1fr)';
+    moves = 0; done = false; hist = []; info.textContent = ''; board.innerHTML = ''; cells = []; board.style.gridTemplateColumns = 'repeat(' + n + ',1fr)';
     for (i = 0; i < n * n; i++) { var d = h('div', 'pz-fc'); cells.push(d); board.appendChild(d); }
     draw(); st();
   }
   function st() { ui.score('Moves ' + moves + ' / ' + max); }
   function draw() { g.forEach(function (v, i) { cells[i].style.background = PZC[v]; }); }
   function pick(c) {
-    if (done || g[0] === c) return; var from = g[0], seen = {}, st2 = [0]; seen[0] = 1;
+    if (done || g[0] === c) return; hist.push(g.slice()); var from = g[0], seen = {}, st2 = [0]; seen[0] = 1;
     while (st2.length) { var x = st2.pop(); g[x] = c; var r = (x / n) | 0, cc = x % n, nb = []; if (r > 0) nb.push(x - n); if (r < n - 1) nb.push(x + n); if (cc > 0) nb.push(x - 1); if (cc < n - 1) nb.push(x + 1); nb.forEach(function (y) { if (!seen[y] && g[y] === from) { seen[y] = 1; st2.push(y); } }); }
     moves++; Snd.fx('pop'); vib(8); draw(); st();
     if (g.every(function (v) { return v === g[0]; })) { done = true; var best = setBest('flood_' + getLvl(), moves, true); lbAdd('flood_' + getLvl(), moves, true); Snd.fx('win'); confetti(); info.textContent = '🎉 Flooded in ' + moves + ' moves! Best ' + best; }
@@ -3924,7 +3928,9 @@ function reversi(stage, ui) {
   var info = h('div', 'rpsout', ''), grid = h('div', 'pz-rev'); stage.appendChild(info); stage.appendChild(grid);
   pzTools(stage, 'Black moves first (you). Place a disc so it traps a line of opponent discs between two of yours — they flip. Most discs at the end wins. Corners are powerful!', function () { reset(); });
   var DR = [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]], WT4 = [[100, -20, 10, 5], [-20, -50, -2, -2], [10, -2, -1, -1], [5, -2, -1, -1]];
-  var B, turn, over, timers = [], alive = true, last = -1;
+  var B, turn, over, timers = [], alive = true, last = -1, snap = null, rt = h('div', 'sdt');
+  rt.appendChild(button('↶ Undo', function () { if (over || !snap || ML.mode() !== 0 || turn !== 1) return; timers.forEach(clearTimeout); B = snap.B.slice(); last = snap.last; snap = null; turn = 1; Snd.fx('tick'); draw(); status(); }, 'btn small'));
+  rt.appendChild(button('💡 Hint', function () { if (over || (turn !== 1 && ML.mode() === 0)) return; var ms = moves(B, turn); if (!ms.length) return; var bm = ms[0], bv = -1e9; ms.forEach(function (m) { var v = wt(m.i) * 2 + m.f.length; if (v > bv) { bv = v; bm = m; } }); var bt = grid.children[bm.i]; if (bt) { bt.style.outline = '3px solid #ffd23f'; bt.style.boxShadow = '0 0 14px #ffd23f'; } info.textContent = '💡 A strong move is highlighted'; }, 'btn small')); stage.appendChild(rt);
   function wt(i) { var r = (i / 8) | 0, c = i % 8; return WT4[Math.min(r, 7 - r)][Math.min(c, 7 - c)]; }
   function later(fn, ms) { var t = setTimeout(function () { if (alive) fn(); }, ms); timers.push(t); }
   function flips(b, i, p) {
@@ -3961,7 +3967,7 @@ function reversi(stage, ui) {
     if (over || (turn === 2 && ML.mode() === 0)) return; var m = moves(B, turn).filter(function (x) { return x.i === i; })[0]; if (!m) { Snd.fx('bad'); return; }
     do1(m);
   }
-  function do1(m) { B = play(B, m, turn); last = m.i; Snd.fx('move'); vib(8); next(); }
+  function do1(m) { if (turn === 1) snap = { B: B.slice(), last: last }; B = play(B, m, turn); last = m.i; Snd.fx('move'); vib(8); next(); }
   function next() {
     var p = 3 - turn; draw();
     if (moves(B, p).length) turn = p; else if (!moves(B, turn).length) return end(); else info.textContent = (p === 1 ? 'Black' : 'White') + ' has no move — passes';
@@ -3980,9 +3986,10 @@ function gomoku(stage, ui) {
   var N = 15, S = 450, cv = h('canvas', 'gcanvas'), c = cv.getContext('2d'), dpr = Math.min(window.devicePixelRatio || 1, 3), info = h('div', 'rpsout', '');
   cv.width = S * dpr; cv.height = S * dpr; cv.style.aspectRatio = '1 / 1'; stage.appendChild(info); stage.appendChild(cv);
   pzTools(stage, 'Take turns placing stones. Get five in a row — across, down or diagonally — to win. You play black and go first.', function () { reset(); });
-  var B, turn, over, last, timers = [], alive = true, U = S / (N + 1);
+  var B, turn, over, last, timers = [], alive = true, U = S / (N + 1), mv = [];
+  stage.appendChild((function () { var d = h('div', 'sdt'); d.appendChild(button('↶ Undo', function () { if (over || !mv.length || (ML.mode() === 0 && turn !== 1)) return; var k = ML.mode() === 0 ? 2 : 1; while (k-- && mv.length) { var q = mv.pop(); B[q] = 0; turn = ML.mode() === 0 ? 1 : 3 - turn; } last = mv.length ? mv[mv.length - 1] : -1; timers.forEach(clearTimeout); Snd.fx('tick'); draw(); status(); }, 'btn small')); return d; })());
   function later(fn, ms) { var t = setTimeout(function () { if (alive) fn(); }, ms); timers.push(t); }
-  function reset() { timers.forEach(clearTimeout); timers = []; B = []; for (var i = 0; i < N * N; i++) B.push(0); turn = 1; over = false; last = -1; draw(); status(); }
+  function reset() { timers.forEach(clearTimeout); timers = []; B = []; for (var i = 0; i < N * N; i++) B.push(0); turn = 1; over = false; last = -1; mv = []; draw(); status(); }
   function status() { if (over) return; var two = ML.mode() === 1; info.textContent = turn === 1 ? (two ? 'Black’s turn' : 'Your turn') : (two ? 'White’s turn' : 'Computer is thinking…'); ui.score('Wins: ' + wins('gomoku')); }
   function draw() {
     c.setTransform(dpr, 0, 0, dpr, 0, 0); var g = c.createLinearGradient(0, 0, S, S); g.addColorStop(0, '#e6b66b'); g.addColorStop(1, '#c98f45'); c.fillStyle = g; c.fillRect(0, 0, S, S);
@@ -4013,7 +4020,7 @@ function gomoku(stage, ui) {
     cand.sort(function (a, b) { return b.s - a.s; }); if (L === 0 && Math.random() < .35) return cand[Math.min(cand.length - 1, 1 + rnd(4))].i; return cand[0].i;
   }
   function place(i) {
-    B[i] = turn; last = i; Snd.fx('land'); vib(8); draw();
+    B[i] = turn; last = i; mv.push(i); Snd.fx('land'); vib(8); draw();
     if (won(i, turn)) { over = true; var two = ML.mode() === 1; info.textContent = turn === 1 ? (two ? '🏆 Black wins!' : '🎉 You win!') : (two ? '🏆 White wins!' : 'Computer wins.'); if (turn === 1 || two) { Snd.fx('win'); confetti(); if (!two) bump('gomoku'); } else Snd.fx('lose'); ui.score('Wins: ' + wins('gomoku')); return; }
     if (B.every(Boolean)) { over = true; info.textContent = 'Draw!'; return; }
     turn = 3 - turn; status(); if (turn === 2 && ML.mode() === 0) later(function () { place(aiMove()); }, 500);
@@ -4136,12 +4143,13 @@ function battleship(stage, ui) {
   var info = h('div', 'rpsout', ''), lbl1 = h('div', 'pz-lbl2', 'Enemy waters — tap to fire'), g1 = h('div', 'pz-bs'), lbl2 = h('div', 'pz-lbl2', 'Your fleet'), g2 = h('div', 'pz-bs small');
   stage.appendChild(info); stage.appendChild(lbl1); stage.appendChild(g1); stage.appendChild(lbl2); stage.appendChild(g2);
   var tl = pzTools(stage, 'Sink all 5 enemy ships before they sink yours. Tap a square in the enemy waters to fire. Hits let you see the ship; sink all of a ship’s squares to destroy it.', function () { reset(); });
-  var SZ = [5, 4, 3, 3, 2], mine, theirs, myShots, aiShots, turn, over, aiHits, timers = [], alive = true;
+  var SZ = [5, 4, 3, 3, 2], mine, theirs, myShots, aiShots, turn, over, aiHits, timers = [], alive = true, radar = 2, scanning = false;
+  var rbtn = button('📡 Radar (2)', function () { if (over || turn !== 0 || radar <= 0) return; scanning = !scanning; rbtn.style.outline = scanning ? '3px solid #35e07a' : ''; info.textContent = scanning ? '📡 Tap a square: scans the 3×3 area around it (free action)' : 'Your move — fire!'; }, 'btn small'), rr = h('div', 'sdt'); rr.appendChild(rbtn); stage.insertBefore(rr, lbl1);
   function later(fn, ms) { var t = setTimeout(function () { if (alive) fn(); }, ms); timers.push(t); }
   function place() { var b = [], ships = [], i; for (i = 0; i < 100; i++) b.push(0);
     SZ.forEach(function (n, id) { for (var t = 0; t < 500; t++) { var hz = rnd(2), r = rnd(hz ? 10 : 11 - n), c = rnd(hz ? 11 - n : 10), cells = [], ok = true; for (var k = 0; k < n; k++) { var x = hz ? r * 10 + c + k : (r + k) * 10 + c; if (b[x]) { ok = false; break; } cells.push(x); } if (ok) { cells.forEach(function (x) { b[x] = id + 1; }); ships.push(cells); break; } } });
     return { b: b, ships: ships }; }
-  function reset() { timers.forEach(clearTimeout); timers = []; mine = place(); theirs = place(); myShots = {}; aiShots = {}; aiHits = []; turn = 0; over = false; draw(); info.textContent = 'Your move — fire!'; stat(); }
+  function reset() { timers.forEach(clearTimeout); timers = []; radar = 2; scanning = false; rbtn.textContent = '📡 Radar (2)'; rbtn.style.outline = ''; mine = place(); theirs = place(); myShots = {}; aiShots = {}; aiHits = []; turn = 0; over = false; draw(); info.textContent = 'Your move — fire!'; stat(); }
   function sunk(f, shots) { return f.ships.filter(function (s) { return s.every(function (x) { return shots[x]; }); }).length; }
   function stat() { ui.score('Enemy ships sunk ' + sunk(theirs, myShots) + '/5  ·  Yours lost ' + sunk(mine, aiShots) + '/5  ·  Wins ' + wins('bship')); }
   function draw() {
@@ -4154,7 +4162,9 @@ function battleship(stage, ui) {
     }
   }
   function fire(i) {
-    if (over || turn !== 0 || myShots[i]) return; myShots[i] = 1; var hit = !!theirs.b[i], ship = hit ? theirs.ships.filter(function (s) { return s.indexOf(i) >= 0; })[0] : null, sk = ship && ship.every(function (x) { return myShots[x]; });
+    if (over || turn !== 0) return;
+    if (scanning) { var r0 = (i / 10) | 0, c0 = i % 10, cnt = 0; for (var dr = -1; dr <= 1; dr++) for (var dc = -1; dc <= 1; dc++) { var rr2 = r0 + dr, cc2 = c0 + dc; if (rr2 >= 0 && rr2 < 10 && cc2 >= 0 && cc2 < 10 && theirs.b[rr2 * 10 + cc2] && !myShots[rr2 * 10 + cc2]) cnt++; } radar--; scanning = false; rbtn.style.outline = ''; rbtn.textContent = '📡 Radar (' + radar + ')'; Snd.fx('chime'); info.textContent = '📡 Radar: ' + cnt + ' ship square' + (cnt === 1 ? '' : 's') + ' in that 3×3 area'; return; }
+    if (myShots[i]) return; myShots[i] = 1; var hit = !!theirs.b[i], ship = hit ? theirs.ships.filter(function (s) { return s.indexOf(i) >= 0; })[0] : null, sk = ship && ship.every(function (x) { return myShots[x]; });
     Snd.fx(hit ? 'capture' : 'tick'); vib(hit ? 25 : 8); draw(); stat();
     if (sunk(theirs, myShots) === 5) { over = true; bump('bship'); Snd.fx('win'); confetti(); info.textContent = '🎉 You sank the whole enemy fleet!'; stat(); return; }
     info.textContent = sk ? '💥 You sank a ship!' : hit ? '💥 Hit! The enemy fires…' : 'Miss. The enemy fires…'; turn = 1; later(aiFire, 800);
@@ -4176,12 +4186,13 @@ function battleship(stage, ui) {
 /* ---- Dots & Boxes ---- */
 function dotsBoxes(stage, ui) {
   var ML = modeLvl(ui, 'dots', function () { reset(); }, false);
+  var getN = ui.level('dots_n', ['4×4', '5×5', '6×6'], 1, function () { reset(); }, 'Board');
   var N = 5, S = 420, cv = h('canvas', 'gcanvas'), c = cv.getContext('2d'), dpr = Math.min(window.devicePixelRatio || 1, 3), info = h('div', 'rpsout', '');
   cv.width = S * dpr; cv.height = S * dpr; cv.style.aspectRatio = '1 / 1'; stage.appendChild(info); stage.appendChild(cv);
   pzTools(stage, 'Tap between two dots to draw a line. Close the fourth side of a box to claim it and play again. Most boxes wins.', function () { reset(); });
-  var M = 40, U = (S - 2 * M) / N, H, V, own, turn, over, timers = [], alive = true, COL = ['#ff4d6d', '#35a7ff'];
+  var M = 40, U = (S - 2 * M) / 5, H, V, own, turn, over, timers = [], alive = true, COL = ['#ff4d6d', '#35a7ff'];
   function later(fn, ms) { var t = setTimeout(function () { if (alive) fn(); }, ms); timers.push(t); }
-  function reset() { timers.forEach(clearTimeout); timers = []; H = []; V = []; own = []; var i; for (i = 0; i < N * (N + 1); i++) { H.push(0); V.push(0); } for (i = 0; i < N * N; i++) own.push(-1); turn = 0; over = false; draw(); status(); }
+  function reset() { timers.forEach(clearTimeout); timers = []; N = 4 + getN(); U = (S - 2 * M) / N; H = []; V = []; own = []; var i; for (i = 0; i < N * (N + 1); i++) { H.push(0); V.push(0); } for (i = 0; i < N * N; i++) own.push(-1); turn = 0; over = false; draw(); status(); }
   function sides(b) { var r = (b / N) | 0, cc = b % N; return (H[r * N + cc] ? 1 : 0) + (H[(r + 1) * N + cc] ? 1 : 0) + (V[r * (N + 1) + cc] ? 1 : 0) + (V[r * (N + 1) + cc + 1] ? 1 : 0); }
   function status() { if (over) return; var two = ML.mode() === 1, a = own.filter(function (x) { return x === 0; }).length, b = own.filter(function (x) { return x === 1; }).length; info.textContent = turn === 0 ? (two ? 'Red’s turn' : 'Your turn') : (two ? 'Blue’s turn' : 'Computer’s turn'); ui.score('🔴 ' + a + '  vs  🔵 ' + b); }
   function draw() {
