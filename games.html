@@ -2859,7 +2859,7 @@ function reaction(stage, ui) {
 /* ---------------------------------------------------------------- Whack */
 function whack(stage, ui) {
   var getLvl = ui.level('whack', ['Easy', 'Normal', 'Hard'], 1, function () { stopGame(); idle(); }, 'Level');
-  var CFG = [{ life: [1000, 650], gap: 520, max: 1, gold: 0, bomb: 0 }, { life: [900, 480], gap: 420, max: 2, gold: .12, bomb: 0 }, { life: [780, 380], gap: 330, max: 3, gold: .1, bomb: .18 }];
+  var CFG = [{ life: [1000, 650], gap: 520, max: 1, gold: 0, bomb: 0, clk: .06 }, { life: [900, 480], gap: 420, max: 2, gold: .12, bomb: 0, clk: .06 }, { life: [780, 380], gap: 330, max: 3, gold: .1, bomb: .18, clk: .05 }], extra = 0, cmb = h('div', ''); cmb.style.cssText = 'text-align:center;font-weight:900;min-height:1.6em;color:#ff9f43;text-shadow:0 1px 3px #0006;font-size:1.1rem';
   var grid = h('div', 'wgrid'), holes = [], score = 0, left = 30, running = false, clock = null, lastSpawn = 0, combo = 0, alive = true, i;
   for (i = 0; i < 9; i++) {
     (function (i) {
@@ -2869,41 +2869,43 @@ function whack(stage, ui) {
       grid.appendChild(hl);
     })(i);
   }
-  stage.appendChild(grid);
+  stage.appendChild(cmb); stage.appendChild(grid);
   var startBtn = button('Start (30s)', function () { start(); }, 'btn primary'); stage.appendChild(startBtn);
-  stage.appendChild(h('p', 'hint', 'Tap the moles. ⭐ is worth 3 points. On Hard, avoid the bombs 💣.'));
+  stage.appendChild(h('p', 'hint', 'Tap the moles. ⭐ is worth 3 points. ⏰ adds 3 seconds. Keep a combo going: from 5 hits in a row each mole is worth +1. On Hard, avoid the bombs 💣.'));
   function label() { var b = store('whack_' + getLvl()); ui.score('Score ' + score + ' · Time ' + left + 's' + (b ? ' · Best ' + b : '')); }
   function idle() { score = 0; left = 30; label(); startBtn.disabled = false; startBtn.textContent = 'Start (30s)'; }
   function hideHole(o, missed) {
     if (o.type === 'mole' && missed) combo = 0;
-    o.type = null; o.el.classList.remove('up', 'gold', 'bomb', 'hit');
+    o.type = null; o.el.classList.remove('up', 'gold', 'bomb', 'hit'); cmbShow();
   }
+  function cmbShow() { cmb.textContent = combo >= 5 ? '🔥 Combo x' + combo + ' (+1 each)' : (combo > 1 ? 'Combo x' + combo : ''); }
   function hit(k, e) {
     var o = holes[k]; if (!running || !o.type) return;
     var rc = grid.getBoundingClientRect(), x = e.clientX - rc.left, y = e.clientY - rc.top;
     if (o.type === 'bomb') { score = Math.max(0, score - 2); combo = 0; Snd.fx('bad'); vib(100); floatText(grid, '-2', x, y, '#ff4d6d'); }
+    else if (o.type === 'clk') { extra += 3; combo++; Snd.fx('levelup'); vib(20); floatText(grid, '+3s', x, y, '#35e07a'); }
     else { var pts = o.type === 'gold' ? 3 : 1; combo++; if (combo >= 5) pts++; score += pts; Snd.fx('pop'); vib(15); floatText(grid, '+' + pts, x, y, o.type === 'gold' ? '#ffd23f' : '#fff'); }
-    o.type = null; o.el.classList.add('hit'); o.until = 0; setTimeout(function () { o.el.classList.remove('up', 'gold', 'bomb', 'hit'); }, 140); label();
+    o.type = null; o.el.classList.add('hit'); o.until = 0; setTimeout(function () { o.el.classList.remove('up', 'gold', 'bomb', 'hit'); }, 140); cmbShow(); label();
   }
   function spawn(now) {
     var c = CFG[getLvl()], free = holes.filter(function (o) { return !o.type; }), active = 9 - free.length;
     if (!free.length || active >= c.max || now - lastSpawn < c.gap * (.7 + Math.random() * .6)) return;
     var o = free[rnd(free.length)], r = Math.random(), prog = 1 - left / 30;
-    o.type = r < c.bomb ? 'bomb' : (r < c.bomb + c.gold ? 'gold' : 'mole');
-    o.m.textContent = o.type === 'bomb' ? '💣' : (o.type === 'gold' ? '⭐' : '🐹');
-    o.el.classList.remove('gold', 'bomb'); if (o.type !== 'mole') o.el.classList.add(o.type);
+    o.type = r < c.bomb ? 'bomb' : (r < c.bomb + c.gold ? 'gold' : (r < c.bomb + c.gold + c.clk ? 'clk' : 'mole'));
+    o.m.textContent = o.type === 'bomb' ? '💣' : (o.type === 'gold' ? '⭐' : (o.type === 'clk' ? '⏰' : '🐹'));
+    o.el.classList.remove('gold', 'bomb'); if (o.type === 'gold' || o.type === 'bomb') o.el.classList.add(o.type);
     o.el.classList.add('up'); o.until = now + c.life[0] - (c.life[0] - c.life[1]) * prog; lastSpawn = now;
   }
   function start() {
-    stopGame(); score = 0; left = 30; combo = 0; running = true; startBtn.disabled = true; startBtn.textContent = 'Go!'; label(); Snd.fx('go');
+    stopGame(); score = 0; left = 30; combo = 0; extra = 0; cmbShow(); running = true; startBtn.disabled = true; startBtn.textContent = 'Go!'; label(); Snd.fx('go');
     var t0 = performance.now(), cnt = 0;
     clock = setInterval(function () {
       if (!alive) return; var now = performance.now();
       holes.forEach(function (o) { if (o.type && now > o.until) hideHole(o, true); });
       spawn(now); cnt++;
-      var nl = Math.max(0, 30 - Math.floor((now - t0) / 1000));
+      var nl = Math.max(0, 30 + extra - Math.floor((now - t0) / 1000));
       if (nl !== left) { left = nl; label(); }
-      if (now - t0 >= 30000) finish();
+      if (now - t0 >= (30 + extra) * 1000) finish();
     }, 60);
   }
   function stopGame() { running = false; clearInterval(clock); clock = null; holes.forEach(function (o) { hideHole(o, false); }); }
@@ -4403,7 +4405,8 @@ function tapSpeed(stage, ui) {
     e.preventDefault(); if (over) return; if (!t0) { t0 = Date.now(); clock = setInterval(function () { var left = dur - (Date.now() - t0) / 1000; if (left <= 0) end(); else info.textContent = left.toFixed(1) + ' s left'; }, 80); }
     n++; pad.textContent = n; Snd.fx('tap'); vib(5); st(); pad.classList.add('p'); setTimeout(function () { pad.classList.remove('p'); }, 60);
   });
-  function end() { over = true; clearInterval(clock); var b = setBest('tap_' + getLvl(), n); lbAdd('tap_' + getLvl(), n); Snd.fx('win'); info.textContent = 'Time! ' + n + ' taps = ' + (n / dur).toFixed(1) + ' per second · Best ' + b; st(); }
+  function rank(c) { return c >= 10 ? '⚡ Lightning' : c >= 8 ? '🔥 Pro' : c >= 6 ? '💪 Fast' : c >= 4 ? '🙂 Average' : '🐢 Warm up'; }
+  function end() { over = true; clearInterval(clock); var b = setBest('tap_' + getLvl(), n); lbAdd('tap_' + getLvl(), n); Snd.fx('win'); info.textContent = 'Time! ' + n + ' taps = ' + (n / dur).toFixed(1) + ' per second · ' + rank(n / dur) + ' · Best ' + b; st(); }
   reset(); return function () { clearInterval(clock); };
 }
 
@@ -11895,6 +11898,18 @@ function openGame(g) {
   var hints = [].slice.call(stage.querySelectorAll('.hint')).map(function (x) { return x.textContent; }); ghow.textContent = hints.join(' ') || 'Have fun!'; gear.style.display = '';
   Snd.music.play(MOOD[g.name] || (CATS[g.name] === 'Arcade' ? 'drive' : null));
   window.scrollTo(0, 0);
+  try { if (!store('seen_' + g.name) && ghow.textContent && ghow.textContent !== 'Have fun!') showHow(g); } catch (e) { }
+}
+function showHow(g) {
+  var ml = document.documentElement.lang === 'ml', ov = h('div', ''); ov.style.cssText = 'position:fixed;inset:0;z-index:290;background:rgba(5,8,25,.78);display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(3px)';
+  var bx = h('div', ''); bx.style.cssText = 'background:var(--card);color:var(--text);border:1px solid rgba(0,234,255,.45);border-radius:20px;padding:20px;max-width:340px;width:100%;text-align:center;box-shadow:0 12px 40px #000a';
+  var ic = h('div', '', g.icon); ic.style.cssText = 'font-size:2.6rem'; var t = h('div', '', g.name); t.style.cssText = 'font-size:1.25rem;font-weight:800;margin:4px 0 8px';
+  var lb = h('div', '', ml ? 'എങ്ങനെ കളിക്കാം' : 'How to play'); lb.style.cssText = 'font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;opacity:.65';
+  var p = h('div', '', ghow.textContent); p.style.cssText = 'font-size:.95rem;line-height:1.5;margin:8px 0 14px;text-align:left';
+  var iv = null, ok = button(ml ? 'മനസ്സിലായി, കളിക്കാം ▶' : "Got it, let's play ▶", function () { put('seen_' + g.name, 1); done(); }, 'btn primary');
+  function done() { clearInterval(iv); if (ov.parentNode) ov.parentNode.removeChild(ov); window.__gPause(false); }
+  bx.appendChild(ic); bx.appendChild(t); bx.appendChild(lb); bx.appendChild(p); bx.appendChild(ok); ov.appendChild(bx); document.body.appendChild(ov); window.__gPause(true);
+  iv = setInterval(function () { if (view.hidden || curG !== g) done(); }, 400);
 }
 function closeGame(keep) {
   if (typeof cleanup === 'function') { try { cleanup(); } catch (e) { } }
