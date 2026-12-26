@@ -153,7 +153,7 @@ h1 span{color:var(--cyan);text-shadow:0 0 24px #00eaff55}
 @keyframes mt{50%{transform:rotateY(180deg) scale(1.12)}}
 
 /* reaction */
-.rbox{width:min(92vw,400px);height:280px;border-radius:22px;border:2px solid #00eaff55;font-size:1.5rem;font-weight:800;color:var(--text);cursor:pointer;touch-action:manipulation;padding:16px;transition:background .1s}
+.rbox{width:min(92vw,400px);height:280px;border-radius:22px;border:2px solid #00eaff55;font-size:1.5rem;font-weight:800;color:#eaf2ff;cursor:pointer;touch-action:manipulation;padding:16px;transition:background .1s}
 .rbox.idle{background:linear-gradient(160deg,#10214a,#0b1226)}.rbox.wait{background:linear-gradient(160deg,#7a1630,#4a0d1c);border-color:#ff4d6d}.rbox.go{background:linear-gradient(160deg,#10a850,#0a6a3a);border-color:#35e07a;box-shadow:0 0 50px #35e07a77}
 .dots{display:flex;gap:8px}.dots i{width:14px;height:14px;border-radius:50%;background:#1c2a4e}.dots i.on{background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
 
@@ -2781,7 +2781,7 @@ function g2048(stage, ui) {
 
 /* --------------------------------------------------------------- Memory */
 function memory(stage, ui) {
-  var ICONS = ['🚀', '🎮', '⚡', '🔥', '💎', '🌙', '🎧', '🧠', '🦄', '🍕', '🏆', '👾'];
+  var THEMES = [['🚀', '🎮', '⚡', '🔥', '💎', '🌙', '🎧', '🧠', '🦄', '🍕', '🏆', '👾'], ['🐶', '🐱', '🦊', '🐼', '🐸', '🦁', '🐯', '🐵', '🐧', '🦉', '🐘', '🐙'], ['🍎', '🍌', '🍇', '🍓', '🍉', '🍕', '🍔', '🍩', '🍪', '🥭', '🍦', '🌮']], getTh = ui.level('memory_t', ['Tech', 'Animals', 'Food'], 0, function () { reset(); }, 'Theme');
   var LV = [{ cols: 3, pairs: 6 }, { cols: 4, pairs: 8 }, { cols: 4, pairs: 12 }];
   var getLvl = ui.level('memory', ['Easy', 'Normal', 'Hard'], 1, function () { reset(); }, 'Level');
   var grid = h('div', 'mgrid'); stage.appendChild(grid);
@@ -2791,7 +2791,7 @@ function memory(stage, ui) {
   function label(extra) { var b = store('memory_' + getLvl()); ui.score((extra || '') + 'Moves ' + moves + ' · Time ' + secs + 's' + (b ? ' · Best ' + b + ' moves' : '')); }
   function reset() {
     timers.forEach(clearTimeout); timers = []; clearInterval(clock); clock = null; ovs.forEach(function (o) { if (o.parentNode) o.parentNode.removeChild(o); }); ovs = [];
-    var lv = LV[getLvl()], pool = ICONS.slice(0, lv.pairs); deck = pool.concat(pool);
+    var lv = LV[getLvl()], pool = THEMES[getTh()].slice(0, lv.pairs); deck = pool.concat(pool);
     for (var i = deck.length - 1; i > 0; i--) { var j = rnd(i + 1), t = deck[i]; deck[i] = deck[j]; deck[j] = t; }
     open = []; moves = 0; matched = 0; lock = false; secs = 0; t0 = 0;
     grid.innerHTML = ''; grid.style.gridTemplateColumns = 'repeat(' + lv.cols + ',1fr)';
@@ -2817,7 +2817,7 @@ function memory(stage, ui) {
   function win() {
     clearInterval(clock); clock = null; secs = Math.round((Date.now() - t0) / 1000);
     var best = setBest('memory_' + getLvl(), moves, true); lbAdd('memory_' + getLvl(), moves, true);
-    Snd.fx('win'); confetti(); label('You won! 🎉 '); ui.score('You won in ' + moves + ' moves, ' + secs + 's · Best ' + best + ' moves'); later(function () { ovs.push(winCard('You win!', moves + ' moves · ' + secs + 's · Best ' + best, '#35e07a', '🧠', function () { reset(); })); }, 700);
+    Snd.fx('win'); confetti(); label('You won! 🎉 '); ui.score('You won in ' + moves + ' moves, ' + secs + 's · Best ' + best + ' moves'); later(function () { ovs.push(winCard('You win! ' + (moves <= LV[getLvl()].pairs * 1.4 ? '⭐⭐⭐' : moves <= LV[getLvl()].pairs * 2 ? '⭐⭐' : '⭐'), moves + ' moves · ' + secs + 's · Best ' + best, '#35e07a', '🧠', function () { reset(); })); }, 700);
   }
   reset();
   return function () { alive = false; timers.forEach(clearTimeout); clearInterval(clock); ovs.forEach(function (o) { if (o.parentNode) o.parentNode.removeChild(o); }); };
@@ -2825,25 +2825,28 @@ function memory(stage, ui) {
 
 /* ------------------------------------------------------------- Reaction */
 function reaction(stage, ui) {
+  var getTr = ui.level('reaction_m', ['Normal', 'Tricky'], 0, function () { state = 'idle'; clearTimeout(timer); set('idle', 'Tap to start'); }, 'Mode'), chart = h('div', ''); chart.style.cssText = 'display:flex;gap:8px;align-items:flex-end;justify-content:center;height:70px;margin:8px 0';
   var box = h('button', 'rbox idle', 'Tap to start'); box.type = 'button'; stage.appendChild(box);
   var dots = h('div', 'dots'), res = h('div', 'rpsout', ''); for (var i = 0; i < 5; i++) dots.appendChild(h('i'));
-  stage.appendChild(dots); stage.appendChild(res);
-  stage.appendChild(h('p', 'hint', '5 rounds. Wait for green, then tap as fast as you can. Tapping early costs the round.'));
+  stage.appendChild(dots); stage.appendChild(chart); stage.appendChild(res);
+  stage.appendChild(h('p', 'hint', '5 rounds. Wait for green, then tap as fast as you can. Tapping early costs the round. In Tricky mode a fake orange flash may appear first: do not tap it!'));
   var state = 'idle', t0 = 0, timer = null, times = [];
   function label() { var b = store('reaction'); ui.score(b ? 'Best single: ' + b + ' ms' : 'No score yet'); }
   function set(c, t) { box.className = 'rbox ' + c; box.textContent = t; }
+  function drawChart() { chart.innerHTML = ''; var mx = Math.max.apply(null, times.concat([400])); times.forEach(function (t) { var c = h('div', ''); c.style.cssText = 'width:34px;border-radius:6px 6px 0 0;text-align:center;font:700 .65rem system-ui;color:#fff;padding-top:2px;height:' + Math.max(14, t / mx * 66) + 'px;background:' + (t < 250 ? '#35e07a' : t < 350 ? '#ffd23f' : '#ff6b6b'); c.textContent = t; chart.appendChild(c); }); }
   function drawDots() { [].slice.call(dots.children).forEach(function (d, k) { d.classList.toggle('on', k < times.length); }); }
   function rate(avg) { return avg < 200 ? 'Lightning fast ⚡' : avg < 260 ? 'Very quick 🔥' : avg < 330 ? 'Good 👍' : avg < 450 ? 'Average' : 'Keep practising!'; }
   function startRound() {
-    state = 'wait'; set('wait', 'Wait for green…');
-    timer = setTimeout(function () { state = 'go'; t0 = performance.now(); set('go', 'TAP NOW!'); Snd.fx('go'); }, 1200 + rnd(2800));
+    state = 'wait'; set('wait', 'Wait for green…'); var go = function () { state = 'go'; t0 = performance.now(); set('go', 'TAP NOW!'); Snd.fx('go'); };
+    if (getTr() === 1 && Math.random() < .5) { timer = setTimeout(function () { set('decoy', 'Wait…'); box.style.background = '#ff9f43'; timer = setTimeout(function () { box.style.background = ''; set('wait', 'Wait for green…'); timer = setTimeout(go, 700 + rnd(1500)); }, 450); }, 900 + rnd(1200)); }
+    else timer = setTimeout(go, 1200 + rnd(2800));
   }
   box.addEventListener('click', function () {
-    if (state === 'idle' || state === 'done') { times = []; drawDots(); res.textContent = ''; startRound(); Snd.fx('tap'); }
-    else if (state === 'wait') { clearTimeout(timer); state = 'early'; set('idle', 'Too soon! Tap to retry this round'); Snd.fx('bad'); }
+    if (state === 'idle' || state === 'done') { times = []; drawDots(); chart.innerHTML = ''; res.textContent = ''; startRound(); Snd.fx('tap'); }
+    else if (state === 'wait' || box.classList.contains('decoy')) { clearTimeout(timer); box.style.background = ''; state = 'early'; set('idle', 'Too soon! Tap to retry this round'); Snd.fx('bad'); }
     else if (state === 'early') { startRound(); Snd.fx('tap'); }
     else if (state === 'go') {
-      var ms = Math.round(performance.now() - t0); times.push(ms); drawDots(); setBest('reaction', ms, true); Snd.fx('pop');
+      var ms = Math.round(performance.now() - t0); times.push(ms); drawDots(); drawChart(); setBest('reaction', ms, true); Snd.fx('pop');
       if (times.length < 5) { state = 'between'; set('idle', ms + ' ms — tap for the next round'); res.textContent = 'Round ' + times.length + ' of 5'; }
       else {
         var avg = Math.round(times.reduce(function (a, b) { return a + b; }, 0) / 5); state = 'done';
@@ -4198,11 +4201,11 @@ function dotsBoxes(stage, ui) {
 
 /* ---- Pig ---- */
 function pig(stage, ui) {
-  var ML = modeLvl(ui, 'pig', function () { reset(); });
+  var ML = modeLvl(ui, 'pig', function () { reset(); }), getTg = ui.level('pig_t', ['50', '100', '150'], 1, function () { reset(); }, 'First to'), TG = function () { return [50, 100, 150][getTg()]; };
   var info = h('div', 'rpsout', ''), board = h('div', 'pz-pig'), face = h('div', 'pz-face', '🎲'), acts = h('div', 'sdt');
   stage.appendChild(info); stage.appendChild(board); stage.appendChild(face); stage.appendChild(acts);
   var rb = button('🎲 Roll', function () { roll(); }, 'btn small'), hb = button('✋ Hold', function () { hold(); }, 'btn small'); acts.appendChild(rb); acts.appendChild(hb); acts.appendChild(button('New game', function () { reset(); }, 'btn small'));
-  stage.appendChild(h('p', 'hint', 'Roll as many times as you like to build up your turn total. Roll a 1 and you lose it all and your turn ends. Hold to bank it. First to 100 wins.'));
+  stage.appendChild(h('p', 'hint', 'Roll as many times as you like to build up your turn total. Roll a 1 and you lose it all and your turn ends. Hold to bank it. First to reach the target (50 / 100 / 150, your choice) wins.'));
   var tot, turn, run, over, timers = [], alive = true, busy;
   function later(fn, ms) { var t = setTimeout(function () { if (alive) fn(); }, ms); timers.push(t); }
   var FACES = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
@@ -4219,23 +4222,23 @@ function pig(stage, ui) {
   }
   function res(v) {
     if (v === 1) { run = 0; Snd.fx('bad'); vib(40); info.textContent = '💥 Rolled a 1! Turn over.'; turn = 1 - turn; draw(); info.textContent = '💥 Rolled a 1! ' + names()[turn] + ' is up.'; if (turn === 1 && ML.mode() === 0) later(aiTurn, 900); return; }
-    run += v; Snd.fx('tick'); draw(); if (tot[turn] + run >= 100) hold(); else if (turn === 1 && ML.mode() === 0) later(aiTurn, 700);
+    run += v; Snd.fx('tick'); draw(); if (tot[turn] + run >= TG()) hold(); else if (turn === 1 && ML.mode() === 0) later(aiTurn, 700);
   }
   function hold() {
     if (over || busy) return; tot[turn] += run; run = 0; Snd.fx('coin');
-    if (tot[turn] >= 100) { over = true; var two = ML.mode() === 1, me = turn === 0; info.textContent = me ? (two ? '🏆 Player 1 wins!' : '🎉 You win!') : (two ? '🏆 Player 2 wins!' : 'Computer wins.'); if (me || two) { confetti(); Snd.fx('win'); if (!two && me) bump('pig'); } else Snd.fx('lose'); draw(); return; }
+    if (tot[turn] >= TG()) { over = true; var two = ML.mode() === 1, me = turn === 0; info.textContent = me ? (two ? '🏆 Player 1 wins!' : '🎉 You win!') : (two ? '🏆 Player 2 wins!' : 'Computer wins.'); if (me || two) { confetti(); Snd.fx('win'); if (!two && me) bump('pig'); } else Snd.fx('lose'); draw(); return; }
     turn = 1 - turn; draw(); if (turn === 1 && ML.mode() === 0) later(aiTurn, 800);
   }
-  function aiTurn() { if (over || busy) return; var lim = [14, 20, 26][ML.lvl()]; if (run >= lim || tot[1] + run >= 100 || (tot[0] > 80 && run >= 10 && ML.lvl() === 2 && false)) hold(); else roll(); }
+  function aiTurn() { if (over || busy) return; var lim = [14, 20, 26][ML.lvl()]; if (tot[0] + 0 >= TG() - 15 && tot[1] < tot[0]) lim = 99; if (run >= lim || tot[1] + run >= TG() || (tot[0] > 80 && run >= 10 && ML.lvl() === 2 && false)) hold(); else roll(); }
   reset(); return function () { alive = false; timers.forEach(clearTimeout); };
 }
 
 /* ---- Nim ---- */
 function nim(stage, ui) {
-  var ML = modeLvl(ui, 'nim', function () { reset(); });
+  var ML = modeLvl(ui, 'nim', function () { reset(); }), getRule = ui.level('nim_r', ['Last stick wins', 'Last stick loses'], 0, function () { reset(); }, 'Rule');
   var info = h('div', 'rpsout', ''), board = h('div', 'pz-nim'), acts = h('div', 'sdt'); stage.appendChild(info); stage.appendChild(board); stage.appendChild(acts);
   var tb = button('Take selected', function () { take(); }, 'btn small'); acts.appendChild(tb); acts.appendChild(button('New game', function () { reset(); }, 'btn small'));
-  stage.appendChild(h('p', 'hint', 'Tap a stick to select it and the sticks to its right in the same row, then press Take. You can only take from one row at a time. Whoever takes the last stick wins.'));
+  stage.appendChild(h('p', 'hint', 'Tap a stick to select it and the sticks to its right in the same row, then press Take. You can only take from one row at a time. Rule option: last stick wins, or last stick LOSES (misère).'));
   var P, turn, sel, over, timers = [], alive = true;
   function later(fn, ms) { var t = setTimeout(function () { if (alive) fn(); }, ms); timers.push(t); }
   function reset() { timers.forEach(clearTimeout); timers = []; P = [3, 5, 7, 9]; turn = 0; sel = null; over = false; draw(); }
@@ -4247,12 +4250,12 @@ function nim(stage, ui) {
   function pick(r, k) { if (over || (turn === 1 && ML.mode() === 0)) return; sel = { r: r, k: k }; Snd.fx('tick'); draw(); }
   function take() {
     if (!sel || over) return; var cnt = P[sel.r] - sel.k; P[sel.r] = sel.k; sel = null; Snd.fx('move'); vib(10);
-    if (P.every(function (x) { return !x; })) { over = true; var two = ML.mode() === 1, me = turn === 0; info.textContent = me ? (two ? '🏆 Player 1 wins!' : '🎉 You win!') : (two ? '🏆 Player 2 wins!' : 'Computer wins.'); if (me || two) { confetti(); Snd.fx('win'); if (!two) bump('nim'); } else Snd.fx('lose'); draw(); return; }
+    if (P.every(function (x) { return !x; })) { over = true; var two = ML.mode() === 1, me = getRule() === 1 ? turn !== 0 : turn === 0; if (getRule() === 1 && two) me = turn === 1; info.textContent = me ? (two ? '🏆 Player 1 wins!' : '🎉 You win!') : (two ? '🏆 Player 2 wins!' : 'Computer wins.'); if (me || two) { confetti(); Snd.fx('win'); if (!two) bump('nim'); } else Snd.fx('lose'); draw(); return; }
     turn = 1 - turn; draw(); if (turn === 1 && ML.mode() === 0) later(ai, 800);
   }
   function ai() {
     var L = ML.lvl(), x = P.reduce(function (a, b) { return a ^ b; }, 0), r, mv = null;
-    if (L > 0 && (L === 2 || Math.random() < .7) && x) { for (r = 0; r < P.length; r++) { var t = P[r] ^ x; if (t < P[r]) { mv = { r: r, k: t }; break; } } }
+    if (getRule() === 1) { var big = P.filter(function (n) { return n > 1; }).length; if (big <= 1) { var br = P.findIndex(function (n) { return n > 1; }), ones = P.filter(function (n) { return n === 1; }).length; if (br >= 0) { mv = { r: br, k: (ones % 2 === 0) ? 1 : 0 }; } else if (ones) { mv = { r: P.findIndex(function (n) { return n === 1; }), k: 0 }; } } else if (L > 0 && x) { for (r = 0; r < P.length; r++) { var t2 = P[r] ^ x; if (t2 < P[r]) { mv = { r: r, k: t2 }; break; } } } } else if (L > 0 && (L === 2 || Math.random() < .7) && x) { for (r = 0; r < P.length; r++) { var t = P[r] ^ x; if (t < P[r]) { mv = { r: r, k: t }; break; } } }
     if (!mv) { var rows = P.map(function (n, i) { return i; }).filter(function (i) { return P[i] > 0; }); r = rows[rnd(rows.length)]; mv = { r: r, k: rnd(P[r]) }; }
     sel = mv; draw(); later(function () { take(); }, 500);
   }
@@ -4348,18 +4351,18 @@ function aimTrainer(stage, ui) {
   var getLvl = ui.level('aim', ['Easy', 'Normal', 'Hard'], 1, function () { reset(); }, 'Level');
   var setBar = timerBar(stage), area = h('div', 'pz-aimarea'), info = h('div', 'rpsout', ''); stage.appendChild(info); stage.appendChild(area);
   pzTools(stage, 'Tap the targets before they vanish. 30 seconds. Missing a target (or tapping empty space) counts as a miss.', function () { reset(); });
-  var hits, miss, tleft, last, clock, over, tg, tm, alive = true;
-  function st() { ui.score('Hits ' + hits + ' · Misses ' + miss + ' · Best ' + (store('aim_' + getLvl()) || 0)); }
-  function reset() { clearInterval(clock); clearTimeout(tm); hits = 0; miss = 0; tleft = 30; over = false; last = Date.now(); area.innerHTML = ''; info.textContent = 'Go!'; st(); spawn(); clock = setInterval(function () { var n = Date.now(); tleft -= (n - last) / 1000; last = n; setBar(tleft / 30); if (tleft <= 0) end(); }, 100); }
+  var hits, miss, tleft, last, clock, over, tg, tm, alive = true, spawnT = 0, rts = [], drift = null;
+  function st() { var acc = hits + miss ? Math.round(hits / (hits + miss) * 100) : 100, av = rts.length ? Math.round(rts.reduce(function (a, b) { return a + b; }, 0) / rts.length) : 0; ui.score('Hits ' + hits + ' · ' + acc + '% · ' + (av ? av + ' ms · ' : '') + 'Best ' + (store('aim_' + getLvl()) || 0)); }
+  function reset() { clearInterval(clock); clearTimeout(tm); hits = 0; miss = 0; rts = []; tleft = 30; over = false; last = Date.now(); area.innerHTML = ''; info.textContent = 'Go!'; st(); spawn(); clock = setInterval(function () { var n = Date.now(); tleft -= (n - last) / 1000; last = n; setBar(tleft / 30); if (tleft <= 0) end(); }, 100); }
   function spawn() {
     if (over || !alive) return; area.innerHTML = ''; var sz = [64, 52, 40][getLvl()] , t = h('button', 'pz-aim'); t.type = 'button'; t.style.width = t.style.height = sz + 'px';
-    t.style.left = (4 + Math.random() * 92) + '%'; t.style.top = (4 + Math.random() * 92) + '%'; t.style.transform = 'translate(-50%,-50%)'; tg = t;
-    t.addEventListener('pointerdown', function (e) { e.stopPropagation(); if (over) return; hits++; Snd.fx('pop'); vib(8); clearTimeout(tm); st(); spawn(); }); area.appendChild(t);
+    t.style.left = (4 + Math.random() * 92) + '%'; t.style.top = (4 + Math.random() * 92) + '%'; t.style.transform = 'translate(-50%,-50%)'; tg = t; spawnT = performance.now(); clearInterval(drift); if (getLvl() === 2) { var dx = (Math.random() - .5) * 60, dy = (Math.random() - .5) * 60, px0 = parseFloat(t.style.left), py0 = parseFloat(t.style.top); drift = setInterval(function () { px0 = Math.max(5, Math.min(95, px0 + dx * .05)); py0 = Math.max(5, Math.min(95, py0 + dy * .05)); t.style.left = px0 + '%'; t.style.top = py0 + '%'; }, 50); }
+    t.addEventListener('pointerdown', function (e) { e.stopPropagation(); if (over) return; hits++; rts.push(Math.round(performance.now() - spawnT)); Snd.fx('pop'); vib(8); clearTimeout(tm); st(); spawn(); }); area.appendChild(t);
     tm = setTimeout(function () { if (over || !alive) return; miss++; st(); spawn(); }, [1700, 1250, 900][getLvl()]);
   }
   area.addEventListener('pointerdown', function () { if (over || !tg) return; miss++; Snd.fx('bad'); st(); });
-  function end() { over = true; clearInterval(clock); clearTimeout(tm); setBar(0); area.innerHTML = ''; var b = setBest('aim_' + getLvl(), hits); lbAdd('aim_' + getLvl(), hits); Snd.fx(hits ? 'win' : 'lose'); info.textContent = 'Time! ' + hits + ' hits, ' + miss + ' misses · Best ' + b; st(); }
-  reset(); return function () { alive = false; clearInterval(clock); clearTimeout(tm); };
+  function end() { over = true; clearInterval(clock); clearTimeout(tm); clearInterval(drift); setBar(0); area.innerHTML = ''; var b = setBest('aim_' + getLvl(), hits); lbAdd('aim_' + getLvl(), hits); Snd.fx(hits ? 'win' : 'lose'); info.textContent = 'Time! ' + hits + ' hits, ' + miss + ' misses · Best ' + b; st(); }
+  reset(); return function () { alive = false; clearInterval(clock); clearTimeout(tm); clearInterval(drift); };
 }
 
 /* ---- Blackjack ---- */
