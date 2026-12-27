@@ -33,6 +33,7 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:20px 16px 30
 <main>
 <h1>What I'm <span>building</span></h1><p class="sub">Short updates on the Manux website, app and games. Newest first.</p>
 
+<article class="card"><time>Latest</time><h2>AI assistant now lives in Settings</h2><ul><li>The floating bot button is gone from every page</li><li>Menu → Settings (below Contact Me) has an on/off switch for the AI assistant (Max)</li><li>When on, say “Hi Max” + a page or game name from anywhere on the site</li><li>Off by default; the microphone is only used while it is on</li></ul></article>
 <article class="card"><time>Latest</time><h2>Batch 8: Snake, Tetris, Minesweeper, Flappy</h2><ul><li>Snake: Walls / Wrap / Rocks modes and golden +3 orbs</li><li>Tetris: 📦 Hold piece (button or C key)</li><li>Minesweeper: 💡 Hint (+10 s)</li><li>Flappy: 🛡 shield orb (one free crash) and Bronze / Silver / Gold medals</li></ul></article>
 <article class="card"><time>Latest</time><h2>Batch 7: Rock Paper Scissors, Tic-Tac-Toe, Connect Four, Higher or Lower, Number Guess</h2><ul><li>Rock Paper Scissors: first to 3 / 5 / 7 and a Smart CPU that learns your habits</li><li>Tic-Tac-Toe: ↶ Undo</li><li>Connect Four: ↶ Undo + 💡 Hint</li><li>Higher or Lower: live odds and cards left</li><li>Number Guess: shows how many tries perfect play needs</li></ul></article>
 <article class="card"><time>Latest</time><h2>Batch 6: Checkers, Mancala, Sokoban, Balloon Pop, Pixel Paint</h2><ul><li>Checkers: ↶ Undo + 💡 Hint</li><li>Mancala: ↶ Undo + 💡 Hint</li><li>Sokoban: 3 new levels (9 total)</li><li>Balloon Pop: 💣 bomb balloons and ❤ heal balloons</li><li>Pixel Paint: ↶ Undo + 🪣 Fill</li></ul></article>
@@ -213,7 +214,7 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:20px 16px 30
   siriBtn.style.cssText = 'position:fixed;right:14px;bottom:calc(24px + env(safe-area-inset-bottom));z-index:9990;width:48px;height:48px;border-radius:50%;border:1px solid rgba(125,211,252,0.45);background:radial-gradient(circle at 30% 30%,#1e293b,#0f172a 70%);box-shadow:0 6px 20px rgba(0,0,0,0.45);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:20px;color:#94a3b8;transition:all .15s ease';
   siriBtn.innerHTML = '<img src="pal-bot.webp" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover;pointer-events:none;display:block">';
   siriBtn.style.padding = '0'; siriBtn.style.overflow = 'hidden';
-  document.body.appendChild(siriBtn);
+  document.body.appendChild(siriBtn); siriBtn.style.display = 'none';
 
   var siriBar = document.createElement('div');
   siriBar.style.cssText = 'display:none;position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9995;width:min(92vw,420px);padding:12px 16px;border-radius:28px;background:rgba(10,15,30,0.94);backdrop-filter:blur(14px);border:1px solid rgba(125,211,252,0.35);box-shadow:0 12px 40px rgba(0,0,0,0.6);color:#f8fafc;align-items:center;gap:12px;box-sizing:border-box';
@@ -439,7 +440,9 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:20px 16px 30
   siriBtn.onclick = function (e) { e.stopPropagation(); if (wakeEnabled) disablePalMode(); else enablePalMode(true); };
   siriClose.onclick = function (e) { e.stopPropagation(); awake = false; clearTimeout(awakeTimer); siriBar.style.display = 'none'; };
 
-  if (sessionStorage.getItem('nx_pal_on') !== '0') {
+  window.nxAI = { enable: function () { enablePalMode(true); }, disable: disablePalMode, on: function () { return wakeEnabled; } };
+  var nxAIFlag = false; try { nxAIFlag = localStorage.getItem('nx_ai_on') === '1'; } catch (err) {}
+  if (nxAIFlag) {
     var autoArm = function () {
       document.removeEventListener('pointerdown', autoArm, true);
       document.removeEventListener('keydown', autoArm, true);
