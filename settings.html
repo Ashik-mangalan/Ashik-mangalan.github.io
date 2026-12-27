@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en"><head><link rel="stylesheet" href="slide.css"><script src="slide.js"></script><script type="speculationrules">{"prerender":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Settings | Manux – Ashik Mangalan</title>
+<meta name="description" content="Settings for the Manux website: theme, language, game sound, AI assistant and data.">
+<meta name="copyright" content="© 2026 Manux. All rights reserved.">
+<meta name="theme-color" content="#080018">
+<link rel="icon" href="icon-192.png?v=12"><link rel="apple-touch-icon" href="icon-192.png?v=12">
+<style>
+:root{--bg:#050711;--text:#e9f1ff;--muted:#9ba9c4;--cyan:#00eaff;--card:#0b1226}
+html[data-mode=light]{--bg:#f3f6ff;--text:#10182f;--muted:#4a5878;--cyan:#0072a8;--card:#fff}
+*{box-sizing:border-box;margin:0}
+body{font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.6}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 20% 10%,#10234b 0,transparent 38%),radial-gradient(circle at 85% 55%,#2a1050 0,transparent 34%),var(--bg)}
+html[data-mode=light] body:before{background:radial-gradient(circle at 20% 10%,#cfe3ff 0,transparent 38%),radial-gradient(circle at 85% 55%,#e4d8ff 0,transparent 34%),#f3f6ff}
+header{position:sticky;top:0;background:#050711e0;backdrop-filter:blur(12px);border-bottom:1px solid #00eaff25}
+html[data-mode=light] header{background:#ffffffe8}
+.nav{max-width:760px;margin:auto;padding:10px 16px;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:10px;color:var(--cyan);font-weight:800;letter-spacing:3px;text-decoration:none}
+.logo img{width:32px;height:32px;border-radius:8px}
+.nav a.h{color:var(--text);text-decoration:none;font-size:.95rem}
+main{max-width:760px;margin:auto;padding:28px 16px 60px}
+h1{font-size:clamp(1.8rem,7vw,2.6rem);margin-bottom:6px}h1 span{color:var(--cyan)}
+.sub{color:var(--muted);margin-bottom:26px}
+.card{background:var(--card);border:1px solid #00eaff2a;border-radius:16px;padding:20px;margin-bottom:16px}
+.card time{font-size:.8rem;color:var(--cyan);letter-spacing:1px;text-transform:uppercase}
+.card h2{font-size:1.2rem;margin:4px 0 8px}
+.card ul{padding-left:20px;color:var(--muted)}.card li{margin:3px 0}
+.btn{display:inline-block;padding:11px 18px;border:1px solid var(--cyan);border-radius:10px;color:var(--cyan);background:transparent;font:inherit;cursor:pointer;text-decoration:none}
+.btn.primary{background:var(--cyan);color:#061018;font-weight:700}html[data-mode=light] .btn.primary{color:#fff}
+footer{text-align:center;color:var(--muted);font-size:.8rem;padding:20px 16px 30px}
+.set{max-width:760px}.row{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #8c8caa2e}.row:last-child{border:0}.row b{display:block}.row small{color:var(--muted)}.seg{display:flex;gap:6px;flex:none}.seg .btn{padding:7px 12px;font-size:.85rem}.seg .btn.on{background:var(--cyan);color:#061018;font-weight:700}html[data-mode=light] .seg .btn.on{color:#fff}.row input[type=checkbox]{width:48px;height:27px;accent-color:#00eaff;flex:none}.card h2{margin:0 0 6px}.danger{color:#ff6b8a;border-color:#ff6b8a}#setMsg{min-height:1.4em;color:var(--cyan);margin-top:8px}</style></head><body>
+<header><div class="nav"><a class="logo" href="index.html"><img src="icon-192.png?v=12" alt="Manux logo">Manux</a><a class="h" href="index.html">← Home</a></div></header>
+<main class="set">
+<h1>⚙️ <span>Settings</span></h1><p class="sub">Everything is saved on this device only.</p>
+<div id="setBody"></div><p id="setMsg"></p>
+<script>
+(function(){
+  var body=document.getElementById('setBody'),msg=document.getElementById('setMsg'),R=document.documentElement,card=null;
+  function g(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function s(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  function say(t){msg.textContent=t}
+  function sec(t){card=document.createElement('section');card.className='card';var h=document.createElement('h2');h.textContent=t;card.appendChild(h);body.appendChild(card)}
+  function row(title,sub,ctrl){var l=document.createElement('div');l.className='row';var a=document.createElement('div');a.innerHTML='<b>'+title+'</b>'+(sub?'<small>'+sub+'</small>':'');l.appendChild(a);l.appendChild(ctrl);card.appendChild(l)}
+  function sw(get,set){var c=document.createElement('input');c.type='checkbox';c.checked=get();c.addEventListener('change',function(){set(c.checked)});return c}
+  function seg(opts,get,set){var w=document.createElement('div');w.className='seg';var bs=opts.map(function(o,i){var b=document.createElement('button');b.type='button';b.textContent=o;b.className='btn';b.addEventListener('click',function(){set(i);paint()});w.appendChild(b);return b});function paint(){bs.forEach(function(b,i){b.classList.toggle('on',get()===i)})}paint();return w}
+  function btn(label,fn,cls){var b=document.createElement('button');b.type='button';b.className='btn '+(cls||'');b.textContent=label;b.addEventListener('click',fn);return b}
+  sec('Appearance');
+  row('Theme','Dark or light',seg(['🌙 Dark','☀ Light'],function(){return R.getAttribute('data-mode')==='light'?1:0},function(i){if(i===1)R.setAttribute('data-mode','light');else R.removeAttribute('data-mode');s('ashix_mode',i===1?'light':'dark')}));
+  row('Language','Used on the home page',seg(['English','മലയാളം'],function(){return g('ashix_lang')==='ml'?1:0},function(i){s('ashix_lang',i===1?'ml':'en');say('Applies on the home page.')}));
+  sec('Games');
+  row('Sound effects','Game sounds',sw(function(){return g('ashix_snd')!=='0'},function(v){s('ashix_snd',v?'1':'0')}));
+  row('Background music','Music while playing',sw(function(){return g('ashix_music')!=='0'},function(v){s('ashix_music',v?'1':'0')}));
+  row('Vibration','Haptic feedback on phones',sw(function(){return g('ashix_novib')!=='1'},function(v){s('ashix_novib',v?'0':'1')}));
+  row('Highway Racer 3D quality','Lower = smoother on older phones',seg(['Low','Med','High'],function(){var v=parseInt(g('ashix_lv_g3rq'),10);return isNaN(v)?1:v},function(i){s('ashix_lv_g3rq',String(i));say('Applies the next time you open the game.')}));
+  row('Show tutorials again','The “How to play” screen on first play',btn('Reset',function(){try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('ashix_seen_')===0)localStorage.removeItem(k)})}catch(e){}say('Tutorials will show again.')}));
+  sec('Assistant');
+  row('🤖 AI assistant (Max)','Say “Hi Max” + a page or game name from anywhere on the site. Uses the microphone while on.',sw(function(){return g('nx_ai_on')==='1'},function(v){s('nx_ai_on',v?'1':'0');if(window.nxAI){if(v){window.nxAI.enable();say('On. Allow the microphone if asked, then say “Hi Max, games”.')}else{window.nxAI.disable();say('Off. The microphone is not used.')}}else say(v?'On. It starts on the next page you open.':'Off.')}));
+  sec('Data');
+  row('Reset game scores','Deletes best scores, wins and progress on this device. Settings stay.',btn('Reset',function(){if(!confirm('Delete all game scores and progress on this device?'))return;var keep=['ashix_lang','ashix_mode','ashix_snd','ashix_music','ashix_novib','ashix_lv_g3rq','ashix_name','ashix_nick'];try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('ashix_')===0&&keep.indexOf(k)<0)localStorage.removeItem(k)})}catch(e){}say('Game scores and progress cleared.')},'danger'));
+})();
+</script>
+</main>
+<footer>© <span id="y"></span> Manux · All rights reserved</footer>
+<script>try{var m=localStorage.getItem('ashix_mode');if(m==='light'||(!m&&matchMedia('(prefers-color-scheme: light)').matches))document.documentElement.setAttribute('data-mode','light')}catch(e){}document.getElementById('y').textContent=new Date().getFullYear();</script>
+<script>(function(){var GC_CODE='anvix';if(GC_CODE){var gs=document.createElement('script');gs.async=true;gs.src='https://gc.zgo.at/count.js';gs.setAttribute('data-goatcounter','https://'+GC_CODE+'.goatcounter.com/count');document.head.appendChild(gs);}})();</script>
+<script>
+;(function () {
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return;
+  var palQ = new URLSearchParams(location.search).get('pal');
+  if (!window.PAL_INDEX) { var pis = document.createElement('script'); pis.src = 'pal-index.js'; document.head.appendChild(pis); }
+  function palNorm(x) { return x.toLowerCase().replace(/[^\w\u0d00-\u0d7f& ]+/g, ' ').replace(/_/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function palLookup(t, exactOnly) {
+    var I = window.PAL_INDEX; if (!I || palQ) return null;
+    var here = location.pathname.split('/').pop() || 'index.html', n = palNorm(t), best = null, bl = 0;
+    function ok(u) { return u.split(/[?#]/)[0] !== here || /nexora/.test(u); }
+    if (I[n] && ok(I[n])) return I[n];
+    if (exactOnly) return null;
+    for (var k in I) {
+      if (!ok(I[k])) continue;
+      if ((k.length >= 4 && (' ' + n + ' ').indexOf(' ' + k + ' ') !== -1) || (n.length >= 4 && (' ' + k + ' ').indexOf(' ' + n + ' ') !== -1)) { if (k.length > bl) { bl = k.length; best = I[k]; } }
+    }
+    return best;
+  }
+
+  var siriBtn = document.createElement('button');
+  siriBtn.id = 'palfab';
+  siriBtn.type = 'button';
+  siriBtn.title = 'Toggle "Hey Max" Instant Voice Navigator';
+  siriBtn.setAttribute('aria-label', 'Toggle Hey Max Voice Navigator');
+  siriBtn.style.cssText = 'position:fixed;right:14px;bottom:calc(24px + env(safe-area-inset-bottom));z-index:9990;width:48px;height:48px;border-radius:50%;border:1px solid rgba(125,211,252,0.45);background:radial-gradient(circle at 30% 30%,#1e293b,#0f172a 70%);box-shadow:0 6px 20px rgba(0,0,0,0.45);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:20px;color:#94a3b8;transition:all .15s ease';
+  siriBtn.innerHTML = '<img src="pal-bot.webp" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover;pointer-events:none;display:block">';
+  siriBtn.style.padding = '0'; siriBtn.style.overflow = 'hidden';
+  document.body.appendChild(siriBtn); siriBtn.style.display = 'none';
+
+  var siriBar = document.createElement('div');
+  siriBar.style.cssText = 'display:none;position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9995;width:min(92vw,420px);padding:12px 16px;border-radius:28px;background:rgba(10,15,30,0.94);backdrop-filter:blur(14px);border:1px solid rgba(125,211,252,0.35);box-shadow:0 12px 40px rgba(0,0,0,0.6);color:#f8fafc;align-items:center;gap:12px;box-sizing:border-box';
+  siriBar.innerHTML =
+    '<div style="width:32px;height:32px;border-radius:50%;flex-shrink:0;background:radial-gradient(circle at 30% 30%,#fff,#38bdf8,#a855f7);box-shadow:0 0 14px #38bdf8;animation:nxPulse .9s infinite alternate"></div>' +
+    '<div style="flex:1;min-width:0">' +
+      '<div id="nxSiriLabel" style="font-size:10px;color:#7dd3fc;font-weight:700;letter-spacing:.5px">PAL READY</div>' +
+      '<div id="nxSiriText" style="font-size:14px;color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Say "Hey Max" + section…</div>' +
+    '</div>' +
+    '<button id="nxSiriClose" type="button" style="background:none;border:none;color:#94a3b8;font-size:18px;cursor:pointer;padding:4px 8px">✕</button>';
+  document.body.appendChild(siriBar);
+
+  var st = document.createElement('style');
+  st.textContent = '@keyframes nxPulse{from{transform:scale(.92)}to{transform:scale(1.08)}}.nx-siri-flash{outline:2px solid #38bdf8 !important;box-shadow:0 0 20px rgba(56,189,248,0.6) !important}';
+  document.head.appendChild(st);
+
+  var siriText = siriBar.querySelector('#nxSiriText');
+  var siriLabel = siriBar.querySelector('#nxSiriLabel');
+  var siriClose = siriBar.querySelector('#nxSiriClose');
+
+  var wakeEnabled = false, awake = false, isRunning = false, handledInTurn = false, awakeTimer = null;
+
+  function setOrbVisual(on) {
+    siriBtn.style.background = on
+      ? 'radial-gradient(circle at 30% 30%,#e0f2fe,#38bdf8 45%,#a855f7 85%)'
+      : 'radial-gradient(circle at 30% 30%,#1e293b,#0f172a 70%)';
+    siriBtn.style.boxShadow = on ? '0 6px 24px rgba(56,189,248,0.55)' : '0 6px 20px rgba(0,0,0,0.45)';
+    siriBtn.style.color = on ? '#fff' : '#94a3b8';
+    siriBtn.style.filter = on ? 'none' : 'grayscale(.55) brightness(.85)';
+  }
+
+  function instantJump(el) {
+    if (!el) return;
+    el.scrollIntoView({ behavior: 'auto', block: 'center' });
+    el.classList.add('nx-siri-flash');
+    setTimeout(function () { el.classList.remove('nx-siri-flash'); }, 900);
+  }
+
+  function tryNavigateNow(raw) {
+    var cmd = raw.toLowerCase().trim();
+    var target = cmd
+      .replace(/^(hey\s+|hi\s+|ok\s+|okay\s+)?(pal|paul)[,\s]*/i, '')
+      .replace(/^(please\s+)?(go to|open|show me|show|navigate to|take me to|scroll to|find|click|switch to|go)\s+/i, '')
+      .replace(/\s+(section|sub\s*section|subsection|page|tab|screen)$/i, '')
+      .trim();
+
+    if (target.length < 2) return false;
+
+    if (target === 'top' || target === 'up') { window.scrollTo(0, 0); return 'Top'; }
+    if (target === 'bottom' || target === 'down') { window.scrollTo(0, document.body.scrollHeight); return 'Bottom'; }
+    if (target === 'back') { window.history.back(); return 'Back'; }
+
+    var pageRoutes = {
+      'home': 'index.html',
+      'nexora': 'nexora.html',
+      'eduverse': 'eduverse.html',
+      'games': 'games.html',
+      'kingdom defense': 'kingdom-defense.html',
+      'tools': 'tools.html',
+      'updates': 'updates.html'
+    };
+
+    for (var pageKey in pageRoutes) {
+      if (target === pageKey || target.indexOf(pageKey) !== -1) {
+        var dest = pageRoutes[pageKey];
+        if (!window.location.pathname.endsWith(dest)) {
+          window.location.href = dest;
+          return pageKey;
+        }
+      }
+    }
+
+    var ex = palLookup(target, true);
+    if (ex) { window.location.href = ex; return target; }
+    var nxAlias = [['solar system','lab','Solar System'],['solar','lab','Solar System'],['projectile','lab','Projectile'],['pendulum','lab','Pendulum'],['circuit','lab','Circuit'],['atom','lab','3D Atom'],['shapes','lab','3D Shapes'],['lab','lab',''],['laboratory','lab',''],['quiz','play',''],['coding','code',''],['planner','plan',''],['careers','career',''],['career','career',''],['teacher','ai',''],['ai','ai',''],['max','ai','']];
+    if (!/nexora\.html$/.test(window.location.pathname)) {
+      for (var ai = 0; ai < nxAlias.length; ai++) {
+        if (new RegExp('(^|\\s)' + nxAlias[ai][0] + '(\\s|$)').test(target)) {
+          window.location.href = 'nexora.html?go=' + nxAlias[ai][1] + (nxAlias[ai][2] ? '&chip=' + encodeURIComponent(nxAlias[ai][2]) : '');
+          return nxAlias[ai][0];
+        }
+      }
+    }
+
+    var candidates = document.querySelectorAll('button, a, [role="button"], .card, section, h1, h2, h3, h4, [id], [data-section]');
+    var exactEl = null, partialEl = null, startsEl = null;
+
+    for (var i = 0; i < candidates.length; i++) {
+      var el = candidates[i];
+      if (siriBar.contains(el) || el === siriBtn || el.offsetParent === null) continue;
+      var text = (el.dataset.g || el.getAttribute('aria-label') || el.dataset.section || el.id || el.textContent || '').toLowerCase().trim();
+      if (!text || text.length > 70) continue;
+
+      if (text === target) { exactEl = el; break; }
+      var nt = text.replace(/^[^a-z0-9\u0d00-\u0d7f]+/, '');
+      if (!startsEl && target.length >= 2 && nt.indexOf(target) === 0) startsEl = el;
+      if (!partialEl && target.length >= 3 && text.indexOf(target) !== -1) partialEl = el;
+    }
+
+    var match = exactEl || startsEl || partialEl;
+    if (match) {
+      if (match.tagName === 'BUTTON' || match.tagName === 'A' || match.onclick || match.getAttribute('role') === 'button') {
+        match.click();
+      } else {
+        instantJump(match);
+      }
+      return (match.getAttribute('aria-label') || match.textContent || target).trim().slice(0, 30);
+    }
+
+    var fz = palLookup(target, false);
+    if (fz) { window.location.href = fz; return target; }
+    return false;
+  }
+
+  window.palGo = tryNavigateNow;
+  var rec = new SR();
+  rec.continuous = false;
+  rec.interimResults = true;
+
+  function startPalListener() {
+    if (!wakeEnabled || isRunning) return;
+    rec.lang = 'en-IN';
+    try { rec.start(); } catch (err) {}
+  }
+
+  function finishTurn(label) {
+    handledInTurn = true;
+    awake = false;
+    clearTimeout(awakeTimer);
+    siriBar.style.display = 'flex';
+    siriLabel.textContent = 'DONE';
+    siriText.textContent = label;
+    try { rec.abort(); } catch (err) {}
+    setTimeout(function () {
+      if (!awake) siriBar.style.display = 'none';
+    }, 650);
+  }
+
+  rec.onstart = function () { isRunning = true; handledInTurn = false; };
+
+  var heardT = null;
+  var WAKE = /\b(?:hey|hi|ok|okay|hay|he|ae|hello)[\s,]*(?:max|macs|mex|maks|mac|pal|paul|pall|pawl|poll|pol|bal|ball|bell|pull|paw|pao|power|powell|bol)\b|ഹേ\s*(?:മാക്സ്|പാ[ൾൽള])|ഹായ്\s*പാ[ൾൽള]|\bheypal\b/i;
+  var CMD = /^(?:please\s+)?(?:go to|open|show me|show|take me to|navigate to|switch to|go)\s+\S/i;
+  function canAct(txt, isFinal) { return isFinal || !!palLookup(txt, true); }
+
+  rec.onresult = function (e) {
+    if (handledInTurn) return;
+    var transcript = '';
+    for (var i = 0; i < e.results.length; i++) transcript += e.results[i][0].transcript;
+    var lower = transcript.toLowerCase().trim();
+    var isFinal = e.results[e.results.length - 1].isFinal;
+    if (!lower) return;
+
+    if (!awake && WAKE.test(lower)) {
+      siriBar.style.display = 'flex'; siriLabel.textContent = 'HEARD'; siriText.textContent = transcript;
+      clearTimeout(heardT);
+      heardT = setTimeout(function () { if (!awake) siriBar.style.display = 'none'; }, 2200);
+    }
+
+    var wm = lower.match(WAKE);
+    if (wm || awake) {
+      var afterWake = wm ? lower.slice(wm.index + wm[0].length).replace(/^[,\s]+/, '').trim() : lower;
+      if (!awake) {
+        awake = true;
+        clearTimeout(awakeTimer); clearTimeout(heardT);
+        siriBar.style.display = 'flex';
+        siriLabel.textContent = 'LISTENING…';
+      }
+      clearTimeout(awakeTimer);
+      awakeTimer = setTimeout(function () { awake = false; siriBar.style.display = 'none'; }, 10000);
+      siriText.textContent = afterWake || 'Go ahead…';
+
+      if (afterWake && canAct(afterWake, isFinal)) {
+        var hit = tryNavigateNow(afterWake);
+        if (hit) { finishTurn(hit); return; }
+      }
+    }
+
+    if (isFinal && awake && !handledInTurn && afterWake) {
+      siriLabel.textContent = 'NOT FOUND';
+      siriText.textContent = lower;
+      setTimeout(function () { awake = false; siriBar.style.display = 'none'; }, 1800);
+    }
+  };
+
+  rec.onerror = function (e) {
+    isRunning = false;
+    if (e.error === 'not-allowed') { wakeEnabled = false; setOrbVisual(false); return; }
+    if (wakeEnabled) setTimeout(startPalListener, 50);
+  };
+
+  rec.onend = function () {
+    isRunning = false;
+    if (wakeEnabled) setTimeout(startPalListener, 30);
+  };
+
+  function enablePalMode(showBanner) {
+    if (wakeEnabled) return;
+    wakeEnabled = true;
+    sessionStorage.setItem('nx_pal_on', '1');
+    setOrbVisual(true);
+    if (showBanner) {
+      siriBar.style.display = 'flex';
+      siriLabel.textContent = 'PAL ACTIVE';
+      siriText.textContent = 'Say "Hey Max" + section…';
+      setTimeout(function () { if (!awake) siriBar.style.display = 'none'; }, 1000);
+    }
+    startPalListener();
+  }
+
+  function disablePalMode() {
+    wakeEnabled = false;
+    awake = false;
+    sessionStorage.setItem('nx_pal_on', '0');
+    clearTimeout(awakeTimer);
+    setOrbVisual(false);
+    try { rec.abort(); } catch (err) {}
+    siriBar.style.display = 'none';
+  }
+
+  if (palQ) { setTimeout(function () { var r = tryNavigateNow(palQ); if (!r) { siriBar.style.display = 'flex'; siriLabel.textContent = 'NOT FOUND'; siriText.textContent = palQ; setTimeout(function () { siriBar.style.display = 'none'; }, 1800); } }, 1300); }
+
+  siriBtn.onclick = function (e) { e.stopPropagation(); if (wakeEnabled) disablePalMode(); else enablePalMode(true); };
+  siriClose.onclick = function (e) { e.stopPropagation(); awake = false; clearTimeout(awakeTimer); siriBar.style.display = 'none'; };
+
+  window.nxAI = { enable: function () { enablePalMode(true); }, disable: disablePalMode, on: function () { return wakeEnabled; } };
+  var nxAIFlag = false; try { nxAIFlag = localStorage.getItem('nx_ai_on') === '1'; } catch (err) {}
+  if (nxAIFlag) {
+    var autoArm = function () {
+      document.removeEventListener('pointerdown', autoArm, true);
+      document.removeEventListener('keydown', autoArm, true);
+      enablePalMode(false);
+    };
+    document.addEventListener('pointerdown', autoArm, true);
+    document.addEventListener('keydown', autoArm, true);
+    try { enablePalMode(false); } catch (err) {}
+  }
+})();
+</script>
+</body></html>
