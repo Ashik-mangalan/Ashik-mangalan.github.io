@@ -11317,6 +11317,50 @@ NEWGAMES.push({
   function mk3(stage, w, hgt) { var box = h('div', ''); box.style.cssText = 'position:relative;width:100%;max-width:420px;margin:0 auto;border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,.2)'; var cv = document.createElement('canvas'); cv.style.cssText = 'width:100%;aspect-ratio:' + w + '/' + hgt + ';display:block;touch-action:none;background:#000'; box.appendChild(cv); stage.appendChild(box); var hud = h('div', ''); hud.style.cssText = 'position:absolute;left:0;right:0;top:0;padding:8px 12px;display:flex;justify-content:space-between;font:800 14px system-ui;color:#fff;text-shadow:0 1px 4px #000;pointer-events:none'; box.appendChild(hud); var msg = h('div', ''); msg.style.cssText = 'position:absolute;left:0;right:0;top:38%;text-align:center;font:900 34px system-ui;color:#fff;text-shadow:0 2px 10px #000;pointer-events:none;letter-spacing:.03em'; box.appendChild(msg); return { box: box, cv: cv, hud: hud, msg: msg }; }
 
   /* ===================================================== PENALTY KICK 3D */
+  function g3_stack(stage, ui) {
+    if (need3D(stage)) return function () { };
+    var T = mk3(stage, 3, 4), g = G3.create(T.cv, { fog: '#0b1030', fogNear: 18, fogFar: 60, light: [.4, 1, .6] });
+    if (!g) { stage.appendChild(h('div', 'rpsout', 'WebGL could not start.')); return function () { }; }
+    var getLvl = ui.level('st3d', ['Easy', 'Normal', 'Hard'], 1, function () { reset(); }, 'Speed');
+    var info = h('div', 'rpsout', 'Tap to drop the block. Line it up!'); stage.appendChild(info);
+    stage.appendChild(h('p', 'hint', 'Real 3D tower: tap (or press Space) to drop the sliding block. Only the part that overlaps stays, so the tower gets thinner. Land almost perfectly to keep the size, and chain perfects to grow it back.'));
+    var BH = .5, S, best = store('st3d') || 0, tt = 0;
+    function hue(i) { var h2 = (i * 14 + 190) % 360, c = (1 - Math.abs(2 * .55 - 1)) * .7, x = c * (1 - Math.abs((h2 / 60) % 2 - 1)), m = .55 - c / 2, r = 0, gg = 0, b = 0; if (h2 < 60) { r = c; gg = x; } else if (h2 < 120) { r = x; gg = c; } else if (h2 < 180) { gg = c; b = x; } else if (h2 < 240) { gg = x; b = c; } else if (h2 < 300) { r = x; b = c; } else { r = c; b = x; } function hx(v) { var n = Math.round((v + m) * 255).toString(16); return n.length < 2 ? '0' + n : n; } return '#' + hx(r) + hx(gg) + hx(b); }
+    function lab() { ui.score('Floors ' + S.n + ' · Best ' + best); T.hud.innerHTML = '<span>🧱 ' + S.n + '</span><span>' + (S.combo > 1 ? '🔥 ×' + S.combo : '') + '</span><span>Best ' + best + '</span>'; }
+    function newBlock() { var top = S.stack[S.stack.length - 1], axis = S.n % 2 ? 'x' : 'z'; S.cur = { axis: axis, w: top.w, d: top.d, x: top.x, z: top.z, y: S.stack.length * BH, dir: 1, pos: -4.2, col: hue(S.n + 1) }; S.cur[axis] = (axis === 'x' ? top.x : top.z) - 4.2; S.spd = [2.6, 3.4, 4.4][getLvl()] + Math.min(4, S.n * .09); }
+    function reset() { S = { n: 0, stack: [{ x: 0, z: 0, w: 2.4, d: 2.4, y: 0, col: hue(0) }], deb: [], over: false, combo: 0, camY: 3, fl: 0, msgT: 0 }; T.msg.textContent = ''; newBlock(); lab(); info.textContent = 'Tap to drop the block. Line it up!'; }
+    function drop() {
+      if (S.over) { reset(); return; }
+      var c = S.cur, top = S.stack[S.stack.length - 1], ax = c.axis, sz = ax === 'x' ? 'w' : 'd', ctr = c[ax], tctr = top[ax], len = c[sz], tl = top[sz], delta = ctr - tctr, ov = len - Math.abs(delta);
+      if (ov <= 0) { S.deb.push({ x: c.x, y: c.y, z: c.z, w: c.w, d: c.d, vy: 0, vx: delta > 0 ? 1 : -1, ax: ax, col: c.col, a: 1 }); S.over = true; Snd.fx('bad'); vib(60); var nb = S.n > best; if (nb) { best = S.n; put('st3d', best); } if (S.n > 0) lbAdd('st3d', S.n); T.msg.style.color = '#fff'; T.msg.textContent = 'Game over · ' + S.n; info.textContent = 'Tower fell at ' + S.n + ' floors' + (nb ? ' — new best! 🎉' : '') + '. Tap to retry.'; lab(); return; }
+      var perfect = Math.abs(delta) < .07, nb2 = { x: c.x, z: c.z, w: c.w, d: c.d, y: c.y, col: c.col };
+      if (perfect) { nb2[ax] = tctr; S.combo++; Snd.fx('chime'); S.fl = .4; T.msg.style.color = '#ffd93d'; T.msg.textContent = S.combo > 2 ? 'PERFECT ×' + S.combo : 'PERFECT!'; S.msgT = .8; if (S.combo >= 3) { nb2[sz] = Math.min(2.4, len + .15); nb2[ax] = tctr; } }
+      else {
+        S.combo = 0; var newC = (Math.max(ctr - len / 2, tctr - tl / 2) + Math.min(ctr + len / 2, tctr + tl / 2)) / 2; nb2[ax] = newC; nb2[sz] = ov;
+        var cutLen = len - ov, side = delta > 0 ? 1 : -1, cc = delta > 0 ? Math.min(ctr + len / 2, ctr + len / 2) - cutLen / 2 : ctr - len / 2 + cutLen / 2, deb = { x: c.x, y: c.y, z: c.z, w: c.w, d: c.d, vy: 0, vx: side, ax: ax, col: c.col, a: 1 }; deb[ax] = cc; deb[sz] = cutLen; S.deb.push(deb); Snd.fx('land'); vib(12);
+      }
+      S.stack.push(nb2); S.n++; newBlock(); lab(); if (!S.over) info.textContent = perfect ? '✨ Perfect!' : 'Floors ' + S.n;
+    }
+    T.cv.addEventListener('pointerdown', function (e) { e.preventDefault(); drop(); });
+    var off = onKeys(function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); drop(); } });
+    var stars = []; for (var i = 0; i < 60; i++) stars.push({ x: -30 + (i * 53) % 60, y: 6 + (i * 37) % 40, z: -38 - (i * 17) % 10 });
+    var stop = loopFn(function (dt) {
+      if (dt > .05) dt = .05; tt += dt;
+      if (!S.over) { var c = S.cur; c.pos += c.dir * S.spd * dt; if (c.pos > 4.2) { c.pos = 4.2; c.dir = -1; } if (c.pos < -4.2) { c.pos = -4.2; c.dir = 1; } var top = S.stack[S.stack.length - 1]; c[c.axis] = (c.axis === 'x' ? top.x : top.z) + c.pos; }
+      S.deb.forEach(function (d) { d.vy -= 14 * dt; d.y += d.vy * dt; d[d.ax] += d.vx * dt * 1.2; d.a -= dt * .5; }); S.deb = S.deb.filter(function (d) { return d.y > -14; });
+      if (S.fl > 0) S.fl -= dt; if (S.msgT > 0) { S.msgT -= dt; if (S.msgT <= 0 && !S.over) T.msg.textContent = ''; }
+      var topY = S.stack.length * BH, ty = topY - 2.2; S.camY += (ty - S.camY) * Math.min(1, dt * 2.5);
+      var ang = .78 + Math.sin(tt * .15) * .12 + (S.over ? tt * .1 : 0), R = 9.5;
+      g.begin([Math.cos(ang) * R, S.camY + 5.6, Math.sin(ang) * R], [0, S.camY + .4, 0], .95, '#0b1030');
+      for (var i2 = 0; i2 < stars.length; i2++) { var s2 = stars[i2]; g.draw('box', s2.x + Math.cos(ang) * 0, S.camY + s2.y - 8, s2.z, .12, .12, .12, '#ffffff', { emit: 1, nofog: true }); }
+      for (var q = 0; q < 14; q++) { var qa = q * .9 + tt * .08, qr = 14 + (q % 4) * 3; g.draw('sphere', Math.cos(qa) * qr, S.camY + 1 + ((q * 7) % 9) - 3, Math.sin(qa) * qr - 6, .5 + (q % 3) * .25, .5 + (q % 3) * .25, .5 + (q % 3) * .25, hue(q * 3), { emit: .9, alpha: .55 }); }
+      S.stack.forEach(function (b, i) { var flash = i === S.stack.length - 1 && S.fl > 0 ? { emit: S.fl * 2 } : {}; g.draw('box', b.x, i * BH + BH / 2 - (i === 0 ? 0 : 0), b.z, b.w, BH, b.d, b.col, flash); });
+      if (!S.over) { var cb = S.cur; g.draw('box', cb.x, cb.y + BH / 2, cb.z, cb.w, BH, cb.d, cb.col, { emit: .25 }); }
+      S.deb.forEach(function (d) { g.draw('box', d.x, d.y + BH / 2, d.z, d.w, BH, d.d, d.col, { alpha: Math.max(.2, d.a) }); });
+      g.draw('box', 0, -.3, 0, 7, .5, 7, '#232a63', { emit: .12 }); g.draw('box', 0, -1.2, 0, 4.4, 1.6, 4.4, '#171c48', {});
+    });
+    reset(); return function () { stop(); off(); g.dispose(); };
+  }
   function g3_penalty(stage, ui) {
     if (need3D(stage)) return function () { };
     var T = mk3(stage, 3, 4), g = G3.create(T.cv, { fog: '#0b1530', fogNear: 30, fogFar: 120, light: [.3, 1, .5] });
@@ -11715,6 +11759,7 @@ NEWGAMES.push({
     applyQ(); buildWorld(); reset();
     return function () { stop(); document.removeEventListener('keydown', kd); g.dispose(); };
   }
+  NEWGAMES.push({ name: 'Stack Tower 3D', icon: '🧱', ac: '#00eaff', desc: 'Real 3D tower: drop blocks, land them perfectly', cat: 'Arcade', mood: 'play', ml: ['സ്റ്റാക്ക് ടവർ 3D', 'ത്രീഡി ടവർ: ബ്ലോക്കുകൾ കൃത്യമായി അടുക്കൂ'], lb: ['st3d', '🧱 Stack Tower 3D', '', 0], start: g3_stack, best: function () { return 'Best: ' + (store('st3d') || 0); } });
   NEWGAMES.push({ name: 'Penalty Kick 3D', icon: '🥅', ac: '#35e07a', desc: 'Real 3D shootout: swipe to curl it past the keeper', cat: 'Sports', mood: 'play', ml: ['പെനാൽറ്റി കിക്ക് 3D', 'ത്രീഡി ഷൂട്ടൗട്ട്: സ്വൈപ്പ് ചെയ്ത് കീപ്പറെ മറികടക്കൂ'], lb: ['pk3d', '🥅 Penalty Kick 3D', '', 0], start: g3_penalty, best: function () { return 'Best: ' + (store('pk3d') || 0) + '/5'; } });
   NEWGAMES.push({ name: 'Highway Racer 3D', icon: '🏎', ac: '#ff3cac', desc: 'Real 3D night highway: weave through traffic', cat: 'Arcade', mood: 'drive', ml: ['ഹൈവേ റേസർ 3D', 'ത്രീഡി ഹൈവേയിൽ ട്രാഫിക്കിനിടയിലൂടെ പായൂ'], lb: ['g3_racer', '🏎 Highway Racer 3D', '', 0], start: g3_racer, best: function () { return K.bestText('g3_racer'); } });
 })();
