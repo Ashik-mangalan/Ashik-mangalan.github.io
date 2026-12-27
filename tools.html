@@ -279,14 +279,14 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('service-worker
     var isFinal = e.results[e.results.length - 1].isFinal;
     if (!lower) return;
 
-    if (!awake) {
+    if (!awake && WAKE.test(lower)) {
       siriBar.style.display = 'flex'; siriLabel.textContent = 'HEARD'; siriText.textContent = transcript;
       clearTimeout(heardT);
       heardT = setTimeout(function () { if (!awake) siriBar.style.display = 'none'; }, 2200);
     }
 
     var wm = lower.match(WAKE);
-    if (wm || awake || CMD.test(lower)) {
+    if (wm || awake) {
       var afterWake = wm ? lower.slice(wm.index + wm[0].length).replace(/^[,\s]+/, '').trim() : lower;
       if (!awake) {
         awake = true;

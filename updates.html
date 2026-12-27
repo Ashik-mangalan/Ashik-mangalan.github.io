@@ -33,6 +33,7 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:20px 16px 30
 <main>
 <h1>What I'm <span>building</span></h1><p class="sub">Short updates on the Manux website, app and games. Newest first.</p>
 
+<article class="card"><time>Latest</time><h2>Assistant wakes only on “Hi Max”</h2><ul><li>It now ignores everything you say unless you start with “Hi / Hey / OK Max”</li><li>Plain commands like “open games” no longer trigger it, and nothing is shown on screen until it hears the wake word</li></ul></article>
 <article class="card"><time>Latest</time><h2>AI assistant now lives in Settings</h2><ul><li>The floating bot button is gone from every page</li><li>Menu → Settings (below Contact Me) has an on/off switch for the AI assistant (Max)</li><li>When on, say “Hi Max” + a page or game name from anywhere on the site</li><li>Off by default; the microphone is only used while it is on</li></ul></article>
 <article class="card"><time>Latest</time><h2>Batch 8: Snake, Tetris, Minesweeper, Flappy</h2><ul><li>Snake: Walls / Wrap / Rocks modes and golden +3 orbs</li><li>Tetris: 📦 Hold piece (button or C key)</li><li>Minesweeper: 💡 Hint (+10 s)</li><li>Flappy: 🛡 shield orb (one free crash) and Bronze / Silver / Gold medals</li></ul></article>
 <article class="card"><time>Latest</time><h2>Batch 7: Rock Paper Scissors, Tic-Tac-Toe, Connect Four, Higher or Lower, Number Guess</h2><ul><li>Rock Paper Scissors: first to 3 / 5 / 7 and a Smart CPU that learns your habits</li><li>Tic-Tac-Toe: ↶ Undo</li><li>Connect Four: ↶ Undo + 💡 Hint</li><li>Higher or Lower: live odds and cards left</li><li>Number Guess: shows how many tries perfect play needs</li></ul></article>
@@ -368,14 +369,14 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:20px 16px 30
     var isFinal = e.results[e.results.length - 1].isFinal;
     if (!lower) return;
 
-    if (!awake) {
+    if (!awake && WAKE.test(lower)) {
       siriBar.style.display = 'flex'; siriLabel.textContent = 'HEARD'; siriText.textContent = transcript;
       clearTimeout(heardT);
       heardT = setTimeout(function () { if (!awake) siriBar.style.display = 'none'; }, 2200);
     }
 
     var wm = lower.match(WAKE);
-    if (wm || awake || CMD.test(lower)) {
+    if (wm || awake) {
       var afterWake = wm ? lower.slice(wm.index + wm[0].length).replace(/^[,\s]+/, '').trim() : lower;
       if (!awake) {
         awake = true;
