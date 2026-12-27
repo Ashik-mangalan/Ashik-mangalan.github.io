@@ -11361,6 +11361,67 @@ NEWGAMES.push({
     });
     reset(); return function () { stop(); off(); g.dispose(); };
   }
+  function g3_snake(stage, ui) {
+    if (need3D(stage)) return function () { };
+    var T = mk3(stage, 1, 1), g = G3.create(T.cv, { fog: '#0a1030', fogNear: 16, fogFar: 44, light: [.3, 1, .5] });
+    if (!g) { stage.appendChild(h('div', 'rpsout', 'WebGL could not start.')); return function () { }; }
+    var getLvl = ui.level('sn3d', ['Easy', 'Normal', 'Hard'], 1, function () { reset(); }, 'Speed');
+    var getMode = ui.level('sn3d_m', ['Walls', 'Wrap'], 0, function () { reset(); }, 'Mode');
+    var info = h('div', 'rpsout', 'Swipe or use the arrows to start'); stage.appendChild(info);
+    var pad = h('div', 'dpad');
+    [['▲', 'up', 'u'], ['◀', 'left', 'l'], ['▶', 'right', 'r'], ['▼', 'down', 'd']].forEach(function (a) { var b = h('button', 'dbtn ' + a[2], a[0]); b.type = 'button'; b.addEventListener('pointerdown', function (e) { e.preventDefault(); turn(a[1]); }); pad.appendChild(b); });
+    stage.appendChild(pad);
+    stage.appendChild(h('p', 'hint', 'Real 3D snake: swipe on the board, use the arrows, or arrow keys / WASD. Eat the glowing orbs, golden ones give +3 but vanish fast. In Wrap mode the edges connect.'));
+    var N = 15, best = {}, S, tt = 0, shake = 0, mesh = null;
+    function bst() { return store('sn3d_' + getLvl() + '_' + getMode()) || 0; }
+    function lab() { ui.score('Score ' + S.score + ' · Best ' + bst()); T.hud.innerHTML = '<span>🐍 ' + S.score + '</span><span>' + (getMode() ? 'Wrap' : 'Walls') + '</span><span>Best ' + bst() + '</span>'; }
+    function buildFloor() {
+      var b = G3.builder(), x, z;
+      for (x = 0; x < N; x++) for (z = 0; z < N; z++) b.add('box', x - 7, -.1, z - 7, 1, .2, 1, (x + z) % 2 ? '#16204f' : '#1b2760', {});
+      if (!getMode()) { b.add('box', 0, .25, -7.75, N + 1.2, .5, .5, '#3a4a9a', { emit: .25 }); b.add('box', 0, .25, 7.75, N + 1.2, .5, .5, '#3a4a9a', { emit: .25 }); b.add('box', -7.75, .25, 0, .5, .5, N, '#3a4a9a', { emit: .25 }); b.add('box', 7.75, .25, 0, .5, .5, N, '#3a4a9a', { emit: .25 }); }
+      else { b.add('box', 0, .05, -7.75, N + 1.2, .1, .3, '#35e07a', { emit: .5 }); b.add('box', 0, .05, 7.75, N + 1.2, .1, .3, '#35e07a', { emit: .5 }); b.add('box', -7.75, .05, 0, .3, .1, N, '#35e07a', { emit: .5 }); b.add('box', 7.75, .05, 0, .3, .1, N, '#35e07a', { emit: .5 }); }
+      mesh = g.mesh(b);
+    }
+    function spawn() { do { S.food = { x: Math.floor(Math.random() * N), y: Math.floor(Math.random() * N), gold: S.score > 2 && Math.random() < .16, t: 40 }; } while (S.sn.some(function (s) { return s.x === S.food.x && s.y === S.food.y; })); }
+    function reset() { S = { sn: [{ x: 7, y: 7 }, { x: 6, y: 7 }, { x: 5, y: 7 }], prev: null, dir: { x: 1, y: 0 }, dq: [], score: 0, status: 'ready', delay: [.2, .15, .11][getLvl()], acc: 0, food: null, cam: { x: 0, z: 0 }, parts: [] }; S.prev = S.sn.map(function (s) { return { x: s.x, y: s.y }; }); spawn(); buildFloor(); lab(); T.msg.textContent = ''; info.textContent = 'Swipe or use the arrows to start'; }
+    function turn(n) {
+      var d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[n]; if (S.status === 'over') { reset(); return; } if (S.status === 'ready') { S.status = 'play'; Snd.fx('go'); info.textContent = ''; }
+      var ref = S.dq.length ? S.dq[S.dq.length - 1] : S.dir; if ((d[0] === -ref.x && d[1] === -ref.y) || (d[0] === ref.x && d[1] === ref.y)) return; if (S.dq.length < 3) S.dq.push({ x: d[0], y: d[1] });
+    }
+    function burst(x, z, col, n) { for (var i = 0; i < n; i++) { var a = Math.random() * 6.283, v = 1.5 + Math.random() * 3; S.parts.push({ x: x, y: .5, z: z, vx: Math.cos(a) * v, vy: 2 + Math.random() * 3, vz: Math.sin(a) * v, l: .7, c: col }); } }
+    function step() {
+      if (S.dq.length) S.dir = S.dq.shift();
+      var hd = { x: S.sn[0].x + S.dir.x, y: S.sn[0].y + S.dir.y }; if (getMode()) { hd.x = (hd.x + N) % N; hd.y = (hd.y + N) % N; }
+      if (S.food.gold && --S.food.t <= 0) spawn();
+      var eat = hd.x === S.food.x && hd.y === S.food.y, body = eat ? S.sn : S.sn.slice(0, -1);
+      if (hd.x < 0 || hd.y < 0 || hd.x >= N || hd.y >= N || body.some(function (s) { return s.x === hd.x && s.y === hd.y; })) {
+        S.status = 'over'; shake = .5; Snd.fx('hurt'); vib(100); burst(S.sn[0].x - 7, S.sn[0].y - 7, '#00eaff', 30);
+        var old = bst(); if (S.score > old) { put('sn3d_' + getLvl() + '_' + getMode(), S.score); Snd.fx('win'); } if (S.score > 0) lbAdd('sn3d', S.score); T.msg.style.color = '#fff'; T.msg.textContent = 'Game over · ' + S.score; info.textContent = 'Tap an arrow to play again'; lab(); return;
+      }
+      S.prev = S.sn.map(function (s) { return { x: s.x, y: s.y }; }); S.sn.unshift(hd);
+      if (eat) { var gold = S.food.gold; S.score += gold ? 3 : 1; if (gold) S.sn.push({ x: S.sn[S.sn.length - 1].x, y: S.sn[S.sn.length - 1].y }); Snd.fx(gold ? 'chime' : 'eat'); vib(15); burst(hd.x - 7, hd.y - 7, gold ? '#ffd93d' : '#d19cff', 16); spawn(); lab(); if (S.delay > [.1, .075, .055][getLvl()] && S.score % 3 === 0) S.delay -= .005; } else S.sn.pop();
+    }
+    swipe(T.cv, function (d) { turn(d); });
+    var off = onKeys(function (e) { var m = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right' }[e.key]; if (m) { e.preventDefault(); turn(m); } });
+    function lerp(a, b, t) { return a + (b - a) * t; }
+    var stop = loopFn(function (dt) {
+      if (dt > .05) dt = .05; tt += dt; if (S.status === 'play') { S.acc += dt; while (S.acc >= S.delay && S.status === 'play') { S.acc -= S.delay; step(); } }
+      var a = S.status === 'play' ? Math.min(1, S.acc / S.delay) : 1, n = S.sn.length, pts = S.sn.map(function (s, k) { var p0 = S.prev[Math.min(k, S.prev.length - 1)], jmp = Math.abs(p0.x - s.x) > 1 || Math.abs(p0.y - s.y) > 1; return { x: (jmp ? s.x : lerp(p0.x, s.x, a)) - 7, z: (jmp ? s.y : lerp(p0.y, s.y, a)) - 7 }; });
+      S.cam.x += (pts[0].x * .35 - S.cam.x) * Math.min(1, dt * 3); S.cam.z += (pts[0].z * .35 - S.cam.z) * Math.min(1, dt * 3);
+      S.parts.forEach(function (p) { p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.vy -= 9 * dt; p.l -= dt; }); S.parts = S.parts.filter(function (p) { return p.l > 0 && p.y > 0; });
+      var sk = shake > 0 ? (Math.random() - .5) * shake : 0; if (shake > 0) shake -= dt;
+      g.begin([S.cam.x + sk, 15, S.cam.z + 11 + sk], [S.cam.x * .6, 0, S.cam.z * .6 - .5], .9, '#0a1030');
+      g.draw(mesh, 0, 0, 0, 1, 1, 1, null, {});
+      g.draw('box', 0, -.6, 0, N + 3, .8, N + 3, '#0f1640', {});
+      var f = S.food, bob = Math.sin(tt * 4) * .08, fc = f.gold ? '#ffd93d' : '#c084fc', fs = .5 + Math.sin(tt * 6) * .05;
+      g.draw('sphere', f.x - 7, .5 + bob, f.y - 7, fs, fs, fs, fc, { emit: .9, spec: 1, shine: 60 }); g.draw('cyl', f.x - 7, .02, f.y - 7, .9 + Math.sin(tt * 4) * .08, .02, .9 + Math.sin(tt * 4) * .08, fc, { emit: .7, alpha: .35 });
+      for (var k = n - 1; k >= 0; k--) { var pg = k / Math.max(1, n - 1), sc = .86 - .22 * pg, col = k === 0 ? '#9ff8ff' : 'hsl(0,0%,0%)'; if (k > 0) { var hh = 175 - pg * 40, ll = 72 - pg * 22; col = hsl(hh, .9, ll / 100); } g.draw(k === 0 ? 'box' : 'sphere', pts[k].x, .45, pts[k].z, sc, k === 0 ? .8 : sc, sc, col, { emit: k === 0 ? .35 : .55, spec: .9, shine: 50 }); }
+      var hd = S.dir, hx = pts[0].x, hz = pts[0].z, px = -hd.y, pz = hd.x; [-1, 1].forEach(function (sd) { g.draw('sphere', hx + hd.x * .2 + px * .2 * sd, .72, hz + hd.y * .2 + pz * .2 * sd, .2, .2, .2, '#ffffff', { emit: .5 }); g.draw('sphere', hx + hd.x * .28 + px * .2 * sd, .72, hz + hd.y * .28 + pz * .2 * sd, .1, .1, .1, '#101018', {}); });
+      S.parts.forEach(function (p) { g.draw('sphere', p.x, p.y, p.z, .12, .12, .12, p.c, { emit: 1, alpha: Math.min(1, p.l * 2) }); });
+    });
+    function hsl(h2, s2, l2) { var c = (1 - Math.abs(2 * l2 - 1)) * s2, x = c * (1 - Math.abs((h2 / 60) % 2 - 1)), m = l2 - c / 2, r = 0, gg = 0, b = 0; if (h2 < 60) { r = c; gg = x; } else if (h2 < 120) { r = x; gg = c; } else if (h2 < 180) { gg = c; b = x; } else if (h2 < 240) { gg = x; b = c; } else if (h2 < 300) { r = x; b = c; } else { r = c; b = x; } function hx(v) { var q = Math.round((v + m) * 255).toString(16); return q.length < 2 ? '0' + q : q; } return '#' + hx(r) + hx(gg) + hx(b); }
+    reset(); return function () { stop(); off(); g.dispose(); };
+  }
   function g3_penalty(stage, ui) {
     if (need3D(stage)) return function () { };
     var T = mk3(stage, 3, 4), g = G3.create(T.cv, { fog: '#0b1530', fogNear: 30, fogFar: 120, light: [.3, 1, .5] });
@@ -11760,6 +11821,7 @@ NEWGAMES.push({
     return function () { stop(); document.removeEventListener('keydown', kd); g.dispose(); };
   }
   NEWGAMES.push({ name: 'Stack Tower 3D', icon: '🧱', ac: '#00eaff', desc: 'Real 3D tower: drop blocks, land them perfectly', cat: 'Arcade', mood: 'play', ml: ['സ്റ്റാക്ക് ടവർ 3D', 'ത്രീഡി ടവർ: ബ്ലോക്കുകൾ കൃത്യമായി അടുക്കൂ'], lb: ['st3d', '🧱 Stack Tower 3D', '', 0], start: g3_stack, best: function () { return 'Best: ' + (store('st3d') || 0); } });
+  NEWGAMES.push({ name: 'Snake 3D', icon: '🐍', ac: '#00eaff', desc: 'Real 3D snake: glowing orbs, walls or wrap-around', cat: 'Arcade', mood: 'play', ml: ['സ്നേക്ക് 3D', 'ത്രീഡി പാമ്പ്: തിളങ്ങുന്ന ഓർബുകൾ തിന്നൂ'], lb: ['sn3d', '🐍 Snake 3D', '', 0], start: g3_snake, best: function () { return 'Best: ' + Math.max(store('sn3d_0_0') || 0, store('sn3d_1_0') || 0, store('sn3d_2_0') || 0); } });
   NEWGAMES.push({ name: 'Penalty Kick 3D', icon: '🥅', ac: '#35e07a', desc: 'Real 3D shootout: swipe to curl it past the keeper', cat: 'Sports', mood: 'play', ml: ['പെനാൽറ്റി കിക്ക് 3D', 'ത്രീഡി ഷൂട്ടൗട്ട്: സ്വൈപ്പ് ചെയ്ത് കീപ്പറെ മറികടക്കൂ'], lb: ['pk3d', '🥅 Penalty Kick 3D', '', 0], start: g3_penalty, best: function () { return 'Best: ' + (store('pk3d') || 0) + '/5'; } });
   NEWGAMES.push({ name: 'Highway Racer 3D', icon: '🏎', ac: '#ff3cac', desc: 'Real 3D night highway: weave through traffic', cat: 'Arcade', mood: 'drive', ml: ['ഹൈവേ റേസർ 3D', 'ത്രീഡി ഹൈവേയിൽ ട്രാഫിക്കിനിടയിലൂടെ പായൂ'], lb: ['g3_racer', '🏎 Highway Racer 3D', '', 0], start: g3_racer, best: function () { return K.bestText('g3_racer'); } });
 })();
