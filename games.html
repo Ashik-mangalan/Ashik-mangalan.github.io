@@ -11535,6 +11535,58 @@ NEWGAMES.push({
     });
     reset(); return function () { stop(); off(); window.removeEventListener('keyup', kup); window.removeEventListener('pointerup', up); g.dispose(); };
   }
+  function g3_pong(stage, ui) {
+    if (need3D(stage)) return function () { };
+    var T = mk3(stage, 3, 4), g = G3.create(T.cv, { fog: '#0a0f2e', fogNear: 22, fogFar: 60, light: [.3, 1, .6] });
+    if (!g) { stage.appendChild(h('div', 'rpsout', 'WebGL could not start.')); return function () { }; }
+    var info = h('div', 'rpsout', 'Drag to move your paddle, tap to serve'); stage.appendChild(info);
+    var lvRow = h('div', 'sdt'), lvTxt = h('span', 'pz-lbl2', ''); stage.appendChild(lvRow);
+    stage.appendChild(h('p', 'hint', 'Real 3D Pong vs the CPU, 10 opponents (level 1 is slow, level 10 is fast and smart). First to 7 points wins and unlocks the next opponent. Drag on the board or use ◀ ▶ keys. Hit the ball with the paddle edge for sharper angles.'));
+    var NL = 10, selLv = 1, unl = Math.max(1, Math.min(NL, store('pg3d_unl') || 1)), wonT = store('pg3d') || 0;
+    lvRow.appendChild(button('◀', function () { if (selLv > 1) { selLv--; reset(); } }, 'btn small')); lvRow.appendChild(lvTxt); lvRow.appendChild(button('▶', function () { if (selLv < unl) { selLv++; reset(); } }, 'btn small'));
+    var FW = 4, ZP = 6, ZA = -6, PW = 1.8, R = .24, S, tt = 0, keys = { l: 0, r: 0 }, W = 7;
+    function lab() { T.hud.innerHTML = '<span>You ' + S.ps + '</span><span>Lv ' + S.lv + '</span><span>CPU ' + S.as + '</span>'; ui.score('You ' + S.ps + ' – ' + S.as + ' CPU · Level ' + S.lv + ' · Wins ' + wonT); lvTxt.textContent = 'Opponent ' + selLv + ' / ' + NL; }
+    function bsp() { return 7 + S.lv * .6 + S.rally * .15; }
+    function reset() { S = { lv: selLv, ps: 0, as: 0, px: 0, ax: 0, bx: 0, bz: ZP - .6, vx: 0, vz: 0, st: 'ready', rally: 0, serve: 1, tr: [], wait: 0, pf: 0, af: 0 }; T.msg.textContent = ''; info.textContent = 'Opponent ' + S.lv + ': drag to move, tap to serve'; lab(); }
+    function serve() { var a = (Math.random() - .5) * .8, v = bsp(); S.vx = Math.sin(a) * v; S.vz = -S.serve * Math.cos(a) * v; S.st = 'play'; S.rally = 0; info.textContent = ''; }
+    function launch() { if (S.st === 'over') { reset(); return; } if (S.st === 'ready') { S.bx = S.serve > 0 ? S.px : S.ax; S.bz = S.serve > 0 ? ZP - .6 : ZA + .6; serve(); } }
+    function setPx(x) { S.px = Math.max(-FW + PW / 2, Math.min(FW - PW / 2, x)); }
+    var down = false;
+    T.cv.addEventListener('pointerdown', function (e) { e.preventDefault(); down = true; var r = T.cv.getBoundingClientRect(); setPx(((e.clientX - r.left) / r.width - .5) * 10); launch(); });
+    T.cv.addEventListener('pointermove', function (e) { var r = T.cv.getBoundingClientRect(); if (down || e.pointerType === 'mouse') setPx(((e.clientX - r.left) / r.width - .5) * 10); });
+    window.addEventListener('pointerup', up); function up() { down = false; }
+    var off = onKeys(function (e) { if (e.key === 'ArrowLeft') keys.l = 1; else if (e.key === 'ArrowRight') keys.r = 1; else if (e.key === ' ') { e.preventDefault(); launch(); } });
+    function kup(e) { if (e.key === 'ArrowLeft') keys.l = 0; else if (e.key === 'ArrowRight') keys.r = 0; } window.addEventListener('keyup', kup);
+    function point(p) {
+      if (p) S.ps++; else S.as++; Snd.fx(p ? 'chime' : 'bad'); vib(p ? 15 : 50); S.serve = p ? -1 : 1; S.rally = 0; S.vx = S.vz = 0; lab();
+      if (S.ps >= W || S.as >= W) { S.st = 'over'; if (S.ps >= W) { wonT++; put('pg3d', wonT); if (S.lv >= unl && S.lv < NL) { unl = S.lv + 1; put('pg3d_unl', unl); } T.msg.style.color = '#ffd93d'; T.msg.textContent = S.lv >= NL ? '🏆 CHAMPION!' : '⭐ YOU WIN'; lbAdd('pg3d', wonT); confetti(); Snd.fx('levelup'); info.textContent = S.lv < NL ? 'Tap for next opponent' : 'Tap to play again'; if (S.lv < NL) selLv = S.lv + 1; } else { T.msg.style.color = '#fff'; T.msg.textContent = 'CPU wins'; info.textContent = 'Tap to retry'; } lab(); }
+      else { S.st = 'ready'; S.wait = .7; info.textContent = 'Tap to serve'; S.bx = 0; S.bz = p ? ZA + .6 : ZP - .6; }
+    }
+    var stop = loopFn(function (dt) {
+      if (dt > .05) dt = .05; tt += dt;
+      if (keys.l || keys.r) setPx(S.px + (keys.r - keys.l) * 8 * dt);
+      var asp = 2.2 + S.lv * .55;
+      if (S.st === 'play') {
+        var n = 3; for (var i = 0; i < n; i++) {
+          S.bx += S.vx * dt / n; S.bz += S.vz * dt / n;
+          if (S.bx < -FW + R) { S.bx = -FW + R; S.vx = Math.abs(S.vx); Snd.fx('tick'); } if (S.bx > FW - R) { S.bx = FW - R; S.vx = -Math.abs(S.vx); Snd.fx('tick'); }
+          if (S.vz > 0 && S.bz > ZP - .35 && S.bz < ZP + .3 && Math.abs(S.bx - S.px) < PW / 2 + R) { var o = (S.bx - S.px) / (PW / 2); S.rally++; var v = bsp(), a = o * 1.05; S.vx = Math.sin(a) * v; S.vz = -Math.cos(a) * v; S.bz = ZP - .35; S.pf = .2; Snd.fx('land'); }
+          if (S.vz < 0 && S.bz < ZA + .35 && S.bz > ZA - .3 && Math.abs(S.bx - S.ax) < PW / 2 + R) { var o2 = (S.bx - S.ax) / (PW / 2); S.rally++; var v2 = bsp(), a2 = o2 * 1.0; S.vx = Math.sin(a2) * v2; S.vz = Math.cos(a2) * v2; S.bz = ZA + .35; S.af = .2; Snd.fx('land'); }
+        }
+        if (S.bz > ZP + 1.2) point(0); else if (S.bz < ZA - 1.2) point(1);
+        var tx = S.vz < 0 ? S.bx + (S.lv < 4 ? Math.sin(tt * 2) * 1.2 : 0) : 0, d = tx - S.ax; S.ax += Math.max(-asp * dt, Math.min(asp * dt, d)); S.ax = Math.max(-FW + PW / 2, Math.min(FW - PW / 2, S.ax));
+      } else if (S.st === 'ready') { S.bx = S.serve > 0 ? S.px : S.ax; S.bz = S.serve > 0 ? ZP - .6 : ZA + .6; if (S.serve < 0) { S.wait -= dt; if (S.wait <= 0) launch(); } }
+      S.tr.push({ x: S.bx, z: S.bz }); if (S.tr.length > 8) S.tr.shift(); if (S.pf > 0) S.pf -= dt; if (S.af > 0) S.af -= dt;
+      g.begin([S.px * .2, 9, 11.5], [0, 0, -.3], .95, '#0a0f2e');
+      g.draw('box', 0, -.3, 0, FW * 2 + .6, .4, 13.4, '#141b4d', {}); g.draw('box', 0, -.08, 0, FW * 2, .02, .08, '#3a4ad0', { emit: .6 });
+      g.draw('box', -FW - .15, .25, 0, .3, .6, 13.4, '#4a5bd0', { emit: .5 }); g.draw('box', FW + .15, .25, 0, .3, .6, 13.4, '#4a5bd0', { emit: .5 });
+      g.draw('box', S.ax, .22, ZA, PW, .38, .45, '#ff4d6d', { emit: S.af > 0 ? .9 : .35, spec: .9, shine: 60 });
+      g.draw('box', S.px, .22, ZP, PW, .38, .45, '#35e0ff', { emit: S.pf > 0 ? .9 : .35, spec: .9, shine: 60 });
+      for (var k = 0; k < S.tr.length; k++) g.draw('sphere', S.tr[k].x, .3, S.tr[k].z, R * (.4 + k * .05), R * (.4 + k * .05), R * (.4 + k * .05), '#ffffff', { emit: 1, alpha: k * .05 });
+      g.draw('sphere', S.bx, .3, S.bz, R * 2, R * 2, R * 2, '#ffffff', { emit: .9, spec: 1, shine: 80 });
+    });
+    reset(); return function () { stop(); off(); window.removeEventListener('keyup', kup); window.removeEventListener('pointerup', up); g.dispose(); };
+  }
   function g3_penalty(stage, ui) {
     if (need3D(stage)) return function () { };
     var T = mk3(stage, 3, 4), g = G3.create(T.cv, { fog: '#0b1530', fogNear: 30, fogFar: 120, light: [.3, 1, .5] });
@@ -11936,6 +11988,7 @@ NEWGAMES.push({
   NEWGAMES.push({ name: 'Stack Tower 3D', icon: '🧱', ac: '#00eaff', desc: 'Real 3D tower: drop blocks, land them perfectly', cat: 'Arcade', mood: 'play', ml: ['സ്റ്റാക്ക് ടവർ 3D', 'ത്രീഡി ടവർ: ബ്ലോക്കുകൾ കൃത്യമായി അടുക്കൂ'], lb: ['st3d', '🧱 Stack Tower 3D', '', 0], start: g3_stack, best: function () { return 'Best: ' + (store('st3d') || 0); } });
   NEWGAMES.push({ name: 'Snake 3D', icon: '🐍', ac: '#00eaff', desc: 'Real 3D snake: glowing orbs, walls or wrap-around', cat: 'Arcade', mood: 'play', ml: ['സ്നേക്ക് 3D', 'ത്രീഡി പാമ്പ്: തിളങ്ങുന്ന ഓർബുകൾ തിന്നൂ'], lb: ['sn3d', '🐍 Snake 3D', '', 0], start: g3_snake, best: function () { return 'Best: ' + Math.max(store('sn3d_0_0') || 0, store('sn3d_1_0') || 0, store('sn3d_2_0') || 0); } });
   NEWGAMES.push({ name: 'Breakout 3D', icon: '🧱', ac: '#ff4dd8', desc: 'Real 3D Breakout: 10 levels, power-up capsules', cat: 'Arcade', mood: 'play', ml: ['ബ്രേക്കൗട്ട് 3D', 'ത്രീഡി ബ്രേക്കൗട്ട്: 10 ലെവൽ, പവർ-അപ്പ്'], lb: ['br3d', '🧱 Breakout 3D', '', 0], start: g3_breakout, best: function () { return 'Best: ' + (store('br3d') || 0); } });
+  NEWGAMES.push({ name: 'Pong 3D', icon: '🏓', ac: '#35e0ff', desc: 'Real 3D Pong vs CPU: 10 opponents', cat: 'Arcade', mood: 'play', ml: ['പോങ് 3D', 'ത്രീഡി പോങ്: 10 എതിരാളികൾ'], lb: ['pg3d', '🏓 Pong 3D wins', '', 0], start: g3_pong, best: function () { return 'Wins: ' + (store('pg3d') || 0); } });
   NEWGAMES.push({ name: 'Penalty Kick 3D', icon: '🥅', ac: '#35e07a', desc: 'Real 3D shootout: swipe to curl it past the keeper', cat: 'Sports', mood: 'play', ml: ['പെനാൽറ്റി കിക്ക് 3D', 'ത്രീഡി ഷൂട്ടൗട്ട്: സ്വൈപ്പ് ചെയ്ത് കീപ്പറെ മറികടക്കൂ'], lb: ['pk3d', '🥅 Penalty Kick 3D', '', 0], start: g3_penalty, best: function () { return 'Best: ' + (store('pk3d') || 0) + '/5'; } });
   NEWGAMES.push({ name: 'Highway Racer 3D', icon: '🏎', ac: '#ff3cac', desc: 'Real 3D night highway: weave through traffic', cat: 'Arcade', mood: 'drive', ml: ['ഹൈവേ റേസർ 3D', 'ത്രീഡി ഹൈവേയിൽ ട്രാഫിക്കിനിടയിലൂടെ പായൂ'], lb: ['g3_racer', '🏎 Highway Racer 3D', '', 0], start: g3_racer, best: function () { return K.bestText('g3_racer'); } });
 })();
