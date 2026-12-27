@@ -11366,46 +11366,68 @@ NEWGAMES.push({
     var T = mk3(stage, 1, 1), g = G3.create(T.cv, { fog: '#0a1030', fogNear: 16, fogFar: 44, light: [.3, 1, .5] });
     if (!g) { stage.appendChild(h('div', 'rpsout', 'WebGL could not start.')); return function () { }; }
     var getLvl = ui.level('sn3d', ['Easy', 'Normal', 'Hard'], 1, function () { reset(); }, 'Speed');
-    var getMode = ui.level('sn3d_m', ['Walls', 'Wrap'], 0, function () { reset(); }, 'Mode');
+    var getMode = ui.level('sn3d_m', ['Campaign', 'Free: Walls', 'Free: Wrap'], 0, function () { reset(); }, 'Mode');
+    function camp() { return getMode() === 0; } function wrapM() { return getMode() === 2; }
+    var NL = 12, selLv = 1, unl = Math.max(1, Math.min(NL, store('sn3d_unl') || 1));
+    function layout(L) {
+      var w = [], i, x, y;
+      function box(x0, y0, x1, y1) { for (x = x0; x <= x1; x++) for (y = y0; y <= y1; y++) w.push({ x: x, y: y }); }
+      if (L === 3) { box(3, 3, 11, 3); box(3, 11, 11, 11); }
+      else if (L === 4) { box(3, 3, 4, 4); box(10, 3, 11, 4); box(3, 10, 4, 11); box(10, 10, 11, 11); }
+      else if (L === 5) { box(7, 1, 7, 4); box(7, 10, 7, 13); box(1, 7, 2, 7); }
+      else if (L === 6) { box(2, 4, 6, 4); box(8, 4, 12, 4); box(2, 10, 6, 10); box(8, 10, 12, 10); }
+      else if (L === 7) { box(3, 2, 11, 2); box(3, 12, 11, 12); box(3, 3, 3, 5); box(11, 3, 11, 5); box(3, 9, 3, 11); box(11, 9, 11, 11); }
+      else if (L === 8) { box(2, 3, 9, 3); box(5, 11, 12, 11); box(12, 4, 12, 8); }
+      else if (L === 9) { for (x = 2; x <= 12; x += 2) for (y = 2; y <= 12; y += 4) w.push({ x: x, y: y }); }
+      else if (L === 10) { box(1, 3, 12, 3); box(2, 11, 13, 11); box(13, 4, 13, 6); }
+      else if (L === 11) { for (x = 1; x <= 13; x += 3) box(x, 2, x, 5); for (x = 2; x <= 13; x += 3) box(x, 9, x, 12); }
+      else if (L === 12) { box(2, 2, 12, 2); box(2, 12, 12, 12); box(2, 3, 2, 5); box(12, 3, 12, 5); box(2, 9, 2, 11); box(12, 9, 12, 11); box(5, 5, 9, 5); box(5, 9, 9, 9); }
+      return w.filter(function (c) { return !(c.x >= 3 && c.x <= 12 && c.y >= 6 && c.y <= 8); });
+    }
+    function need(L) { return Math.min(14, 4 + L); }
+    var lvRow = h('div', 'sdt'), lvTxt = h('span', 'pz-lbl2', ''), lvPrev = button('◀', function () { if (selLv > 1) { selLv--; reset(); } }, 'btn small'), lvNext = button('▶', function () { if (selLv < unl) { selLv++; reset(); } }, 'btn small');
+    lvRow.appendChild(lvPrev); lvRow.appendChild(lvTxt); lvRow.appendChild(lvNext);
     var info = h('div', 'rpsout', 'Swipe or use the arrows to start'); stage.appendChild(info);
     var pad = h('div', 'dpad');
     [['▲', 'up', 'u'], ['◀', 'left', 'l'], ['▶', 'right', 'r'], ['▼', 'down', 'd']].forEach(function (a) { var b = h('button', 'dbtn ' + a[2], a[0]); b.type = 'button'; b.addEventListener('pointerdown', function (e) { e.preventDefault(); turn(a[1]); }); pad.appendChild(b); });
-    stage.appendChild(pad);
-    stage.appendChild(h('p', 'hint', 'Real 3D snake: swipe on the board, use the arrows, or arrow keys / WASD. Eat the glowing orbs, golden ones give +3 but vanish fast. In Wrap mode the edges connect.'));
+    stage.appendChild(pad); stage.appendChild(lvRow);
+    stage.appendChild(h('p', 'hint', 'Real 3D snake with 12 levels, like the old phone classic: eat enough orbs to clear a level, then it gets faster and the maze gets harder. Swipe on the board, use the arrows, or arrow keys / WASD. Golden orbs give +3 but vanish fast. Free modes have no levels (Walls or Wrap-around). Use ◀ ▶ to replay any level you have unlocked.'));
     var N = 15, best = {}, S, tt = 0, shake = 0, mesh = null;
     function bst() { return store('sn3d_' + getLvl() + '_' + getMode()) || 0; }
-    function lab() { ui.score('Score ' + S.score + ' · Best ' + bst()); T.hud.innerHTML = '<span>🐍 ' + S.score + '</span><span>' + (getMode() ? 'Wrap' : 'Walls') + '</span><span>Best ' + bst() + '</span>'; }
+    function lab() { var md = camp() ? 'Lv ' + S.lv + ' · ' + S.eaten + '/' + S.need : (wrapM() ? 'Wrap' : 'Walls'); ui.score('Score ' + S.score + ' · ' + md + ' · Best ' + bst()); T.hud.innerHTML = '<span>🐍 ' + S.score + '</span><span>' + md + '</span><span>Best ' + bst() + '</span>'; lvRow.style.display = camp() ? '' : 'none'; lvTxt.textContent = 'Level ' + selLv + ' / ' + NL + (selLv >= unl && unl < NL ? ' (next locked)' : ''); }
     function buildFloor() {
       var b = G3.builder(), x, z;
       for (x = 0; x < N; x++) for (z = 0; z < N; z++) b.add('box', x - 7, -.1, z - 7, 1, .2, 1, (x + z) % 2 ? '#16204f' : '#1b2760', {});
-      if (!getMode()) { b.add('box', 0, .25, -7.75, N + 1.2, .5, .5, '#3a4a9a', { emit: .25 }); b.add('box', 0, .25, 7.75, N + 1.2, .5, .5, '#3a4a9a', { emit: .25 }); b.add('box', -7.75, .25, 0, .5, .5, N, '#3a4a9a', { emit: .25 }); b.add('box', 7.75, .25, 0, .5, .5, N, '#3a4a9a', { emit: .25 }); }
+      if (!wrapM()) { b.add('box', 0, .25, -7.75, N + 1.2, .5, .5, '#3a4a9a', { emit: .25 }); b.add('box', 0, .25, 7.75, N + 1.2, .5, .5, '#3a4a9a', { emit: .25 }); b.add('box', -7.75, .25, 0, .5, .5, N, '#3a4a9a', { emit: .25 }); b.add('box', 7.75, .25, 0, .5, .5, N, '#3a4a9a', { emit: .25 }); }
       else { b.add('box', 0, .05, -7.75, N + 1.2, .1, .3, '#35e07a', { emit: .5 }); b.add('box', 0, .05, 7.75, N + 1.2, .1, .3, '#35e07a', { emit: .5 }); b.add('box', -7.75, .05, 0, .3, .1, N, '#35e07a', { emit: .5 }); b.add('box', 7.75, .05, 0, .3, .1, N, '#35e07a', { emit: .5 }); }
+      S.walls.forEach(function (c) { b.add('box', c.x - 7, .4, c.y - 7, .95, .8, .95, '#8f74ff', { emit: .5 }); });
       mesh = g.mesh(b);
     }
-    function spawn() { do { S.food = { x: Math.floor(Math.random() * N), y: Math.floor(Math.random() * N), gold: S.score > 2 && Math.random() < .16, t: 40 }; } while (S.sn.some(function (s) { return s.x === S.food.x && s.y === S.food.y; })); }
-    function reset() { S = { sn: [{ x: 7, y: 7 }, { x: 6, y: 7 }, { x: 5, y: 7 }], prev: null, dir: { x: 1, y: 0 }, dq: [], score: 0, status: 'ready', delay: [.2, .15, .11][getLvl()], acc: 0, food: null, cam: { x: 0, z: 0 }, parts: [] }; S.prev = S.sn.map(function (s) { return { x: s.x, y: s.y }; }); spawn(); buildFloor(); lab(); T.msg.textContent = ''; info.textContent = 'Swipe or use the arrows to start'; }
+    function spawn() { do { S.food = { x: Math.floor(Math.random() * N), y: Math.floor(Math.random() * N), gold: S.score > 2 && Math.random() < .16, t: 40 }; } while (S.sn.some(function (s) { return s.x === S.food.x && s.y === S.food.y; }) || S.walls.some(function (c) { return c.x === S.food.x && c.y === S.food.y; })); }
+    function reset(keepScore) { var ks = keepScore && S ? S.score : 0, L = camp() ? selLv : 0; S = { lv: L, eaten: 0, need: camp() ? need(L) : 0, walls: camp() ? layout(L) : [], clearT: 0, sn: [{ x: 7, y: 7 }, { x: 6, y: 7 }, { x: 5, y: 7 }], prev: null, dir: { x: 1, y: 0 }, dq: [], score: ks, status: 'ready', delay: Math.max(.055, [.2, .15, .11][getLvl()] * (camp() ? 1 - .05 * (L - 1) : 1)), acc: 0, food: null, cam: { x: 0, z: 0 }, parts: [] }; S.prev = S.sn.map(function (s) { return { x: s.x, y: s.y }; }); spawn(); buildFloor(); lab(); T.msg.textContent = ''; info.textContent = camp() ? 'Level ' + L + ': eat ' + S.need + ' orbs. Swipe or use the arrows to start' : 'Swipe or use the arrows to start'; }
     function turn(n) {
-      var d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[n]; if (S.status === 'over') { reset(); return; } if (S.status === 'ready') { S.status = 'play'; Snd.fx('go'); info.textContent = ''; }
+      var d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[n]; if (S.status === 'clear') return; if (S.status === 'over') { reset(); return; } if (S.status === 'ready') { S.status = 'play'; Snd.fx('go'); info.textContent = ''; }
       var ref = S.dq.length ? S.dq[S.dq.length - 1] : S.dir; if ((d[0] === -ref.x && d[1] === -ref.y) || (d[0] === ref.x && d[1] === ref.y)) return; if (S.dq.length < 3) S.dq.push({ x: d[0], y: d[1] });
     }
     function burst(x, z, col, n) { for (var i = 0; i < n; i++) { var a = Math.random() * 6.283, v = 1.5 + Math.random() * 3; S.parts.push({ x: x, y: .5, z: z, vx: Math.cos(a) * v, vy: 2 + Math.random() * 3, vz: Math.sin(a) * v, l: .7, c: col }); } }
     function step() {
       if (S.dq.length) S.dir = S.dq.shift();
-      var hd = { x: S.sn[0].x + S.dir.x, y: S.sn[0].y + S.dir.y }; if (getMode()) { hd.x = (hd.x + N) % N; hd.y = (hd.y + N) % N; }
+      var hd = { x: S.sn[0].x + S.dir.x, y: S.sn[0].y + S.dir.y }; if (wrapM()) { hd.x = (hd.x + N) % N; hd.y = (hd.y + N) % N; }
       if (S.food.gold && --S.food.t <= 0) spawn();
       var eat = hd.x === S.food.x && hd.y === S.food.y, body = eat ? S.sn : S.sn.slice(0, -1);
-      if (hd.x < 0 || hd.y < 0 || hd.x >= N || hd.y >= N || body.some(function (s) { return s.x === hd.x && s.y === hd.y; })) {
+      if (hd.x < 0 || hd.y < 0 || hd.x >= N || hd.y >= N || body.some(function (s) { return s.x === hd.x && s.y === hd.y; }) || S.walls.some(function (c) { return c.x === hd.x && c.y === hd.y; })) {
         S.status = 'over'; shake = .5; Snd.fx('hurt'); vib(100); burst(S.sn[0].x - 7, S.sn[0].y - 7, '#00eaff', 30);
-        var old = bst(); if (S.score > old) { put('sn3d_' + getLvl() + '_' + getMode(), S.score); Snd.fx('win'); } if (S.score > 0) lbAdd('sn3d', S.score); T.msg.style.color = '#fff'; T.msg.textContent = 'Game over · ' + S.score; info.textContent = 'Tap an arrow to play again'; lab(); return;
+        var old = bst(); if (camp()) { var bl = store('sn3d_bestlv') || 0; if (S.lv > bl) put('sn3d_bestlv', S.lv); } if (S.score > old) { put('sn3d_' + getLvl() + '_' + getMode(), S.score); Snd.fx('win'); } if (S.score > 0) lbAdd('sn3d', S.score); T.msg.style.color = '#fff'; T.msg.textContent = 'Game over · ' + S.score; info.textContent = camp() ? 'You reached level ' + S.lv + '. Tap an arrow to retry the level' : 'Tap an arrow to play again'; lab(); return;
       }
       S.prev = S.sn.map(function (s) { return { x: s.x, y: s.y }; }); S.sn.unshift(hd);
-      if (eat) { var gold = S.food.gold; S.score += gold ? 3 : 1; if (gold) S.sn.push({ x: S.sn[S.sn.length - 1].x, y: S.sn[S.sn.length - 1].y }); Snd.fx(gold ? 'chime' : 'eat'); vib(15); burst(hd.x - 7, hd.y - 7, gold ? '#ffd93d' : '#d19cff', 16); spawn(); lab(); if (S.delay > [.1, .075, .055][getLvl()] && S.score % 3 === 0) S.delay -= .005; } else S.sn.pop();
+      if (eat) { var gold = S.food.gold; S.score += gold ? 3 : 1; if (gold) S.sn.push({ x: S.sn[S.sn.length - 1].x, y: S.sn[S.sn.length - 1].y }); Snd.fx(gold ? 'chime' : 'eat'); vib(15); burst(hd.x - 7, hd.y - 7, gold ? '#ffd93d' : '#d19cff', 16); S.eaten++; if (camp() && S.eaten >= S.need) { S.status = 'clear'; S.clearT = 2; Snd.fx('levelup'); confetti(); vib([30, 30, 60]); if (S.lv >= unl && S.lv < NL) { unl = S.lv + 1; put('sn3d_unl', unl); } var okb = bst(); if (S.score > okb) put('sn3d_' + getLvl() + '_' + getMode(), S.score); T.msg.style.color = '#ffd93d'; T.msg.textContent = S.lv >= NL ? '🏆 YOU WIN!' : '⭐ LEVEL ' + S.lv + ' CLEARED'; info.textContent = S.lv >= NL ? 'You finished all 12 levels!' : 'Get ready for level ' + (S.lv + 1) + '…'; lab(); return; }
+        spawn(); lab(); if (!camp() && S.delay > [.1, .075, .055][getLvl()] && S.score % 3 === 0) S.delay -= .005; } else S.sn.pop();
     }
     swipe(T.cv, function (d) { turn(d); });
     var off = onKeys(function (e) { var m = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right' }[e.key]; if (m) { e.preventDefault(); turn(m); } });
     function lerp(a, b, t) { return a + (b - a) * t; }
     var stop = loopFn(function (dt) {
-      if (dt > .05) dt = .05; tt += dt; if (S.status === 'play') { S.acc += dt; while (S.acc >= S.delay && S.status === 'play') { S.acc -= S.delay; step(); } }
+      if (dt > .05) dt = .05; tt += dt; if (S.status === 'clear') { S.clearT -= dt; if (S.clearT <= 0) { if (S.lv >= NL) { selLv = 1; reset(false); } else { selLv = S.lv + 1; reset(true); } } } if (S.status === 'play') { S.acc += dt; while (S.acc >= S.delay && S.status === 'play') { S.acc -= S.delay; step(); } }
       var a = S.status === 'play' ? Math.min(1, S.acc / S.delay) : 1, n = S.sn.length, pts = S.sn.map(function (s, k) { var p0 = S.prev[Math.min(k, S.prev.length - 1)], jmp = Math.abs(p0.x - s.x) > 1 || Math.abs(p0.y - s.y) > 1; return { x: (jmp ? s.x : lerp(p0.x, s.x, a)) - 7, z: (jmp ? s.y : lerp(p0.y, s.y, a)) - 7 }; });
       S.cam.x += (pts[0].x * .35 - S.cam.x) * Math.min(1, dt * 3); S.cam.z += (pts[0].z * .35 - S.cam.z) * Math.min(1, dt * 3);
       S.parts.forEach(function (p) { p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.vy -= 9 * dt; p.l -= dt; }); S.parts = S.parts.filter(function (p) { return p.l > 0 && p.y > 0; });
