@@ -2537,7 +2537,20 @@ function chess(stage, ui) {
 /* ---------------------------------------------------------------- Snake */
 function snake(stage, ui) {
   var getLvl = ui.level('snake', ['Easy', 'Normal', 'Hard'], 1, function () { reset(); }, 'Speed');
-  var getMode = ui.level('snake_m', ['Walls', 'Wrap', 'Rocks'], 0, function () { reset(); }, 'Mode'), rocks = [];
+  var getC = ui.level('snake_c', ['Campaign', 'Free play'], 0, function () { reset(); }, 'Play'), getMode = ui.level('snake_m', ['Walls', 'Wrap', 'Rocks'], 0, function () { reset(); }, 'Free mode'), rocks = [];
+  function camp() { return getC() === 0; }
+  var NL = 12, selLv = 1, unl = Math.max(1, Math.min(12, store('snake_unl') || 1)), eaten = 0, needN = 0, clearT = 0;
+  function need(L) { return Math.min(16, 4 + L); }
+  function layout(L) {
+    var w = [], x, y; function box(x0, y0, x1, y1) { for (x = x0; x <= x1; x++) for (y = y0; y <= y1; y++) w.push({ x: x + 1, y: y + 1 }); }
+    if (L === 3) { box(3, 3, 11, 3); box(3, 11, 11, 11); } else if (L === 4) { box(3, 3, 4, 4); box(10, 3, 11, 4); box(3, 10, 4, 11); box(10, 10, 11, 11); }
+    else if (L === 5) { box(7, 1, 7, 4); box(7, 10, 7, 13); box(1, 7, 2, 7); } else if (L === 6) { box(2, 4, 6, 4); box(8, 4, 12, 4); box(2, 10, 6, 10); box(8, 10, 12, 10); }
+    else if (L === 7) { box(3, 2, 11, 2); box(3, 12, 11, 12); box(3, 3, 3, 5); box(11, 3, 11, 5); box(3, 9, 3, 11); box(11, 9, 11, 11); }
+    else if (L === 8) { box(2, 3, 9, 3); box(5, 11, 12, 11); box(12, 4, 12, 8); } else if (L === 9) { for (x = 2; x <= 12; x += 2) for (y = 2; y <= 12; y += 4) w.push({ x: x + 1, y: y + 1 }); }
+    else if (L === 10) { box(1, 3, 12, 3); box(2, 11, 13, 11); box(13, 4, 13, 6); } else if (L === 11) { for (x = 1; x <= 13; x += 3) box(x, 2, x, 5); for (x = 2; x <= 13; x += 3) box(x, 9, x, 12); }
+    else if (L === 12) { box(2, 2, 12, 2); box(2, 12, 12, 12); box(2, 3, 2, 5); box(12, 3, 12, 5); box(2, 9, 2, 11); box(12, 9, 12, 11); box(5, 5, 9, 5); box(5, 9, 9, 9); }
+    return w.filter(function (c) { return !(c.x >= 4 && c.x <= 15 && c.y >= 7 && c.y <= 9); });
+  }
   var SPEED = [150, 115, 85], MINSP = [105, 70, 50];
   var N = 17, S = 24, W = N * S, dpr = Math.min(window.devicePixelRatio || 1, 3);
   var cv = h('canvas', 'gcanvas snk'); cv.width = W * dpr; cv.height = W * dpr;
@@ -2549,19 +2562,22 @@ function snake(stage, ui) {
   });
   stage.appendChild(pad);
   var pauseBtn = button('Pause', function () { togglePause(); }, 'btn small'); stage.appendChild(pauseBtn);
-  stage.appendChild(h('p', 'hint', 'Swipe anywhere, use the arrows, or use arrow keys / WASD. Eat the glowing orbs and avoid the walls and yourself. Golden orbs give +3 but vanish fast. Modes: Wrap (walls teleport you) and Rocks (obstacles).'));
+  var lvRow = h('div', 'sdt'), lvTxt = h('span', 'pz-lbl2', '');
+  lvRow.appendChild(button('◀', function () { if (selLv > 1) { selLv--; reset(); } }, 'btn small')); lvRow.appendChild(lvTxt); lvRow.appendChild(button('▶', function () { if (selLv < unl) { selLv++; reset(); } }, 'btn small')); stage.appendChild(lvRow);
+  stage.appendChild(h('p', 'hint', 'Swipe anywhere, use the arrows, or use arrow keys / WASD. Eat the glowing orbs and avoid the walls and yourself. Golden orbs give +3 but vanish fast. Campaign has 12 levels: eat enough orbs to clear each one, it gets faster and the maze gets harder (use ◀ ▶ to replay unlocked levels). Free play has Walls, Wrap and Rocks.'));
   var sn, prev, dir, dq, food, score, status, delay, acc, last = 0, raf = 0, parts = [], pops = [], alive = true, shake = 0, newBest = false;
-  function label() { ui.score('Score ' + score + ' · Best ' + (store('snake_' + getLvl()) || 0)); }
+  function label() { ui.score('Score ' + score + (camp() ? ' · Level ' + selLv + ' · ' + eaten + '/' + needN : '') + ' · Best ' + (store('snake_' + getLvl()) || 0)); lvRow.style.display = camp() ? '' : 'none'; lvTxt.textContent = 'Level ' + selLv + ' / ' + NL; }
   function spawn() { do { food = { x: rnd(N), y: rnd(N) }; } while (sn.some(function (s) { return s.x === food.x && s.y === food.y; }) || rocks.some(function (r) { return r.x === food.x && r.y === food.y; })); if (score > 2 && Math.random() < .18) { food.gold = 1; food.t = 45; } }
-  function reset() {
+  function reset(keep) {
+    var ks = keep ? score : 0; eaten = 0; needN = camp() ? need(selLv) : 0; clearT = 0;
     sn = [{ x: 8, y: 8 }, { x: 7, y: 8 }, { x: 6, y: 8 }]; prev = sn.map(function (s) { return { x: s.x, y: s.y }; });
-    dir = { x: 1, y: 0 }; dq = []; score = 0; status = 'ready'; delay = SPEED[getLvl()]; acc = 0; parts = []; pops = []; newBest = false;
-    rocks = []; if (getMode() === 2) { while (rocks.length < 9) { var rx = rnd(N), ry = rnd(N); if (Math.abs(ry - 8) < 2 && rx < 12) continue; if (!rocks.some(function (r) { return r.x === rx && r.y === ry; })) rocks.push({ x: rx, y: ry }); } }
+    dir = { x: 1, y: 0 }; dq = []; score = ks; status = 'ready'; delay = Math.max(48, SPEED[getLvl()] * (camp() ? 1 - .05 * (selLv - 1) : 1)); acc = 0; parts = []; pops = []; newBest = false;
+    rocks = []; if (camp()) rocks = layout(selLv); else if (getMode() === 2) { while (rocks.length < 9) { var rx = rnd(N), ry = rnd(N); if (Math.abs(ry - 8) < 2 && rx < 12) continue; if (!rocks.some(function (r) { return r.x === rx && r.y === ry; })) rocks.push({ x: rx, y: ry }); } }
     spawn(); label(); pauseBtn.textContent = 'Pause';
   }
   function turn(n) {
     var d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[n];
-    if (status === 'over') return;
+    if (status === 'over' || status === 'clear') return;
     if (status === 'ready') { status = 'play'; Snd.fx('go'); }
     if (status === 'paused') return;
     var ref = dq.length ? dq[dq.length - 1] : dir;
@@ -2577,7 +2593,7 @@ function snake(stage, ui) {
   }
   function step() {
     if (dq.length) { var nd = dq.shift(); if (nd.x !== dir.x || nd.y !== dir.y) Snd.fx('tick'); dir = nd; }
-    var hd = { x: sn[0].x + dir.x, y: sn[0].y + dir.y }; if (getMode() === 1) { hd.x = (hd.x + N) % N; hd.y = (hd.y + N) % N; }
+    var hd = { x: sn[0].x + dir.x, y: sn[0].y + dir.y }; if (!camp() && getMode() === 1) { hd.x = (hd.x + N) % N; hd.y = (hd.y + N) % N; }
     if (food.gold && --food.t <= 0) spawn();
     var willEat = hd.x === food.x && hd.y === food.y;
     var body = willEat ? sn : sn.slice(0, -1);
@@ -2591,18 +2607,20 @@ function snake(stage, ui) {
     prev = sn.map(function (s) { return { x: s.x, y: s.y }; });
     sn.unshift(hd);
     if (willEat) {
-      var gold = food.gold; score += gold ? 3 : 1; if (gold) sn.push({ x: sn[sn.length - 1].x, y: sn[sn.length - 1].y }); setBest('snake_' + getLvl(), score); Snd.fx(gold ? 'chime' : 'eat'); vib(20);
+      var gold = food.gold; eaten++; score += gold ? 3 : 1; if (gold) sn.push({ x: sn[sn.length - 1].x, y: sn[sn.length - 1].y }); setBest('snake_' + getLvl(), score); Snd.fx(gold ? 'chime' : 'eat'); vib(20);
       burst((food.x + .5) * S, (food.y + .5) * S, '#d19cff', 16, 4.5);
       pops.push({ x: (food.x + .5) * S, y: (food.y + .5) * S, t: 0 });
+      if (camp() && eaten >= needN) { status = 'clear'; clearT = 2; Snd.fx('levelup'); confetti(); if (selLv >= unl && selLv < NL) { unl = selLv + 1; put('snake_unl', unl); } label(); return; }
       spawn(); label();
       if (score % 5 === 0 && !gold) { Snd.fx('levelup'); burst((hd.x + .5) * S, (hd.y + .5) * S, '#ffd23f', 20, 5); }
-      if (delay > MINSP[getLvl()] && score % 3 === 0) delay -= 5;
+      if (!camp() && delay > MINSP[getLvl()] && score % 3 === 0) delay -= 5;
     } else sn.pop();
   }
   function lerp(a, b, t) { return a + (b - a) * t; }
   function frame(now) {
     if (!alive) return;
     var dt = Math.min(60, now - (last || now)); last = now;
+    if (status === 'clear') { clearT -= dt / 1000; if (clearT <= 0) { if (selLv >= NL) selLv = 1; else selLv++; reset(true); } }
     if (status === 'play') { acc += dt; while (acc >= delay && status === 'play') { acc -= delay; step(); } }
     draw(now);
     raf = requestAnimationFrame(frame);
@@ -2662,10 +2680,10 @@ function snake(stage, ui) {
     if (status !== 'play') {
       ctx.fillStyle = 'rgba(5,7,17,.72)'; ctx.fillRect(0, 0, W, W);
       ctx.textAlign = 'center'; ctx.save(); ctx.shadowColor = '#00eaff'; ctx.shadowBlur = 16; ctx.fillStyle = '#00eaff'; ctx.font = 'bold 28px sans-serif';
-      var t1 = status === 'over' ? (newBest ? 'New best!' : 'Game over') : status === 'paused' ? 'Paused' : 'Ready?';
+      var t1 = status === 'clear' ? (selLv >= NL ? '🏆 You win!' : '⭐ Level ' + selLv + ' cleared!') : status === 'over' ? (newBest ? 'New best!' : 'Game over') : status === 'paused' ? 'Paused' : (camp() ? 'Level ' + selLv : 'Ready?');
       ctx.fillText(t1, W / 2, W / 2 - 6); ctx.restore();
       ctx.fillStyle = '#9ba9c4'; ctx.font = '15px sans-serif';
-      ctx.fillText(status === 'over' ? 'Score ' + score + ' — tap to play again' : status === 'paused' ? 'Tap to resume' : 'Swipe or tap an arrow to start', W / 2, W / 2 + 22);
+      ctx.fillText(status === 'clear' ? 'Get ready for the next level…' : status === 'over' ? 'Score ' + score + ' — tap to retry' + (camp() ? ' level ' + selLv : '') : status === 'paused' ? 'Tap to resume' : (camp() ? 'Eat ' + needN + ' orbs · swipe to start' : 'Swipe or tap an arrow to start'), W / 2, W / 2 + 22);
     }
   }
   cv.addEventListener('click', function () { if (status === 'over') { reset(); Snd.fx('tap'); } else if (status === 'paused') togglePause(); else if (status === 'ready') turn('right'); });
