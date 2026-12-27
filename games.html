@@ -2923,6 +2923,8 @@ function whack(stage, ui) {
 
 /* ------------------------------------------------- Rock Paper Scissors */
 function rps(stage, ui) {
+  var getT = ui.level('rps_n', ['First to 3', 'First to 5', 'First to 7'], 0, function () { ys = 0; cs = 0; hist = [0, 0, 0]; label(); }, 'Match'), getAI = ui.level('rps_ai', ['Random', 'Smart'], 0, function () { }, 'CPU');
+  var hist = [0, 0, 0];
   var items = [['✊', 'Rock'], ['✋', 'Paper'], ['✌️', 'Scissors']];
   var arena = h('div', 'arena'), you = h('span', 'hand', '✊'), vs = h('span', 'vs', 'VS'), cpu = h('span', 'hand cpu', '✊');
   arena.appendChild(you); arena.appendChild(vs); arena.appendChild(cpu);
@@ -2943,14 +2945,14 @@ function rps(stage, ui) {
     void you.offsetWidth; you.classList.add('shake'); cpu.classList.add('shake'); out.textContent = 'Rock… paper… scissors…';
     [0, 330, 660].forEach(function (d) { later(function () { Snd.fx('beep'); }, d); });
     later(function () {
-      var c = rnd(3), r;
+      var c = rnd(3), r; hist[i]++; if (getAI() === 1 && Math.random() < .6) { var fav = hist.indexOf(Math.max.apply(null, hist)); c = (fav + 1) % 3; }
       you.textContent = items[i][0]; cpu.textContent = items[c][0];
       if (c === i) { r = 'Draw'; Snd.fx('draw'); }
       else if ((i + 1) % 3 === c) { r = 'You lose this round'; cs++; streak = 0; Snd.fx('bad'); }
       else { r = 'You win this round! ✨'; ys++; streak++; setBest('rps', streak); Snd.fx('match'); vib(20); }
       out.textContent = r; label(); busy = false;
-      if (ys === 3 || cs === 3) {
-        if (ys === 3) { out.textContent = 'You win the match! 🎉'; Snd.fx('win'); confetti(); bump('rps'); } else { out.textContent = 'The computer wins the match'; Snd.fx('lose'); }
+      if (ys === [3, 5, 7][getT()] || cs === [3, 5, 7][getT()]) {
+        if (ys === [3, 5, 7][getT()]) { out.textContent = 'You win the match! 🎉'; Snd.fx('win'); confetti(); bump('rps'); } else { out.textContent = 'The computer wins the match'; Snd.fx('lose'); }
       } else btns.forEach(function (b) { b.disabled = false; });
     }, 1000);
   }
@@ -2979,9 +2981,10 @@ function ttt(stage, ui) {
     if (p === 'O') { var c = cells[i].querySelector('circle'); c.style.animation = 'draw .3s ease-out forwards'; }
     Snd.fx(p === 'X' ? 'tap' : 'move');
   }
-  var ovs = [];
+  var ovs = [], mv = [];
+  stage.appendChild(button('↶ Undo', function () { if (done || two() || mv.length < 2 || msg.textContent === 'Computer…') return; for (var q = 0; q < 2; q++) { var x = mv.pop(); b[x] = ''; cells[x].className = 'tc'; cells[x].innerHTML = ''; } Snd.fx('tick'); msg.textContent = 'Your turn'; }, 'btn small'));
   function reset() {
-    ovs.forEach(function (o) { if (o.parentNode) o.parentNode.removeChild(o); }); ovs = [];
+    ovs.forEach(function (o) { if (o.parentNode) o.parentNode.removeChild(o); }); ovs = []; mv = [];
     timers.forEach(clearTimeout); timers = []; b = ['', '', '', '', '', '', '', '', '']; done = false;
     cells.forEach(function (c) { c.className = 'tc'; c.innerHTML = ''; }); if (wl) { wl.remove(); wl = null; }
     label(); starter = 1 - starter; turn = 'X';
@@ -3017,7 +3020,7 @@ function ttt(stage, ui) {
       free.forEach(function (k) { b[k] = 'O'; var v = minimax(b, 'X', 1); b[k] = ''; if (v > bs) { bs = v; cands = [k]; } else if (v === bs) cands.push(k); });
       m = cands[rnd(cands.length)];
     }
-    b[m] = 'O'; mark(m, 'O'); if (!end()) msg.textContent = 'Your turn';
+    b[m] = 'O'; mv.push(m); mark(m, 'O'); if (!end()) msg.textContent = 'Your turn';
   }
   function human(i) {
     if (two()) {
@@ -3027,7 +3030,7 @@ function ttt(stage, ui) {
     }
     if (done || b[i] || starter === 1 && b.every(function (v) { return !v; })) return;
     if (timers.length && msg.textContent === 'Computer…') return;
-    b[i] = 'X'; mark(i, 'X'); if (end()) return;
+    b[i] = 'X'; mv.push(i); mark(i, 'X'); if (end()) return;
     msg.textContent = 'Computer…'; later(ai, 450);
   }
   reset(); starter = 0; reset();
@@ -3044,11 +3047,14 @@ function connect4(stage, ui) {
     (function (c) { var x = h('button', 'c4c'); x.type = 'button'; x.setAttribute('aria-label', 'Column ' + (c + 1)); x.addEventListener('click', function () { human(c); }); grid.appendChild(x); cells.push(x); })(c);
   }
   wrap.appendChild(grid); stage.appendChild(wrap); stage.appendChild(msg);
-  stage.appendChild(button('New game', function () { reset(); }, 'btn small'));
+  var c4t = h('div', 'sdt'); stage.appendChild(c4t); c4t.appendChild(button('New game', function () { reset(); }, 'btn small'));
+  c4t.appendChild(button('↶ Undo', function () { if (done || busy || getMode() === 1 || !mvs.length || msg.textContent === 'Computer…') return; for (var q = 0; q < 2 && mvs.length; q++) { var col = mvs.pop(); for (var rr = 0; rr < R; rr++) if (b[rr * C + col]) { b[rr * C + col] = 0; cells[rr * C + col].className = 'c4c'; break; } } Snd.fx('tick'); msg.textContent = 'Your turn'; }, 'btn small'));
+  c4t.appendChild(button('💡 Hint', function () { if (done || busy || (getMode() === 0 && msg.textContent === 'Computer…')) return; var m = C4.bestMove(b, turn, 4); msg.textContent = '💡 Try column ' + (m + 1); }, 'btn small'));
+  var mvs = [];
   function later(fn, ms) { var t = setTimeout(function () { if (alive) fn(); }, ms); timers.push(t); }
   function label() { ui.score('You ' + sc[0] + ' · CPU ' + sc[1] + ' · Draw ' + sc[2]); }
   function reset() {
-    timers.forEach(clearTimeout); timers = []; b = []; for (var i = 0; i < R * C; i++) b.push(0);
+    timers.forEach(clearTimeout); timers = []; mvs = []; b = []; for (var i = 0; i < R * C; i++) b.push(0);
     done = false; busy = false; cells.forEach(function (x) { x.className = 'c4c'; }); turn = 1; ovs.forEach(function (o) { if (o.parentNode) o.parentNode.removeChild(o); }); ovs = []; msg.textContent = getMode() === 1 ? 'Red’s turn — tap a column' : 'Your turn — tap a column'; label();
     [].slice.call(wrap.querySelectorAll('.c4fall')).forEach(function (e) { e.remove(); });
   }
@@ -3077,13 +3083,13 @@ function connect4(stage, ui) {
   function human(col) {
     if (done || busy || b[col]) return; busy = true;
     if (getMode() === 1) { var pp = turn; return dropAnim(col, pp, function (row) { busy = false; if (check(pp, row, col)) return; turn = 3 - pp; msg.textContent = turn === 1 ? 'Red’s turn' : 'Yellow’s turn'; }); }
-    dropAnim(col, 1, function (row) {
+    mvs.push(col); dropAnim(col, 1, function (row) {
       if (check(1, row, col)) { busy = false; return; }
       msg.textContent = 'Computer…';
       later(function () {
         var m = C4.bestMove(b, 2, DEPTH[getLvl()]);
         if (getLvl() === 0 && Math.random() < .3) { var free = []; for (var k = 0; k < C; k++) if (!b[k]) free.push(k); m = free[rnd(free.length)]; }
-        dropAnim(m, 2, function (row2) { busy = false; if (!check(2, row2, m)) msg.textContent = 'Your turn'; });
+        mvs.push(m); dropAnim(m, 2, function (row2) { busy = false; if (!check(2, row2, m)) msg.textContent = 'Your turn'; });
       }, 250);
     });
   }
@@ -3907,7 +3913,7 @@ function numGuess(stage, ui) {
     if (done) return; var v = parseInt(inp.value, 10), m = CF[getLvl()][0];
     if (isNaN(v) || v < 1 || v > m) { Snd.fx('bad'); info.textContent = 'Enter a number from 1 to ' + m; return; }
     tries.push({ v: v }); inp.value = '';
-    if (v === secret) { done = true; var best = setBest('guess_' + getLvl(), tries.length, true); lbAdd('guess_' + getLvl(), tries.length, true); Snd.fx('win'); confetti(); info.textContent = '🎉 Yes, it was ' + secret + '! ' + tries.length + ' tries'; }
+    if (v === secret) { done = true; var best = setBest('guess_' + getLvl(), tries.length, true); lbAdd('guess_' + getLvl(), tries.length, true); Snd.fx('win'); confetti(); info.textContent = '🎉 Yes, it was ' + secret + '! ' + tries.length + ' tries · perfect play: ≤ ' + Math.ceil(Math.log(m + 1) / Math.LN2); }
     else { var dd = Math.abs(v - secret) / m, hot = dd < .03 ? '🔥 Burning hot' : dd < .1 ? '♨ Warm' : dd < .3 ? '🌤 Cool' : '🥶 Freezing'; if (v < secret) { lo = Math.max(lo, v + 1); info.textContent = v + ' is too low ↑ · ' + hot; } else { hi = Math.min(hi, v - 1); info.textContent = v + ' is too high ↓ · ' + hot; } Snd.fx('tick'); if (tries.length >= CF[getLvl()][1]) { done = true; Snd.fx('lose'); info.textContent = 'Out of tries. It was ' + secret; } }
     draw();
   }
@@ -4362,6 +4368,8 @@ function higherLower(stage, ui) {
   var info = h('div', 'rpsout', ''), card = h('div', 'pz-card'), acts = h('div', 'sdt'); stage.appendChild(info); stage.appendChild(card); stage.appendChild(acts);
   acts.appendChild(button('⬆ Higher', function () { go(1); }, 'btn small')); acts.appendChild(button('⬇ Lower', function () { go(-1); }, 'btn small')); acts.appendChild(button('New game', function () { reset(); }, 'btn small'));
   stage.appendChild(h('p', 'hint', 'Will the next card be higher or lower? Aces are low, kings are high. A matching card is a push. How long can your streak get?'));
+  var odds = h('div', 'rpsout', ''); stage.insertBefore(odds, card.nextSibling);
+  function showOdds() { if (!deck || !deck.length) { odds.textContent = ''; return; } var a = cur % 13, hi = 0, lo = 0; deck.forEach(function (x) { var r = x % 13; if (r > a) hi++; else if (r < a) lo++; }); odds.textContent = 'Odds · ⬆ ' + Math.round(hi / deck.length * 100) + '% · ⬇ ' + Math.round(lo / deck.length * 100) + '% · ' + deck.length + ' cards left'; }
   var deck, cur, streak, over;
   function reset() { deck = []; for (var i = 0; i < 52; i++) deck.push(i); for (i = 51; i > 0; i--) { var j = rnd(i + 1), t = deck[i]; deck[i] = deck[j]; deck[j] = t; } cur = deck.pop(); streak = 0; over = false; show(cur); info.textContent = 'Higher or lower?'; st(); }
   function st() { ui.score('Streak ' + streak + ' · Best ' + (store('hilo') || 0)); }
@@ -4371,9 +4379,9 @@ function higherLower(stage, ui) {
     var n = deck.splice(rnd(deck.length), 1)[0], a = cur % 13, b = n % 13; cur = n; show(n);
     if (a === b) { info.textContent = 'Same rank — push!'; Snd.fx('tick'); return; }
     if ((b > a ? 1 : -1) === d) { streak++; Snd.fx('match'); info.textContent = '✔ Correct!' + (streak % 5 === 0 ? ' 🔥 ' + streak + ' in a row!' : ''); if (streak % 5 === 0) confetti(); var bst = setBest('hilo', streak); lbAdd('hilo', streak); } else { over = true; Snd.fx('lose'); vib(60); info.textContent = '✖ Wrong! Final streak ' + streak + '. Tap New game.'; }
-    st();
+    st(); showOdds();
   }
-  reset(); return function () { };
+  reset(); showOdds(); return function () { };
 }
 
 /* ---- Aim Trainer ---- */
