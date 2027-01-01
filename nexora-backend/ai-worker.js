@@ -46,10 +46,17 @@ export default {
       if (!models.length) models = ['gemini-flash-latest'];
     }
     let text = '', last = null, searchErr = '', grounded = false, used = '';
+    for (const extra of ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.0-flash']) if (!models.includes(extra)) models.push(extra);
+    const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     for (const model of models) {
       for (const tools of [true, false]) {
-        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: 'POST', headers: hdr, body: mk(tools) });
-        const d = await r.json().catch(() => ({}));
+        let r, d;
+        for (let attempt = 0; attempt < 2; attempt++) {
+          r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: 'POST', headers: hdr, body: mk(tools) });
+          d = await r.json().catch(() => ({}));
+          if (r.status !== 503 && r.status !== 429) break;
+          await sleep(900);
+        }
         if (r.ok) { text = d && d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts && d.candidates[0].content.parts.map(p => p.text || '').join(''); if (text) break; }
         else { last = { model, status: r.status, detail: (d.error && d.error.message) || '' }; if (tools) searchErr = model + ': ' + r.status + ' ' + last.detail; }
         if (text) { grounded = !!tools; used = model; break; }
