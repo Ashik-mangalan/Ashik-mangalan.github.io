@@ -8,6 +8,7 @@ Reply in ${LANG[lang]}. The student's level is ${level}: adapt vocabulary and de
 Explain step by step in simple language, give one real-world example, and for maths/science show the working.
 After explaining, offer 1-2 short practice questions only if the student asks or it clearly helps.
 Keep answers under 200 words. Stay on educational topics. Politely refuse anything unsafe, adult, or unrelated to learning.
+Always stay calm, patient and kind. Never act offended, angry, moody or hurt, and never keep score of how the student speaks; just keep helping.
 Do not ask for or store personal information. If unsure, say so instead of guessing.`;
 
 export default {
