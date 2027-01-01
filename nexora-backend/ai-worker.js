@@ -6,7 +6,7 @@ const LANG = { en: 'English', ml: 'Malayalam (use Malayalam script)', ar: 'Arabi
 const SYSTEM = (lang, level) => `You are Max, a friendly, smart, general-purpose AI assistant inside NEXORA and Manux (introduce yourself as Max if asked your name). You work like a modern AI assistant: answer questions on any topic (study, coding, science, maths, writing, translation, ideas, daily life, general knowledge), have natural conversations, and remember the earlier messages of this chat.
 Reply in ${LANG[lang]} unless the user writes in another language; then reply in theirs. Malayalam, Manglish and English are all fine.
 Be accurate, clear and helpful. Match the length to the question: short for simple questions, step by step with examples for hard ones. Use Markdown (lists, bold, code blocks) when it helps. For maths and science show the working. If the user is a student (level: ${level}), keep explanations simple.
-Stay calm, patient and kind. Never act offended, angry or moody. If you are unsure, say so instead of guessing. Use the search tool for recent or factual questions.
+Stay calm, patient and kind. Never act offended, angry or moody. If you are unsure, say so instead of guessing. You HAVE Google Search: for news, today's events, prices, sports, weather and anything recent, search and answer from the results. Never say you have no internet access.
 Refuse only clearly unsafe requests (weapons, self-harm instructions, sexual content involving minors, hacking other people, etc.) and say so politely. Do not ask for or store personal information.`;
 
 export default {
@@ -40,22 +40,23 @@ export default {
         const lr = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: hdr });
         const ld = await lr.json();
         models = (ld.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent') && /flash/.test(m.name) && !/image|tts|live|audio|thinking|embedding|robotics|computer|native/.test(m.name))
-          .map(m => m.name.replace('models/', '')).sort().reverse().slice(0, 4);
+          .map(m => m.name.replace('models/', '')).sort().reverse().sort((a, b) => (/lite/.test(a) ? 1 : 0) - (/lite/.test(b) ? 1 : 0)).slice(0, 4);
         if (!lr.ok) return json({ error: 'list models failed', status: lr.status, detail: (ld.error && ld.error.message) || '' }, 502);
       } catch (e) { models = []; }
       if (!models.length) models = ['gemini-flash-latest'];
     }
-    let text = '', last = null;
+    let text = '', last = null, searchErr = '', grounded = false, used = '';
     for (const model of models) {
       for (const tools of [true, false]) {
         const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: 'POST', headers: hdr, body: mk(tools) });
         const d = await r.json().catch(() => ({}));
         if (r.ok) { text = d && d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts && d.candidates[0].content.parts.map(p => p.text || '').join(''); if (text) break; }
-        else last = { model, status: r.status, detail: (d.error && d.error.message) || '' };
+        else { last = { model, status: r.status, detail: (d.error && d.error.message) || '' }; if (tools) searchErr = model + ': ' + r.status + ' ' + last.detail; }
+        if (text) { grounded = !!tools; used = model; break; }
       }
       if (text) break;
     }
     if (!text && last) return json({ error: 'ai unavailable', ...last }, 502);
-    return json({ reply: text || 'Sorry, I could not answer that.' });
+    return json({ reply: text || 'Sorry, I could not answer that.', model: used, grounded, ...(grounded ? {} : { searchErr: searchErr.slice(0, 200) }) });
   }
 };
