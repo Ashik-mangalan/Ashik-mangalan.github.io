@@ -40,7 +40,7 @@ export default {
         const lr = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: hdr });
         const ld = await lr.json();
         models = (ld.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent') && /flash/.test(m.name) && !/image|tts|live|audio|thinking|embedding|robotics|computer|native/.test(m.name))
-          .map(m => m.name.replace('models/', '')).sort().reverse().sort((a, b) => (/lite/.test(a) ? 1 : 0) - (/lite/.test(b) ? 1 : 0)).slice(0, 5);
+          .map(m => m.name.replace('models/', '')).sort().reverse().sort((a, b) => (/lite/.test(a) ? 1 : 0) - (/lite/.test(b) ? 1 : 0)).slice(0, 8);
         if (!lr.ok) return json({ error: 'list models failed', status: lr.status, detail: (ld.error && ld.error.message) || '' }, 502);
       } catch (e) { models = []; }
       if (!models.length) models = ['gemini-flash-latest'];
