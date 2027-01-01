@@ -40,13 +40,13 @@ export default {
         const lr = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: hdr });
         const ld = await lr.json();
         models = (ld.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent') && /flash/.test(m.name) && !/image|tts|live|audio|thinking|embedding|robotics|computer|native/.test(m.name))
-          .map(m => m.name.replace('models/', '')).sort().reverse().sort((a, b) => (/lite/.test(a) ? 1 : 0) - (/lite/.test(b) ? 1 : 0)).slice(0, 4);
+          .map(m => m.name.replace('models/', '')).sort().reverse().sort((a, b) => (/lite/.test(a) ? 1 : 0) - (/lite/.test(b) ? 1 : 0)).slice(0, 5);
         if (!lr.ok) return json({ error: 'list models failed', status: lr.status, detail: (ld.error && ld.error.message) || '' }, 502);
       } catch (e) { models = []; }
       if (!models.length) models = ['gemini-flash-latest'];
     }
-    let text = '', last = null, searchErr = '', grounded = false, used = '';
-    for (const extra of ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.0-flash']) if (!models.includes(extra)) models.push(extra);
+    let text = '', last = null, errs = [], searchErr = '', grounded = false, used = '';
+    for (const extra of ['gemini-flash-latest']) if (!models.includes(extra)) models.push(extra);
     const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     for (const model of models) {
       for (const tools of [true, false]) {
@@ -58,12 +58,12 @@ export default {
           await sleep(900);
         }
         if (r.ok) { text = d && d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts && d.candidates[0].content.parts.map(p => p.text || '').join(''); if (text) break; }
-        else { last = { model, status: r.status, detail: (d.error && d.error.message) || '' }; if (tools) searchErr = model + ': ' + r.status + ' ' + last.detail; }
+        else { last = { model, status: r.status, detail: (d.error && d.error.message) || '' }; errs.push(model + ' ' + r.status + ': ' + last.detail.slice(0, 70)); if (tools) searchErr = model + ': ' + r.status + ' ' + last.detail; }
         if (text) { grounded = !!tools; used = model; break; }
       }
       if (text) break;
     }
-    if (!text && last) return json({ error: 'ai unavailable', ...last }, 502);
+    if (!text && last) return json({ error: 'ai unavailable', status: last.status, detail: errs.slice(0, 4).join(' | ') }, 502);
     return json({ reply: text || 'Sorry, I could not answer that.', model: used, grounded, ...(grounded ? {} : { searchErr: searchErr.slice(0, 200) }) });
   }
 };
