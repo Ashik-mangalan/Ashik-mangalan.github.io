@@ -605,7 +605,7 @@ V.ai=function(){
     if(listening&&rec)try{rec.stop()}catch(e){}
     q=(q||i.value).trim();if(!q||busy)return;busy=true;b.disabled=true;i.value='';add('me',q);
     var w=add('ai','Thinking…');
-    var ctl=new AbortController(),to=setTimeout(function(){ctl.abort()},25000);
+    var ctl=new AbortController(),to=setTimeout(function(){ctl.abort()},45000);
     fetch(window.NEXORA_AI,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q,lang:lg.value,level:lv2.value,history:hist.slice(-40)}),signal:ctl.signal}).then(function(r){if(!r.ok)return r.json().catch(function(){return{}}).then(function(j){var e=new Error(r.status);e.det=String(j.error||'')+(j.detail?' - '+j.detail:'');throw e});return r.json()}).then(function(d){clearTimeout(to);var t=String(d.reply||'');if(window.NX_MD)w.innerHTML=window.NX_MD(t);else w.textContent=t;if(d.searchErr){var sn=document.createElement('div');sn.style.cssText='font-size:11px;opacity:.6;margin-top:6px';sn.textContent='ⓘ Search off: '+d.searchErr;w.appendChild(sn)}hist.push({role:'user',text:q},{role:'model',text:t});if(hist.length>40)hist=hist.slice(-40);S('ai_hist',hist);var k='ai_'+today(),n=J(k,0);if(n<10){S(k,n+1);award(2,'Asked the AI teacher','')}}).catch(function(e){w.textContent=e.name==='AbortError'?'The teacher took too long. Please try again.':'Sorry, the AI teacher is not reachable right now. Please try again later.'+(e.det?' ['+e.message+' '+String(e.det).slice(0,160)+']':'')}).then(function(){setTimeout(function(){busy=false;b.disabled=false},1500)})
   }
 
